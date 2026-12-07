@@ -5,6 +5,8 @@ Released versions are mirrored by hand in `src/lib/changelog.ts` (bump `APP_VERS
 
 ## Unreleased
 
+## 1.1.4 - 2026-12-07
+
 ### Piano roll
 
 - A new look for the desktop app: a slate grid, notes in a pale tint of their channel colour with the note name and a velocity bar, keys that light up while their notes play, a glowing playhead, a ruler with bar numbers and an overview strip of the whole pattern (click it to jump).

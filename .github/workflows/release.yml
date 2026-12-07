@@ -284,7 +284,7 @@ jobs:
             unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
             echo "::notice title=Auto-update feed off::Set the TAURI_SIGNING_PRIVATE_KEY secret and commit plugins.updater.pubkey to publish signed updates (docs/RELEASING.md)."
           fi
-          npm run desktop:build -- --bundles ${{ matrix.bundles }} "${target_args[@]}" "${updater_args[@]}"
+          npm run desktop:build -- --bundles ${{ matrix.bundles }} ${target_args[@]+"${target_args[@]}"} ${updater_args[@]+"${updater_args[@]}"}
 
       # A .app is a directory, so zip it for both artifact upload and the
       # GitHub Release. ditto preserves the bundle metadata.
@@ -434,7 +434,7 @@ jobs:
           cd src-tauri/crates/openbeats-app
           target_args=()
           if [ -n "$target" ]; then target_args=(--target "$target"); fi
-          cargo build --release --locked "${target_args[@]}"
+          cargo build --release --locked ${target_args[@]+"${target_args[@]}"}
           exe="target/${target:+$target/}release/openbeats-gpui"
           [ "${{ runner.os }}" = Windows ] && exe="$exe.exe"
           mkdir -p "$GITHUB_WORKSPACE/gpui"

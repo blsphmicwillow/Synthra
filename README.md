@@ -3,12 +3,12 @@
 **An open-source beatmaking studio for the desktop.** Channel Rack, step sequencer, piano roll, playlist and mixer, with a native Rust/CPAL audio engine. Two desktop apps ship side by side: the new **GPUI app**, drawn natively on the GPU, and the established Tauri + React app. Linux, Windows and macOS.
 
 [![Latest release](https://img.shields.io/github/v/release/blsphmicwillow/Synthra?label=release&color=ffa31a)](https://github.com/blsphmicwillow/Synthra/releases/latest)
-[![Release build](https://github.com/blsphmicwillow/Synthra/actions/workflows/release.yml/badge.svg?branch=v1.1.3)](https://github.com/blsphmicwillow/Synthra/actions/workflows/release.yml)
+[![Release build](https://github.com/blsphmicwillow/Synthra/actions/workflows/release.yml/badge.svg?branch=v1.1.4)](https://github.com/blsphmicwillow/Synthra/actions/workflows/release.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Discussions](https://img.shields.io/badge/community-discussions-blue)](https://github.com/blsphmicwillow/Synthra/discussions)
 [![Discord](https://img.shields.io/badge/chat-Discord-5865F2)](https://discord.gg/xQfQQCH443)
 [![Good first issues](https://img.shields.io/github/issues/blsphmicwillow/Synthra/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/blsphmicwillow/Synthra/contribute)
-[![Platforms](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macOS-lightgrey)](#install-synthra-113)
+[![Platforms](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macOS-lightgrey)](#install-synthra-114)
 
 ![Synthra studio](docs/screenshots/studio-default.png)
 
@@ -54,7 +54,7 @@ Eleven built-in themes, Classic and Modern chrome, and an editable **My theme** 
 
 ## The new desktop app (GPUI)
 
-Synthra 1.1.3 adds a second desktop app, written in Rust on
+Synthra 1.1.3 added a second desktop app, written in Rust on
 [GPUI](https://www.gpui.rs/). It is the same studio, view for view and dialog for
 dialog, with no web view in between: channel rack, piano roll, playlist, mixer with
 effects, routing and automation, Session view, history, analyzer, exports, CLAP
@@ -68,21 +68,21 @@ run the program inside (on Linux and macOS, `chmod +x` it first).
 
 ---
 
-## Install Synthra 1.1.3
+## Install Synthra 1.1.4
 
 Every package is built by GitHub Actions and attached to the
-[1.1.3 release](https://github.com/blsphmicwillow/Synthra/releases/tag/v1.1.3).
+[1.1.4 release](https://github.com/blsphmicwillow/Synthra/releases/tag/v1.1.4).
 No account is required.
 
 | Platform | Release file | Install |
 | --- | --- | --- |
 | Arch Linux | `openbeats-bin` (in this repo) | `cd packaging/arch && yay -Bi .` , see below |
-| Linux (any) | `Synthra_1.1.3_amd64.AppImage` | `chmod +x`, then run it |
-| Debian / Ubuntu | `Synthra_1.1.3_amd64.deb` | `sudo apt install ./Synthra_1.1.3_amd64.deb` |
-| Fedora / RPM | `Synthra-1.1.3-1.x86_64.rpm` | `sudo dnf install ./Synthra-1.1.3-1.x86_64.rpm` |
-| Windows 10/11 | `Synthra_1.1.3_x64-setup.exe` | Run the installer (or use the `.msi`) |
-| macOS (Apple silicon) | `Synthra_1.1.3_aarch64.dmg` | Open the DMG and drag Synthra to Applications |
-| macOS (Intel) | `Synthra_1.1.3_x64.dmg` | Open the DMG and drag Synthra to Applications |
+| Linux (any) | `Synthra_1.1.4_amd64.AppImage` | `chmod +x`, then run it |
+| Debian / Ubuntu | `Synthra_1.1.4_amd64.deb` | `sudo apt install ./Synthra_1.1.4_amd64.deb` |
+| Fedora / RPM | `Synthra-1.1.4-1.x86_64.rpm` | `sudo dnf install ./Synthra-1.1.4-1.x86_64.rpm` |
+| Windows 10/11 | `Synthra_1.1.4_x64-setup.exe` | Run the installer (or use the `.msi`) |
+| macOS (Apple silicon) | `Synthra_1.1.4_aarch64.dmg` | Open the DMG and drag Synthra to Applications |
+| macOS (Intel) | `Synthra_1.1.4_x64.dmg` | Open the DMG and drag Synthra to Applications |
 | GPUI app (any of the above) | `synthra-gpui-<platform>.gz` | Unpack, `chmod +x` on Linux/macOS, run |
 | Source | `git clone` | [docs/BUILDING.md](docs/BUILDING.md) |
 
@@ -93,7 +93,7 @@ Full per-platform commands, dependencies and troubleshooting are in
 ### Arch Linux with `yay`
 
 The AUR-ready package lives in [`packaging/arch`](packaging/arch). It installs
-the official 1.1.3 AppImage under `/opt/openbeats`, creates
+the official 1.1.4 AppImage under `/opt/openbeats`, creates
 `/usr/bin/openbeats`, and declares the GTK, GStreamer and PulseAudio runtime it needs.
 
 **Install from this repository now** (works without the AUR):
@@ -139,14 +139,14 @@ ssh -T aur@aur.archlinux.org   # must greet you; needs an AUR SSH key
 git clone ssh://aur@aur.archlinux.org/openbeats-bin.git
 cp packaging/arch/PKGBUILD packaging/arch/.SRCINFO openbeats-bin/
 cd openbeats-bin && git add PKGBUILD .SRCINFO
-git commit -m "openbeats-bin 1.1.3" && git push
+git commit -m "openbeats-bin 1.1.4" && git push
 ```
 
 ### AppImage (portable Linux)
 
 ```bash
 curl -L -o Synthra.AppImage \
-  https://github.com/blsphmicwillow/Synthra/releases/download/v1.1.3/Synthra_1.1.3_amd64.AppImage
+  https://github.com/blsphmicwillow/Synthra/releases/download/v1.1.4/Synthra_1.1.4_amd64.AppImage
 chmod +x Synthra.AppImage
 ./Synthra.AppImage
 ```
@@ -161,8 +161,8 @@ and retry; `--appimage-extract-and-run` also bypasses the FUSE mount.
 ### Debian / Ubuntu
 
 ```bash
-curl -L -O https://github.com/blsphmicwillow/Synthra/releases/download/v1.1.3/Synthra_1.1.3_amd64.deb
-sudo apt install ./Synthra_1.1.3_amd64.deb
+curl -L -O https://github.com/blsphmicwillow/Synthra/releases/download/v1.1.4/Synthra_1.1.4_amd64.deb
+sudo apt install ./Synthra_1.1.4_amd64.deb
 openbeats
 ```
 
@@ -173,7 +173,7 @@ should not need to install audio plugins by hand.
 ### Fedora
 
 ```bash
-sudo dnf install ./Synthra-1.1.3-1.x86_64.rpm
+sudo dnf install ./Synthra-1.1.4-1.x86_64.rpm
 openbeats
 ```
 
@@ -182,7 +182,7 @@ server, so no separate multimedia package list is required.
 
 ### Windows
 
-1. Download `Synthra_1.1.3_x64-setup.exe` (or the `.msi`) from the release.
+1. Download `Synthra_1.1.4_x64-setup.exe` (or the `.msi`) from the release.
 2. Run it. Current installers use the WebView2 download bootstrapper: if
    WebView2 is missing, setup downloads it once, so allow network access on the
    first install.
@@ -191,7 +191,7 @@ server, so no separate multimedia package list is required.
 
 ### macOS (Apple silicon and Intel)
 
-1. Download `Synthra_1.1.3_aarch64.dmg` (Apple silicon) or `Synthra_1.1.3_x64.dmg` (Intel) and open it.
+1. Download `Synthra_1.1.4_aarch64.dmg` (Apple silicon) or `Synthra_1.1.4_x64.dmg` (Intel) and open it.
 2. Drag **Synthra** into **Applications**.
 3. The DMG is not notarised, so on first launch use **Control-click → Open**, or
    run `xattr -dr com.apple.quarantine /Applications/Synthra.app`.
@@ -270,7 +270,7 @@ the Projects dialog rather than editing browser-storage files by hand; exports
 are written wherever you choose.
 
 **Is there an Intel Mac build?**
-Yes, from 1.1.1: `Synthra_1.1.3_x64.dmg`, next to the Apple silicon DMG. CI
+Yes, from 1.1.1: `Synthra_1.1.4_x64.dmg`, next to the Apple silicon DMG. CI
 builds and tests both Mac architectures on every pull request.
 
 **How do I update?**
@@ -286,13 +286,13 @@ the app only notifies you and links to the release. The GPUI app checks its own
 signed feed: **Update** in the strip under the top bar downloads the new build,
 verifies it and **Restart** opens it, with unsaved work offered back.
 
-**What is new in 1.1.3?**
-A new native desktop app built on GPUI ships next to the existing one, with the
-whole studio and signed in-place updates (download `synthra-gpui-<platform>.gz`
-from the release). Knobs, faders and value boxes now follow the mouse wheel, pan
-automation and CLAP plugins are heard in exports, and the project is called
-**Synthra** everywhere, repository included. The full list is in
-[CHANGELOG.md](CHANGELOG.md).
+**What is new in 1.1.4?**
+The desktop app's piano roll has a new look (slate grid, notes tinted with
+their channel colour, keys that light up, a ruler and an overview strip) and
+new tools: Brush, Erase, Mute, Knife, Select and Scrub, plus Flam, Fold into two
+octaves, Shape velocity, Thin out, Articulate and a Generate menu for random
+notes, riffs and chord progressions. Slate is the new default theme. The full
+list is in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
