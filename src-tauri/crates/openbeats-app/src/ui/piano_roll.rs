@@ -5,8 +5,8 @@
 //! every note of the channel when nothing is selected.
 
 use super::app::{
-    ClearSelection, CopyNotes, DeleteNotes, Drag, DuplicateNotes, PasteNotes, SelectAllNotes,
-    Studio, Tab, ValueTarget,
+    ClearSelection, CopyNotes, DeleteNotes, Drag, DuplicateNotes, PasteNotes, RollTool,
+    SelectAllNotes, Studio, Tab, ValueTarget,
 };
 use super::shell::Menu;
 use super::style::{self, tok};
@@ -19,7 +19,7 @@ use gpui::{
     SharedString, Window,
 };
 use openbeats_app::model::{Note, STEPS_PER_BAR};
-use openbeats_app::note_tools::{self as tools, ArpMode, Ids, SCALES};
+use openbeats_app::note_tools::{self as tools, ArpMode, Articulation, Ids, Thin, Wave, SCALES};
 
 /// Keyboard column width (`.pr-keys`).
 pub const KEY_W: f32 = 70.0;
@@ -29,6 +29,9 @@ pub const ZOOM: f32 = 20.0;
 /// Lowest and highest rows (`LOW`, `HIGH`).
 pub const LOW: i32 = 24;
 pub const HIGH: i32 = 108;
+/// Overview strip and ruler above the grid.
+const OVERVIEW_H: f32 = 22.0;
+const RULER_H: f32 = 18.0;
 const EDGE: f32 = 7.0;
 /// `.pr-scroll` background.
 fn pr_bg() -> u32 {
@@ -42,6 +45,26 @@ struct NoteBox {
     vel: f64,
     selected: bool,
     color: u32,
+    muted: bool,
+    /// Under the playhead while the transport runs.
+    playing: bool,
+}
+
+/// The playhead: a soft glow either side of a bright core line, with a
+/// diamond cap.
+fn paint_playhead(window: &mut Window, x: f32, y: f32, h: f32) {
+    let c = tok::PLAYHEAD();
+    for dx in [-12.0, 0.0] {
+        window.paint_quad(gpui::fill(
+            Bounds::new(point(px(x + dx), px(y)), size(px(12.), px(h))),
+            linear_gradient(
+                90.,
+                linear_color_stop(style::alpha(c, if dx < 0.0 { 0.0 } else { 0.32 }), 0.),
+                linear_color_stop(style::alpha(c, if dx < 0.0 { 0.32 } else { 0.0 }), 1.),
+            ),
+        ));
+    }
+    paint_rect(window, x - 1.0, y, 2.5, h, style::mix(c, 0xffffff, 0.75));
 }
 
 /// Small pseudo-random source for Humanize, seeded from the clock.
@@ -141,6 +164,81 @@ impl Studio {
             }
             return;
         }
+        match self.roll_tool {
+            RollTool::Draw => {}
+            RollTool::Brush if hit.is_none() => {
+                let len = self.last_note_len.max(0.25);
+                let start = (step / len).floor() * len;
+                self.selection.clear();
+                self.edit(Some("roll-brush"), cx, |p| {
+                    p.add_note(&channel, pitch, start, len, 0.8);
+                });
+                self.audition(&channel, pitch as u8);
+                self.drag = Some(Drag::RollPaint {
+                    channel,
+                    last: (start, pitch as i32),
+                });
+                return;
+            }
+            RollTool::Brush => {}
+            RollTool::Erase => {
+                self.roll_erase_at(&channel, x, y, cx);
+                self.drag = Some(Drag::RollErase { channel });
+                return;
+            }
+            RollTool::Mute => {
+                if let Some((id, _, _)) = hit {
+                    let mute = !self
+                        .project
+                        .notes(&channel)
+                        .iter()
+                        .any(|n| n.id == id && openbeats_app::step_logic::muted(n));
+                    self.edit(Some("roll-mute"), cx, |p| {
+                        p.set_note_muted(&channel, &id, mute)
+                    });
+                    self.drag = Some(Drag::RollMute { channel, mute });
+                }
+                return;
+            }
+            RollTool::Knife => {
+                if let Some((id, _, _)) = hit {
+                    let at = if self.pl_snap > 0.0 {
+                        (step / self.pl_snap).round() * self.pl_snap
+                    } else {
+                        step
+                    };
+                    let mut cut = false;
+                    self.edit(None, cx, |p| {
+                        cut = p.split_note(&channel, &id, at).is_some()
+                    });
+                    if cut {
+                        self.status = self.tr("Note cut in two");
+                    }
+                }
+                return;
+            }
+            RollTool::Select => match &hit {
+                Some((id, _, _)) if !self.selection.contains(id) => {
+                    self.selection = Ids::from([id.clone()]);
+                    cx.notify();
+                }
+                Some(_) => {}
+                None => {
+                    self.selection.clear();
+                    self.drag = Some(Drag::NoteBox {
+                        from: (step, pitch),
+                        to: (step, pitch),
+                        additive: Ids::new(),
+                    });
+                    cx.notify();
+                    return;
+                }
+            },
+            RollTool::Scrub => {
+                self.roll_scrub_to(channel, -1, x, y, cx);
+                return;
+            }
+        }
         match hit {
             Some((id, _, _)) if ev.click_count >= 2 => {
                 self.selection.remove(&id);
@@ -215,6 +313,105 @@ impl Studio {
                 });
             }
         }
+    }
+
+    /// Brush drag: a new note in each empty grid cell the pointer enters.
+    pub(crate) fn roll_paint_to(
+        &mut self,
+        channel: String,
+        last: (f64, i32),
+        x: f32,
+        y: f32,
+        cx: &mut Context<Self>,
+    ) {
+        let Some((step, pitch)) = self.roll_cell(x, y) else {
+            return;
+        };
+        let len = self.last_note_len.max(0.25);
+        let start = (step / len).floor() * len;
+        let cell = (start, pitch as i32);
+        if cell == last || self.note_at(&channel, start + len * 0.5, pitch).is_some() {
+            return;
+        }
+        self.edit(Some("roll-brush"), cx, |p| {
+            p.add_note(&channel, pitch, start, len, 0.8);
+        });
+        if cell.1 != last.1 {
+            self.audition(&channel, pitch as u8);
+        }
+        self.drag = Some(Drag::RollPaint {
+            channel,
+            last: cell,
+        });
+    }
+
+    pub(crate) fn roll_erase_at(&mut self, channel: &str, x: f32, y: f32, cx: &mut Context<Self>) {
+        if let Some((step, pitch)) = self.roll_cell(x, y) {
+            if let Some((id, _, _)) = self.note_at(channel, step, pitch) {
+                self.selection.remove(&id);
+                self.edit(Some("roll-erase"), cx, |p| p.remove_note(channel, &id));
+            }
+        }
+    }
+
+    pub(crate) fn roll_mute_at(
+        &mut self,
+        channel: &str,
+        mute: bool,
+        x: f32,
+        y: f32,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some((step, pitch)) = self.roll_cell(x, y) {
+            if let Some((id, _, _)) = self.note_at(channel, step, pitch) {
+                self.edit(Some("roll-mute"), cx, |p| {
+                    p.set_note_muted(channel, &id, mute)
+                });
+            }
+        }
+    }
+
+    /// Scrub: plays the notes under the pointer's step as it moves.
+    pub(crate) fn roll_scrub_to(
+        &mut self,
+        channel: String,
+        last: i64,
+        x: f32,
+        y: f32,
+        cx: &mut Context<Self>,
+    ) {
+        let Some((step, _)) = self.roll_cell(x, y) else {
+            return;
+        };
+        let at = step.floor() as i64;
+        if at != last {
+            let pitches: Vec<u8> = self
+                .project
+                .notes(&channel)
+                .iter()
+                .filter(|n| n.start <= step && step < n.start + n.len)
+                .map(|n| n.pitch.round().clamp(0.0, 127.0) as u8)
+                .collect();
+            for pt in pitches {
+                self.audition(&channel, pt);
+            }
+            self.scrub_step = Some(step as f32);
+            cx.notify();
+        }
+        self.drag = Some(Drag::RollScrub { channel, last: at });
+    }
+
+    /// Overview strip: centres the view on the clicked part of the pattern.
+    pub(crate) fn roll_overview_to(&mut self, x: f32) {
+        let b = self.roll_bounds.get();
+        let w = (f(b.size.width) - KEY_W).max(1.0);
+        let steps = self
+            .project
+            .pattern_steps(&self.project.current_pattern)
+            .max(1) as f32;
+        let visible = w / ZOOM;
+        let at = (x - f(b.origin.x) - KEY_W) / w * steps;
+        self.roll_hscroll = (at - visible / 2.0).clamp(0.0, (steps - visible).max(0.0));
     }
 
     fn roll_scroll(&mut self, ev: &ScrollWheelEvent, cx: &mut Context<Self>) {
@@ -569,7 +766,188 @@ impl Studio {
                 },
             ),
         ];
-        self.popup("tools-menu", items, cx)
+        let more: Vec<gpui::AnyElement> = vec![
+            row("flam", "Flam", false, |t, cx| {
+                t.run_tool("Flams added", cx, |n, i| tools::flam(n, i, 0.25, 0.55))
+            }),
+            row("fold", "Fold into two octaves", false, |t, cx| {
+                let lo = 48 + t.scale_root.rem_euclid(12);
+                t.run_tool("Notes folded into range", cx, |n, i| {
+                    tools::fold_to_range(n, i, lo, lo + 23)
+                })
+            }),
+            head("Shape velocity"),
+            row("wv-sine", "Sine wave", true, |t, cx| {
+                t.run_tool("Velocity shaped", cx, |n, i| {
+                    tools::shape_velocity(n, i, Wave::Sine, 2.0, 0.35, 1.0)
+                })
+            }),
+            row("wv-tri", "Triangle wave", true, |t, cx| {
+                t.run_tool("Velocity shaped", cx, |n, i| {
+                    tools::shape_velocity(n, i, Wave::Triangle, 2.0, 0.35, 1.0)
+                })
+            }),
+            row("wv-saw", "Rising saw", true, |t, cx| {
+                t.run_tool("Velocity shaped", cx, |n, i| {
+                    tools::shape_velocity(n, i, Wave::Saw, 1.0, 0.3, 1.0)
+                })
+            }),
+            row("wv-sq", "Square (loud, soft)", true, |t, cx| {
+                t.run_tool("Velocity shaped", cx, |n, i| {
+                    tools::shape_velocity(n, i, Wave::Square, 4.0, 0.45, 1.0)
+                })
+            }),
+            head("Thin out"),
+            row("th-half", "Keep every other note", true, |t, cx| {
+                t.run_tool("Notes thinned out", cx, |n, i| {
+                    tools::thin_out(n, i, Thin::Half)
+                })
+            }),
+            row("th-third", "Drop every third note", true, |t, cx| {
+                t.run_tool("Notes thinned out", cx, |n, i| {
+                    tools::thin_out(n, i, Thin::DropThird)
+                })
+            }),
+            row("th-double", "Double each note", true, |t, cx| {
+                t.run_tool("Notes doubled", cx, |n, i| {
+                    tools::thin_out(n, i, Thin::Double)
+                })
+            }),
+            head("Articulate"),
+            row("ar-stac", "Staccato", true, |t, cx| {
+                t.run_tool("Articulation applied", cx, |n, i| {
+                    tools::articulate(n, i, Articulation::Staccato)
+                })
+            }),
+            row("ar-ten", "Tenuto", true, |t, cx| {
+                t.run_tool("Articulation applied", cx, |n, i| {
+                    tools::articulate(n, i, Articulation::Tenuto)
+                })
+            }),
+            row("ar-acc", "Accent the beats", true, |t, cx| {
+                t.run_tool("Articulation applied", cx, |n, i| {
+                    tools::articulate(n, i, Articulation::Accents)
+                })
+            }),
+        ];
+        let both = div()
+            .flex()
+            .child(div().flex().flex_col().min_w(px(180.)).children(items))
+            .child(div().w(px(1.)).mx(px(2.)).bg(rgb(tok::BORDER())))
+            .child(div().flex().flex_col().min_w(px(180.)).children(more))
+            .into_any_element();
+        self.popup("tools-menu", vec![both], cx)
+    }
+
+    /// Adds generated notes to the channel and selects them.
+    fn add_generated(&mut self, notes: Vec<Note>, done: &'static str, cx: &mut Context<Self>) {
+        let Some(channel) = self.selected_channel() else {
+            return;
+        };
+        if notes.is_empty() {
+            return;
+        }
+        self.selection = notes.iter().map(|n| n.id.clone()).collect();
+        let mut all = self.project.notes(&channel).to_vec();
+        all.extend(notes);
+        self.edit(None, cx, |p| p.set_notes(&channel, all));
+        self.status = self.tr(done);
+    }
+
+    fn seed() -> u64 {
+        (jitter()() * u32::MAX as f64) as u64
+    }
+
+    /// Generate ▾: notes made for you in the current key.
+    fn generate_popup(&self, cx: &Context<Self>) -> gpui::AnyElement {
+        let head = |label: &'static str| {
+            div()
+                .px(px(10.))
+                .pt(px(4.))
+                .pb(px(1.))
+                .text_size(px(9.))
+                .text_color(rgb(tok::DIM()))
+                .child(self.tr(label).to_uppercase())
+                .into_any_element()
+        };
+        type Run = fn(&mut Studio, &mut Context<Studio>);
+        let row = |id: &'static str, label: &'static str, run: Run| {
+            div()
+                .pl(px(8.))
+                .child(Self::menu_row(
+                    id,
+                    self.tr(label),
+                    false,
+                    cx,
+                    move |this, cx| {
+                        this.open_menu = None;
+                        run(this, cx)
+                    },
+                ))
+                .into_any_element()
+        };
+        fn steps(t: &Studio) -> f64 {
+            t.project.pattern_steps(&t.project.current_pattern).max(16) as f64
+        }
+        fn riff(t: &mut Studio, cx: &mut Context<Studio>, rhythm: u8) {
+            let bars = (steps(t) / 16.0).clamp(1.0, 8.0) as u8;
+            let n = tools::riff(
+                t.scale_root,
+                SCALES[t.scale].1,
+                bars,
+                rhythm,
+                4,
+                Studio::seed() as u32,
+            );
+            t.add_generated(n, "Riff added", cx);
+        }
+        fn chords(t: &mut Studio, cx: &mut Context<Studio>, style: &str) {
+            let bars = (steps(t) / 16.0).clamp(1.0, 8.0) as usize;
+            let n = tools::progression(t.scale_root, SCALES[t.scale].1, style, bars, 3);
+            t.add_generated(n, "Chord progression added", cx);
+        }
+        let items: Vec<gpui::AnyElement> = vec![
+            head("Dice"),
+            row("dice-sparse", "Sparse random notes", |t, cx| {
+                let n = tools::dice(&tools::DiceOptions {
+                    steps: steps(t),
+                    grid: t.last_note_len.max(1.0),
+                    density: 0.3,
+                    low: 57,
+                    range: 14,
+                    root: t.scale_root,
+                    scale: SCALES[t.scale].1,
+                    seed: Studio::seed(),
+                });
+                t.add_generated(n, "Random notes added", cx)
+            }),
+            row("dice-busy", "Busy random notes", |t, cx| {
+                let n = tools::dice(&tools::DiceOptions {
+                    steps: steps(t),
+                    grid: t.last_note_len.max(0.5),
+                    density: 0.7,
+                    low: 57,
+                    range: 14,
+                    root: t.scale_root,
+                    scale: SCALES[t.scale].1,
+                    seed: Studio::seed(),
+                });
+                t.add_generated(n, "Random notes added", cx)
+            }),
+            head("Riff maker"),
+            row("riff-straight", "Straight eighths", |t, cx| riff(t, cx, 0)),
+            row("riff-sync", "Syncopated", |t, cx| riff(t, cx, 1)),
+            row("riff-long", "Long notes", |t, cx| riff(t, cx, 2)),
+            head("Chord progression"),
+            row("prog-pop", "Pop", |t, cx| chords(t, cx, "pop")),
+            row("prog-jazz", "Jazz", |t, cx| chords(t, cx, "jazz")),
+            row("prog-lofi", "Lo-fi", |t, cx| chords(t, cx, "lofi")),
+            row("prog-trap", "Trap", |t, cx| chords(t, cx, "trap")),
+            row("prog-house", "House", |t, cx| chords(t, cx, "house")),
+            row("prog-cine", "Cinematic", |t, cx| chords(t, cx, "cinematic")),
+            row("prog-blues", "Blues", |t, cx| chords(t, cx, "blues")),
+        ];
+        self.popup("generate-menu", items, cx)
     }
 
     /// Tools → Groove: presets and the project's own grooves, each with
@@ -724,6 +1102,85 @@ impl Studio {
         if let Some(engine) = &self.engine {
             engine.preview_note(ch, pitch, 0.8, 0.35);
         }
+    }
+
+    /// The pointer tools as icon buttons; the active one wears an accent ring.
+    fn roll_tool_strip(&self, cx: &Context<Self>) -> impl IntoElement {
+        const TOOLS: [(RollTool, &str, &str); 7] = [
+            (
+                RollTool::Draw,
+                "pencil",
+                "Draw: click to add a note, drag to move or resize",
+            ),
+            (
+                RollTool::Brush,
+                "brush",
+                "Brush: drag to paint a run of notes",
+            ),
+            (
+                RollTool::Erase,
+                "eraser",
+                "Erase: click or drag over notes to delete them",
+            ),
+            (
+                RollTool::Mute,
+                "mute",
+                "Mute: click notes to silence them without deleting",
+            ),
+            (
+                RollTool::Knife,
+                "knife",
+                "Knife: click a note to cut it in two at the pointer",
+            ),
+            (
+                RollTool::Select,
+                "select",
+                "Select: drag a box to select notes",
+            ),
+            (
+                RollTool::Scrub,
+                "scrub",
+                "Scrub: drag across the grid to hear the notes",
+            ),
+        ];
+        div()
+            .flex()
+            .items_center()
+            .gap(px(2.))
+            .p(px(2.))
+            .rounded(px(6.))
+            .bg(rgb(style::mix(0x000000, tok::PANEL2(), 0.25)))
+            .children(TOOLS.iter().map(|&(tool, icon, hint)| {
+                let on = self.roll_tool == tool;
+                div()
+                    .id(SharedString::from(format!("roll-tool-{icon}")))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .w(px(24.))
+                    .h(px(22.))
+                    .rounded(px(5.))
+                    .border_1()
+                    .cursor_pointer()
+                    .when(on, |d| {
+                        d.bg(style::alpha(tok::ACCENT(), 0.18))
+                            .border_color(rgb(tok::ACCENT()))
+                    })
+                    .when(!on, |d| {
+                        d.border_color(gpui::transparent_black())
+                            .hover(|s| s.bg(style::alpha(tok::TEXT(), 0.08)))
+                    })
+                    .child(style::icon(
+                        icon,
+                        13.,
+                        if on { tok::ACCENT() } else { tok::TEXT() },
+                    ))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.roll_tool = tool;
+                        this.status = this.tr(hint);
+                        cx.notify();
+                    }))
+            }))
     }
 
     fn roll_toolbar(
@@ -902,6 +1359,8 @@ impl Studio {
                 tok::PANEL2(),
                 style::mix(tok::PANEL2(), tok::PANEL(), 0.7),
             ))
+            .child(self.roll_tool_strip(cx))
+            .child(sep())
             .child(group(
                 "channel",
                 "roll-ch",
@@ -978,6 +1437,19 @@ impl Studio {
                     .when(open_now(Menu::RollTools), |d| d.child(self.tools_popup(cx)))
                     .when(open_now(Menu::RollGroove), |d| {
                         d.child(self.groove_popup(cx))
+                    }),
+            )
+            .child(
+                div()
+                    .relative()
+                    .child(
+                        style::tbtn_small("roll-generate")
+                            .child(style::icon("dice", 11., tok::TEXT()))
+                            .child(format!("{} ▾", self.tr("Generate")))
+                            .on_click(open(Menu::RollGenerate)),
+                    )
+                    .when(open_now(Menu::RollGenerate), |d| {
+                        d.child(self.generate_popup(cx))
                     }),
             )
             .child(
@@ -1083,6 +1555,8 @@ impl Studio {
                 vel: n.vel,
                 selected: self.selection.contains(&n.id),
                 color,
+                muted: openbeats_app::step_logic::muted(n),
+                playing: false,
             })
             .collect();
         let ghosts: Vec<NoteBox> = if self.ghosts {
@@ -1105,6 +1579,8 @@ impl Studio {
                                 vel: n.vel,
                                 selected: false,
                                 color: c,
+                                muted: false,
+                                playing: false,
                             })
                         })
                         .collect()
@@ -1125,12 +1601,29 @@ impl Studio {
             .max(1);
         let hscroll = self.roll_hscroll;
         let playhead = (self.step % steps) as f32;
-        let active: std::collections::HashSet<i32> = notes.iter().map(|n| n.pitch).collect();
+        let scrub = self.scrub_step;
+        // Notes sounding now: under the playhead while playing, or under the
+        // scrub line.
+        let mut notes = notes;
+        for n in notes.iter_mut() {
+            let at = |s: f32| (n.start as f32) <= s && s < (n.start + n.len) as f32;
+            n.playing = !n.muted && ((self.playing && at(playhead)) || scrub.is_some_and(at));
+        }
+        let lit: std::collections::HashSet<i32> = notes
+            .iter()
+            .filter(|n| n.playing)
+            .map(|n| n.pitch)
+            .collect();
+        let overview: Vec<(f32, f32, i32, bool)> = notes
+            .iter()
+            .map(|n| (n.start as f32, n.len as f32, n.pitch, n.muted))
+            .collect();
         let vel_bars: Vec<(f32, f32)> = notes
             .iter()
             .map(|n| (n.start as f32, n.vel as f32))
             .collect();
         let roll_x = f(self.roll_bounds.get().origin.x);
+        let channel_label: String = channel.name.chars().take(9).collect();
         let pattern_name = self
             .project
             .pattern(&self.project.current_pattern)
@@ -1154,6 +1647,114 @@ impl Studio {
             .min_h_0()
             .overflow_hidden()
             .child(self.roll_toolbar(&channel, cx))
+            .child(
+                div()
+                    .id("roll-overview")
+                    .relative()
+                    .flex_none()
+                    .h(px(OVERVIEW_H + RULER_H))
+                    .child(
+                        canvas(
+                            |_, _, _| {},
+                            move |bounds, _, window, cx| {
+                                let (ox, oy) = (f(bounds.origin.x), f(bounds.origin.y));
+                                let w = f(bounds.size.width);
+                                let gx = ox + KEY_W;
+                                let gw = (w - KEY_W).max(1.0);
+                                let total = steps as f32;
+                                let bg = pr_bg();
+                                paint_rect(window, ox, oy, w, OVERVIEW_H + RULER_H, style::mix(0x000000, bg, 0.3));
+                                // Channel tab in the corner, cut on a slant.
+                                let tab = style::mix(color, 0xffffff, 0.45);
+                                window.paint_quad(quad(
+                                    Bounds::new(point(px(ox + 4.0), px(oy + 4.0)), size(px(KEY_W - 8.0), px(OVERVIEW_H + RULER_H - 6.0))),
+                                    gpui::Corners { top_left: px(14.), top_right: px(3.), bottom_left: px(3.), bottom_right: px(3.) },
+                                    linear_gradient(160., linear_color_stop(rgb(style::mix(tab, 0xffffff, 0.7)), 0.),
+                                        linear_color_stop(rgb(tab), 1.)),
+                                    px(1.), rgb(style::mix(tab, 0x000000, 0.6)), BorderStyle::Solid,
+                                ));
+                                paint_label(window, cx, &channel_label, point(px(ox + 10.0), px(oy + OVERVIEW_H + 2.0)), 9.0,
+                                    style::mix(0x000000, tab, 0.85));
+                                // Overview: the whole pattern in miniature, with the visible window.
+                                let lo = overview.iter().map(|n| n.2).min().unwrap_or(60);
+                                let hi = overview.iter().map(|n| n.2).max().unwrap_or(60);
+                                let span = (hi - lo).max(1) as f32;
+                                paint_rect(window, gx, oy + 2.0, gw, OVERVIEW_H - 4.0, style::mix(0x000000, bg, 0.45));
+                                for &(s, l, pt, m) in &overview {
+                                    let x = gx + s / total * gw;
+                                    let y = oy + OVERVIEW_H - 5.0 - (pt - lo) as f32 / span * (OVERVIEW_H - 10.0);
+                                    let c = if m { tok::DIM() } else { style::mix(color, 0xffffff, 0.5) };
+                                    paint_rect(window, x, y, (l / total * gw).max(2.0), 1.5, c);
+                                }
+                                let vis = (gw / ZOOM).min(total);
+                                let vx = gx + hscroll / total * gw;
+                                window.paint_quad(quad(
+                                    Bounds::new(point(px(vx), px(oy + 2.0)), size(px((vis / total * gw).max(6.0)), px(OVERVIEW_H - 4.0))),
+                                    px(3.), style::alpha(tok::TEXT(), 0.07), px(1.), style::alpha(tok::TEXT(), 0.35), BorderStyle::Solid,
+                                ));
+                                let px_of = gx + playhead / total * gw;
+                                paint_rect(window, px_of, oy + 2.0, 1.0, OVERVIEW_H - 4.0, tok::PLAYHEAD());
+                                // Ruler: bar numbers and beat ticks.
+                                let ry = oy + OVERVIEW_H;
+                                paint_rect(window, gx, ry, gw, RULER_H, style::mix(0x000000, bg, 0.55));
+                                let x_of = |s: f32| gx + (s - hscroll) * ZOOM;
+                                window.with_content_mask(Some(ContentMask { bounds: Bounds::new(point(px(gx), px(ry)), size(px(gw), px(RULER_H))) }), |window| {
+                                    for s in (0..=steps).step_by(4) {
+                                        let x = x_of(s as f32);
+                                        if s % STEPS_PER_BAR == 0 {
+                                            paint_rect(window, x, ry + 3.0, 1.0, RULER_H - 3.0, style::mix(tok::TEXT(), bg, 0.45));
+                                            let bar = (s / STEPS_PER_BAR + 1).to_string();
+                                            paint_label(window, cx, &bar, point(px(x + 3.0), px(ry + 2.0)), 9.5, style::mix(tok::TEXT(), bg, 0.85));
+                                        } else {
+                                            paint_rect(window, x, ry + RULER_H - 5.0, 1.0, 5.0, style::mix(tok::TEXT(), bg, 0.25));
+                                        }
+                                    }
+                                    // Playhead cap: a glowing diamond on the ruler.
+                                    let hx = x_of(playhead);
+                                    let c = tok::PLAYHEAD();
+                                    window.paint_quad(quad(
+                                        Bounds::new(point(px(hx - 9.0), px(ry + 1.0)), size(px(18.), px(RULER_H - 2.0))),
+                                        px(9.), style::alpha(c, 0.25), px(0.), gpui::transparent_black(), BorderStyle::Solid,
+                                    ));
+                                    let mut path = gpui::PathBuilder::fill();
+                                    let cy = ry + RULER_H / 2.0;
+                                    path.move_to(point(px(hx), px(cy - 6.0)));
+                                    path.line_to(point(px(hx + 6.0), px(cy)));
+                                    path.line_to(point(px(hx), px(cy + 6.0)));
+                                    path.line_to(point(px(hx - 6.0), px(cy)));
+                                    path.close();
+                                    if let Ok(path) = path.build() {
+                                        window.paint_path(path, rgb(style::mix(c, 0xffffff, 0.8)));
+                                    }
+                                });
+                                paint_rect(window, ox, oy + OVERVIEW_H + RULER_H - 1.0, w, 1.0, tok::BORDER());
+                            },
+                        )
+                        .absolute()
+                        .size_full(),
+                    )
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|this, ev: &MouseDownEvent, _, cx| {
+                            let b = this.roll_bounds.get();
+                            let x = f(ev.position.x);
+                            let local_x = x - f(b.origin.x) - KEY_W;
+                            if local_x < 0.0 {
+                                return;
+                            }
+                            let ruler_top = f(b.origin.y) - RULER_H;
+                            if f(ev.position.y) < ruler_top {
+                                this.roll_overview_to(x);
+                                this.drag = Some(Drag::RollOverview);
+                            } else {
+                                let steps = this.project.pattern_steps(&this.project.current_pattern).max(1);
+                                let s = (local_x / ZOOM + this.roll_hscroll).max(0.0) as u32;
+                                this.seek_to(s.min(steps - 1), cx);
+                            }
+                            cx.notify();
+                        }),
+                    ),
+            )
             .child(
                 div()
                     .id("piano-roll")
@@ -1185,7 +1786,9 @@ impl Studio {
                                 };
                                 let rows = (h / ROW_H).ceil() as i32 + 1;
                                 let grid = Bounds::new(point(px(gx), px(oy)), size(px((w - KEY_W).max(0.0)), px(h)));
+                                let bg = pr_bg();
                                 window.with_content_mask(Some(ContentMask { bounds: grid }), |window| {
+                                    let x0 = x_of(0.0).max(gx);
                                     for r in 0..rows {
                                         let pitch = top - r;
                                         if !(LOW..=HIGH).contains(&pitch) {
@@ -1193,27 +1796,35 @@ impl Studio {
                                         }
                                         let y = oy + r as f32 * ROW_H;
                                         let rel = (pitch - scale_root).rem_euclid(12) as u8;
-                                        let bg = if !in_scale.is_empty() && in_scale.contains(&rel) {
-                                            Some(style::mix(tok::ACCENT(), pr_bg(), 0.04))
-                                        } else if is_black_key(pitch) {
-                                            Some(style::mix(tok::BG(), pr_bg(), 0.35))
+                                        // Slate rows: lighter for white keys, deeper for black ones.
+                                        let mut row = if is_black_key(pitch) {
+                                            style::mix(0x000000, bg, 0.22)
                                         } else {
-                                            None
+                                            style::mix(tok::TEXT(), bg, 0.035)
                                         };
-                                        let x0 = x_of(0.0).max(gx);
-                                        if let Some(bg) = bg {
-                                            paint_rect(window, x0, y, grid_end - x0, ROW_H, bg);
+                                        if !in_scale.is_empty() && in_scale.contains(&rel) {
+                                            row = style::mix(tok::TEXT(), row, 0.045);
                                         }
-                                        paint_rect(window, x0, y + ROW_H - 1.0, grid_end - x0, 1.0, style::mix(tok::BORDER(), pr_bg(), 0.45));
+                                        if lit.contains(&pitch) {
+                                            row = style::mix(color, row, 0.10);
+                                        }
+                                        paint_rect(window, x0, y, grid_end - x0, ROW_H, row);
+                                        let line = if pitch % 12 == 0 { 0.5 } else { 0.28 };
+                                        paint_rect(window, x0, y + ROW_H - 1.0, grid_end - x0, 1.0, style::mix(0x000000, row, line));
                                     }
-                                    for i in 0..=steps / 4 {
-                                        let x = x_of((i * 4) as f32);
-                                        let c = if (i * 4) % STEPS_PER_BAR == 0 {
-                                            style::mix(tok::TEXT(), pr_bg(), 0.34)
+                                    for s in 0..=steps {
+                                        let x = x_of(s as f32);
+                                        if x < gx - 1.0 || x > grid_end + 1.0 {
+                                            continue;
+                                        }
+                                        let (c, wdt) = if s % STEPS_PER_BAR == 0 {
+                                            (style::mix(0x000000, bg, 0.62), 2.0)
+                                        } else if s % 4 == 0 {
+                                            (style::mix(0x000000, bg, 0.42), 1.0)
                                         } else {
-                                            style::mix(tok::BORDER(), pr_bg(), 0.6)
+                                            (style::mix(0x000000, bg, 0.18), 1.0)
                                         };
-                                        paint_rect(window, x, oy, 1.0, h, c);
+                                        paint_rect(window, x, oy, wdt, h, c);
                                     }
                                     let paint_note = |window: &mut Window, cx: &mut gpui::App, n: &NoteBox, ghost: bool| {
                                         let r = top - n.pitch;
@@ -1222,35 +1833,46 @@ impl Studio {
                                         }
                                         let x = x_of(n.start as f32);
                                         let y = oy + r as f32 * ROW_H + 1.0;
-                                        let nw = (n.len as f32 * ZOOM).max(5.0);
-                                        let op = if ghost { 0.22 } else { 0.45 + n.vel as f32 * 0.55 };
-                                        let fade = |c: u32| style::mix(c, pr_bg(), op);
-                                        if n.selected {
-                                            window.paint_quad(quad(
-                                                Bounds::new(point(px(x - 1.5), px(y - 1.5)), size(px(nw + 3.0), px(ROW_H + 1.0))),
-                                                px(4.),
-                                                rgb(tok::TEXT()),
-                                                px(0.),
-                                                gpui::transparent_black(),
-                                                BorderStyle::Solid,
-                                            ));
+                                        let nw = (n.len as f32 * ZOOM - 1.0).max(5.0);
+                                        let nh = ROW_H - 2.0;
+                                        let rect = |dx: f32, dy: f32, ww: f32, hh: f32| {
+                                            Bounds::new(point(px(x + dx), px(y + dy)), size(px(ww), px(hh)))
+                                        };
+                                        if ghost {
+                                            window.paint_quad(quad(rect(0., 0., nw, nh), px(3.), style::alpha(n.color, 0.10),
+                                                px(1.), style::alpha(n.color, 0.35), BorderStyle::Dashed));
+                                            return;
                                         }
-                                        window.paint_quad(quad(
-                                            Bounds::new(point(px(x), px(y)), size(px(nw), px(ROW_H - 2.0))),
-                                            px(3.),
-                                            linear_gradient(
-                                                180.,
-                                                linear_color_stop(rgb(fade(style::mix(n.color, 0xffffff, 0.895))), 0.),
-                                                linear_color_stop(rgb(fade(n.color)), 1.),
-                                            ),
-                                            px(1.),
-                                            rgb(fade(style::mix(n.color, 0x000000, 0.5))),
-                                            if ghost { BorderStyle::Dashed } else { BorderStyle::Solid },
-                                        ));
-                                        if !ghost && n.len >= 2.0 {
+                                        // Pastel body tinted with the channel colour.
+                                        let body = if n.muted {
+                                            style::mix(tok::DIM(), bg, 0.35)
+                                        } else {
+                                            style::mix(n.color, 0xffffff, if n.playing { 0.62 } else { 0.48 })
+                                        };
+                                        if n.playing {
+                                            window.paint_quad(quad(rect(-3., -3., nw + 6., nh + 6.), px(6.),
+                                                style::alpha(n.color, 0.30), px(0.), gpui::transparent_black(), BorderStyle::Solid));
+                                        }
+                                        if n.selected {
+                                            window.paint_quad(quad(rect(-1.5, -1.5, nw + 3., nh + 3.), px(4.),
+                                                rgb(tok::TEXT()), px(0.), gpui::transparent_black(), BorderStyle::Solid));
+                                        }
+                                        window.paint_quad(quad(rect(0., 0., nw, nh), px(2.5),
+                                            linear_gradient(180., linear_color_stop(rgb(style::mix(body, 0xffffff, 0.82)), 0.),
+                                                linear_color_stop(rgb(body), 1.)),
+                                            px(1.), rgb(style::mix(body, 0x000000, 0.55)), BorderStyle::Solid));
+                                        // Velocity: a bar up the note's left edge.
+                                        if !n.muted && nw > 8.0 {
+                                            let vh = ((nh - 4.0) * n.vel as f32).max(2.0);
+                                            paint_rect(window, x + 2.0, y + nh - 2.0 - vh, 2.0, vh, style::mix(n.color, 0x000000, 0.4));
+                                        }
+                                        if nw >= 20.0 {
                                             let name = note_name(n.pitch);
-                                            let name = name.trim_end_matches(|c: char| c.is_ascii_digit() || c == '-');
-                                            paint_label(window, cx, name, point(px(x + 3.0), px(y + 1.0)), 8.0, style::mix(0x000000, fade(n.color), 0.8));
+                                            let ink = if n.muted { tok::DIM() } else { style::mix(0x000000, body, 0.82) };
+                                            paint_label(window, cx, &name, point(px(x + 6.0), px(y + 0.5)), 8.5, ink);
+                                        }
+                                        if n.muted && nw > 6.0 {
+                                            paint_rect(window, x + 2.0, y + nh / 2.0, nw - 4.0, 1.0, tok::DIM());
                                         }
                                     };
                                     for n in &ghosts {
@@ -1273,14 +1895,13 @@ impl Studio {
                                             BorderStyle::Solid,
                                         ));
                                     }
-                                    let phx = x_of(playhead);
-                                    window.paint_quad(gpui::fill(
-                                        Bounds::new(point(px(phx - 3.0), px(oy)), size(px(8.0), px(h))),
-                                        style::alpha(tok::PLAYHEAD(), 0.18),
-                                    ));
-                                    paint_rect(window, phx, oy, 2.0, h, tok::PLAYHEAD());
+                                    if let Some(s) = scrub {
+                                        let sx = x_of(s);
+                                        paint_rect(window, sx, oy, 1.0, h, style::mix(tok::ACCENT(), bg, 0.8));
+                                    }
+                                    paint_playhead(window, x_of(playhead), oy, h);
                                 });
-                                // Keyboard column.
+                                // Keyboard column: keys light up in the channel colour while they sound.
                                 for r in 0..rows {
                                     let pitch = top - r;
                                     if !(LOW..=HIGH).contains(&pitch) {
@@ -1288,26 +1909,28 @@ impl Studio {
                                     }
                                     let y = oy + r as f32 * ROW_H;
                                     let black = is_black_key(pitch);
-                                    let on = active.contains(&pitch);
-                                    let bg = match (on, black) {
-                                        (true, _) => style::mix(tok::ACCENT(), tok::PANEL2(), 0.45),
-                                        (false, true) => style::mix(tok::BG(), 0x000000, 0.86),
-                                        (false, false) => style::mix(tok::TEXT(), tok::PANEL2(), 0.22),
+                                    let on = lit.contains(&pitch);
+                                    let key = match (on, black) {
+                                        (true, _) => style::mix(color, 0xffffff, 0.7),
+                                        (false, true) => style::mix(tok::BG(), 0x000000, 0.7),
+                                        (false, false) => style::mix(tok::TEXT(), tok::PANEL2(), 0.30),
                                     };
-                                    paint_rect(window, ox, y, KEY_W - 1.0, ROW_H, bg);
+                                    let kw = if black && !on { KEY_W * 0.64 } else { KEY_W - 1.0 };
+                                    paint_rect(window, ox, y, KEY_W - 1.0, ROW_H, style::mix(tok::TEXT(), tok::PANEL2(), 0.24));
                                     window.paint_quad(gpui::fill(
-                                        Bounds::new(point(px(ox + KEY_W - 9.0), px(y)), size(px(8.0), px(ROW_H))),
-                                        linear_gradient(
-                                            90.,
-                                            linear_color_stop(gpui::transparent_black(), 0.),
-                                            linear_color_stop(style::alpha(0x000000, if black { 0.7 } else { 0.3 }), 1.),
-                                        ),
+                                        Bounds::new(point(px(ox), px(y)), size(px(kw), px(ROW_H))),
+                                        linear_gradient(90., linear_color_stop(rgb(style::mix(key, 0x000000, 0.85)), 0.),
+                                            linear_color_stop(rgb(key), 1.)),
                                     ));
-                                    paint_rect(window, ox, y + ROW_H - 1.0, KEY_W - 1.0, 1.0, style::mix(tok::BORDER(), bg, 0.7));
-                                    if pitch % 12 == 0 {
+                                    if on {
+                                        paint_rect(window, ox + KEY_W - 4.0, y, 3.0, ROW_H, color);
+                                    }
+                                    paint_rect(window, ox, y + ROW_H - 1.0, KEY_W - 1.0, 1.0, style::mix(0x000000, key, 0.3));
+                                    if pitch % 12 == 0 || on {
                                         let label = note_name(pitch);
-                                        let x = ox + KEY_W - 6.0 - label.len() as f32 * 5.0;
-                                        paint_label(window, cx, &label, point(px(x), px(y + 2.0)), 8.5, if on { tok::TEXT() } else { tok::DIM() });
+                                        let x = ox + KEY_W - 8.0 - label.len() as f32 * 5.2;
+                                        let ink = if on { style::mix(0x000000, key, 0.85) } else { style::mix(0x000000, key, 0.55) };
+                                        paint_label(window, cx, &label, point(px(x), px(y + 2.0)), 8.5, ink);
                                     }
                                 }
                                 paint_rect(window, ox + KEY_W - 1.0, oy, 1.0, h, tok::BORDER());

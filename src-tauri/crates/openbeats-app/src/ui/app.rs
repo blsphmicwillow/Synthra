@@ -110,8 +110,41 @@ fn channel_field<'a>(c: &'a mut openbeats_app::model::Channel, field: &str) -> O
     })
 }
 
+/// Piano roll pointer tools.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RollTool {
+    Draw,
+    Brush,
+    Erase,
+    Mute,
+    Knife,
+    Select,
+    Scrub,
+}
+
 #[derive(Clone, Debug)]
 pub enum Drag {
+    /// Brush tool: (step, pitch) of the last note painted.
+    RollPaint {
+        channel: String,
+        last: (f64, i32),
+    },
+    /// Erase tool held down: removes every note the pointer crosses.
+    RollErase {
+        channel: String,
+    },
+    /// Mute tool held down: sets every crossed note to `mute`.
+    RollMute {
+        channel: String,
+        mute: bool,
+    },
+    /// Scrub tool: the last step auditioned.
+    RollScrub {
+        channel: String,
+        last: i64,
+    },
+    /// Dragging the viewport in the piano roll overview strip.
+    RollOverview,
     Value {
         target: ValueTarget,
         /// Last pointer position; each move adds its delta to `start`.
@@ -309,6 +342,9 @@ pub struct Studio {
     /// Channel whose root the roll last centred on.
     pub roll_centered: Rc<std::cell::RefCell<String>>,
     pub roll_hscroll: f32,
+    pub roll_tool: RollTool,
+    /// Where the Scrub tool last played (a step), drawn as a second playhead.
+    pub scrub_step: Option<f32>,
     pub ghosts: bool,
     /// Index into `CHORD_STAMPS`.
     pub stamp: usize,
@@ -466,6 +502,8 @@ impl Studio {
             roll_top: Rc::new(Cell::new(84)),
             roll_centered: Default::default(),
             roll_hscroll: 0.0,
+            roll_tool: RollTool::Draw,
+            scrub_step: None,
             ghosts: false,
             stamp: 0,
             last_note_len: 2.0,
@@ -1407,6 +1445,11 @@ impl Studio {
                     });
                 }
             }
+            Drag::RollPaint { channel, last } => self.roll_paint_to(channel, last, x, y, cx),
+            Drag::RollErase { channel } => self.roll_erase_at(&channel, x, y, cx),
+            Drag::RollMute { channel, mute } => self.roll_mute_at(&channel, mute, x, y, cx),
+            Drag::RollScrub { channel, last } => self.roll_scrub_to(channel, last, x, y, cx),
+            Drag::RollOverview => self.roll_overview_to(x),
             Drag::NoteVel {
                 channel,
                 id,
@@ -1490,6 +1533,7 @@ impl Studio {
     }
 
     pub(crate) fn drag_end(&mut self, cx: &mut Context<Self>) {
+        self.scrub_step = None;
         if let Some(drag) = self.drag.take() {
             if matches!(drag, Drag::CueGain) {
                 self.save_settings();

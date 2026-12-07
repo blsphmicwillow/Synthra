@@ -42,6 +42,14 @@ pub fn seed(project: &Project) -> f64 {
         .unwrap_or(0.0)
 }
 
+/// A note silenced with the piano roll's Mute tool: kept, drawn, not played.
+pub fn muted(n: &Note) -> bool {
+    n.extra
+        .get("muted")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
 pub fn chance(n: &Note) -> f64 {
     n.extra
         .get("chance")
@@ -71,7 +79,7 @@ pub fn condition(n: &Note) -> Option<(u32, u32)> {
 }
 
 pub fn has_step_logic(n: &Note) -> bool {
-    chance(n) < 1.0 || ratchet(n) > 1 || condition(n).is_some()
+    muted(n) || chance(n) < 1.0 || ratchet(n) > 1 || condition(n).is_some()
 }
 
 pub fn pattern_has_step_logic(p: &Pattern) -> bool {
@@ -90,6 +98,9 @@ fn js_num(v: f64) -> String {
 /// Does `note` play on loop `iteration`? `key` tells copies of a pattern
 /// apart (a clip id, `s{track}` in the Session view, or "" for the pattern).
 pub fn note_plays(n: &Note, iteration: i64, seed: f64, key: &str) -> bool {
+    if muted(n) {
+        return false;
+    }
     if let Some((k, of)) = condition(n) {
         if iteration.rem_euclid(of as i64) + 1 != k as i64 {
             return false;

@@ -81,6 +81,20 @@ pub fn find(id: &str) -> Option<&'static Theme> {
     THEMES.iter().find(|t| t.id == id)
 }
 impl Palette {
+    /// The default look: cool blue-grey panels, an amber accent and a cyan
+    /// playhead.
+    pub const SLATE: Palette = Palette {
+        bg: 0x1a1e22,
+        panel: 0x252b30,
+        panel2: 0x2d343a,
+        panel3: 0x3a434a,
+        border: 0x0f1215,
+        text: 0xdde5ea,
+        dim: 0x87959e,
+        accent: 0xf4a53c,
+        accent_text: 0x1d1305,
+        playhead: 0x2fe0d2,
+    };
     pub const CHARCOAL: Palette = Palette {
         bg: 0x151516,
         panel: 0x242426,
@@ -95,6 +109,12 @@ impl Palette {
     };
 }
 pub static THEMES: &[Theme] = &[
+    Theme {
+        id: "slate",
+        name: "Slate",
+        dark: true,
+        palette: Palette::SLATE,
+    },
     Theme {
         id: "charcoal",
         name: "Charcoal (classic)",
