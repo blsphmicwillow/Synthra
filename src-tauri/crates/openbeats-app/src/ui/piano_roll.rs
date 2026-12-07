@@ -19,7 +19,7 @@ use gpui::{
     SharedString, Window,
 };
 use openbeats_app::model::{Note, STEPS_PER_BAR};
-use openbeats_app::note_tools::{self as tools, ArpMode, Ids, SCALES};
+use openbeats_app::note_tools::{self as tools, ArpMode, Articulation, Ids, Thin, Wave, SCALES};
 
 /// Keyboard column width (`.pr-keys`).
 pub const KEY_W: f32 = 70.0;
@@ -766,7 +766,188 @@ impl Studio {
                 },
             ),
         ];
-        self.popup("tools-menu", items, cx)
+        let more: Vec<gpui::AnyElement> = vec![
+            row("flam", "Flam", false, |t, cx| {
+                t.run_tool("Flams added", cx, |n, i| tools::flam(n, i, 0.25, 0.55))
+            }),
+            row("fold", "Fold into two octaves", false, |t, cx| {
+                let lo = 48 + t.scale_root.rem_euclid(12);
+                t.run_tool("Notes folded into range", cx, |n, i| {
+                    tools::fold_to_range(n, i, lo, lo + 23)
+                })
+            }),
+            head("Shape velocity"),
+            row("wv-sine", "Sine wave", true, |t, cx| {
+                t.run_tool("Velocity shaped", cx, |n, i| {
+                    tools::shape_velocity(n, i, Wave::Sine, 2.0, 0.35, 1.0)
+                })
+            }),
+            row("wv-tri", "Triangle wave", true, |t, cx| {
+                t.run_tool("Velocity shaped", cx, |n, i| {
+                    tools::shape_velocity(n, i, Wave::Triangle, 2.0, 0.35, 1.0)
+                })
+            }),
+            row("wv-saw", "Rising saw", true, |t, cx| {
+                t.run_tool("Velocity shaped", cx, |n, i| {
+                    tools::shape_velocity(n, i, Wave::Saw, 1.0, 0.3, 1.0)
+                })
+            }),
+            row("wv-sq", "Square (loud, soft)", true, |t, cx| {
+                t.run_tool("Velocity shaped", cx, |n, i| {
+                    tools::shape_velocity(n, i, Wave::Square, 4.0, 0.45, 1.0)
+                })
+            }),
+            head("Thin out"),
+            row("th-half", "Keep every other note", true, |t, cx| {
+                t.run_tool("Notes thinned out", cx, |n, i| {
+                    tools::thin_out(n, i, Thin::Half)
+                })
+            }),
+            row("th-third", "Drop every third note", true, |t, cx| {
+                t.run_tool("Notes thinned out", cx, |n, i| {
+                    tools::thin_out(n, i, Thin::DropThird)
+                })
+            }),
+            row("th-double", "Double each note", true, |t, cx| {
+                t.run_tool("Notes doubled", cx, |n, i| {
+                    tools::thin_out(n, i, Thin::Double)
+                })
+            }),
+            head("Articulate"),
+            row("ar-stac", "Staccato", true, |t, cx| {
+                t.run_tool("Articulation applied", cx, |n, i| {
+                    tools::articulate(n, i, Articulation::Staccato)
+                })
+            }),
+            row("ar-ten", "Tenuto", true, |t, cx| {
+                t.run_tool("Articulation applied", cx, |n, i| {
+                    tools::articulate(n, i, Articulation::Tenuto)
+                })
+            }),
+            row("ar-acc", "Accent the beats", true, |t, cx| {
+                t.run_tool("Articulation applied", cx, |n, i| {
+                    tools::articulate(n, i, Articulation::Accents)
+                })
+            }),
+        ];
+        let both = div()
+            .flex()
+            .child(div().flex().flex_col().min_w(px(180.)).children(items))
+            .child(div().w(px(1.)).mx(px(2.)).bg(rgb(tok::BORDER())))
+            .child(div().flex().flex_col().min_w(px(180.)).children(more))
+            .into_any_element();
+        self.popup("tools-menu", vec![both], cx)
+    }
+
+    /// Adds generated notes to the channel and selects them.
+    fn add_generated(&mut self, notes: Vec<Note>, done: &'static str, cx: &mut Context<Self>) {
+        let Some(channel) = self.selected_channel() else {
+            return;
+        };
+        if notes.is_empty() {
+            return;
+        }
+        self.selection = notes.iter().map(|n| n.id.clone()).collect();
+        let mut all = self.project.notes(&channel).to_vec();
+        all.extend(notes);
+        self.edit(None, cx, |p| p.set_notes(&channel, all));
+        self.status = self.tr(done);
+    }
+
+    fn seed() -> u64 {
+        (jitter()() * u32::MAX as f64) as u64
+    }
+
+    /// Generate ▾: notes made for you in the current key.
+    fn generate_popup(&self, cx: &Context<Self>) -> gpui::AnyElement {
+        let head = |label: &'static str| {
+            div()
+                .px(px(10.))
+                .pt(px(4.))
+                .pb(px(1.))
+                .text_size(px(9.))
+                .text_color(rgb(tok::DIM()))
+                .child(self.tr(label).to_uppercase())
+                .into_any_element()
+        };
+        type Run = fn(&mut Studio, &mut Context<Studio>);
+        let row = |id: &'static str, label: &'static str, run: Run| {
+            div()
+                .pl(px(8.))
+                .child(Self::menu_row(
+                    id,
+                    self.tr(label),
+                    false,
+                    cx,
+                    move |this, cx| {
+                        this.open_menu = None;
+                        run(this, cx)
+                    },
+                ))
+                .into_any_element()
+        };
+        fn steps(t: &Studio) -> f64 {
+            t.project.pattern_steps(&t.project.current_pattern).max(16) as f64
+        }
+        fn riff(t: &mut Studio, cx: &mut Context<Studio>, rhythm: u8) {
+            let bars = (steps(t) / 16.0).clamp(1.0, 8.0) as u8;
+            let n = tools::riff(
+                t.scale_root,
+                SCALES[t.scale].1,
+                bars,
+                rhythm,
+                4,
+                Studio::seed() as u32,
+            );
+            t.add_generated(n, "Riff added", cx);
+        }
+        fn chords(t: &mut Studio, cx: &mut Context<Studio>, style: &str) {
+            let bars = (steps(t) / 16.0).clamp(1.0, 8.0) as usize;
+            let n = tools::progression(t.scale_root, SCALES[t.scale].1, style, bars, 3);
+            t.add_generated(n, "Chord progression added", cx);
+        }
+        let items: Vec<gpui::AnyElement> = vec![
+            head("Dice"),
+            row("dice-sparse", "Sparse random notes", |t, cx| {
+                let n = tools::dice(&tools::DiceOptions {
+                    steps: steps(t),
+                    grid: t.last_note_len.max(1.0),
+                    density: 0.3,
+                    low: 57,
+                    range: 14,
+                    root: t.scale_root,
+                    scale: SCALES[t.scale].1,
+                    seed: Studio::seed(),
+                });
+                t.add_generated(n, "Random notes added", cx)
+            }),
+            row("dice-busy", "Busy random notes", |t, cx| {
+                let n = tools::dice(&tools::DiceOptions {
+                    steps: steps(t),
+                    grid: t.last_note_len.max(0.5),
+                    density: 0.7,
+                    low: 57,
+                    range: 14,
+                    root: t.scale_root,
+                    scale: SCALES[t.scale].1,
+                    seed: Studio::seed(),
+                });
+                t.add_generated(n, "Random notes added", cx)
+            }),
+            head("Riff maker"),
+            row("riff-straight", "Straight eighths", |t, cx| riff(t, cx, 0)),
+            row("riff-sync", "Syncopated", |t, cx| riff(t, cx, 1)),
+            row("riff-long", "Long notes", |t, cx| riff(t, cx, 2)),
+            head("Chord progression"),
+            row("prog-pop", "Pop", |t, cx| chords(t, cx, "pop")),
+            row("prog-jazz", "Jazz", |t, cx| chords(t, cx, "jazz")),
+            row("prog-lofi", "Lo-fi", |t, cx| chords(t, cx, "lofi")),
+            row("prog-trap", "Trap", |t, cx| chords(t, cx, "trap")),
+            row("prog-house", "House", |t, cx| chords(t, cx, "house")),
+            row("prog-cine", "Cinematic", |t, cx| chords(t, cx, "cinematic")),
+            row("prog-blues", "Blues", |t, cx| chords(t, cx, "blues")),
+        ];
+        self.popup("generate-menu", items, cx)
     }
 
     /// Tools → Groove: presets and the project's own grooves, each with
@@ -1256,6 +1437,19 @@ impl Studio {
                     .when(open_now(Menu::RollTools), |d| d.child(self.tools_popup(cx)))
                     .when(open_now(Menu::RollGroove), |d| {
                         d.child(self.groove_popup(cx))
+                    }),
+            )
+            .child(
+                div()
+                    .relative()
+                    .child(
+                        style::tbtn_small("roll-generate")
+                            .child(style::icon("dice", 11., tok::TEXT()))
+                            .child(format!("{} ▾", self.tr("Generate")))
+                            .on_click(open(Menu::RollGenerate)),
+                    )
+                    .when(open_now(Menu::RollGenerate), |d| {
+                        d.child(self.generate_popup(cx))
                     }),
             )
             .child(

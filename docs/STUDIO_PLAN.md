@@ -23,32 +23,32 @@ Status: ✅ have · 🟡 partial · ⬜ missing. Phase numbers give the order.
 ### Piano roll (phase 1)
 | Tool | Synthra name | Status |
 |---|---|---|
-| Draw, paint, delete, select, zoom | Draw / Brush / Erase / Select / Zoom | 🟡 draw, erase and select only |
-| Mute notes | Mute tool | ⬜ |
-| Slice notes with a line | Knife | ⬜ (Chop by grid exists) |
-| Playback scrub tool | Scrub | ⬜ |
+| Draw, paint, delete, select | Draw / Brush / Erase / Select | ✅ |
+| Mute notes | Mute tool | ✅ |
+| Slice notes | Knife | ✅ |
+| Playback scrub tool | Scrub | ✅ |
 | Quantize (start, end, strength) | Quantize | ✅ |
 | Chop | Chop | ✅ |
 | Glue | Glue | ✅ |
 | Arpeggiate | Arp | ✅ |
 | Strum | Strum | ✅ |
-| Flam | Flam | ⬜ |
+| Flam | Flam | ✅ |
 | Flip (time / pitch) | Mirror | ✅ |
-| Key limiter (range + scale) | Fold to range | 🟡 snap to scale only |
-| LFO shaper for velocity, pan or pitch | Wave shaper | ⬜ |
-| Randomizer (generate notes) | Dice | ⬜ |
+| Key limiter (range + scale) | Fold to range + Snap to scale | ✅ |
+| LFO shaper for velocity, pan or pitch | Shape velocity | 🟡 velocity only |
+| Randomizer (generate notes) | Dice | ✅ |
 | Scale levels (ramp a property) | Ramp | 🟡 velocity only |
-| Claw machine (thin / repeat by pattern) | Thin out | ⬜ |
-| Articulator (length / legato variations) | Articulate | ⬜ |
-| Chord progression generator | Progressions | 🟡 engine has `progression.rs`; no UI |
-| Riff machine (melody generator) | Riff maker | 🟡 engine has `melody.rs`; no UI |
+| Claw machine (thin / repeat by pattern) | Thin out | ✅ |
+| Articulator (length / legato variations) | Articulate | ✅ |
+| Chord progression generator | Generate ▸ Chord progression | ✅ |
+| Riff machine (melody generator) | Generate ▸ Riff maker | ✅ |
 | Ghost notes from other channels | Ghosts | ✅ |
 | Scale highlighting, chord stamps | Scales / Stamps | ✅ |
 | Note properties (pan, release, mod X/Y, fine pitch) | Note inspector | 🟡 velocity lane only |
 | Slide / portamento notes | Glide notes | ⬜ |
 | Event lanes under the notes | Lanes | 🟡 velocity only |
-| Mini overview strip | Overview | ⬜ |
-| Lit keys while playing | Live keys | ⬜ |
+| Mini overview strip | Overview | ✅ |
+| Lit keys while playing | Live keys | ✅ |
 | Scripted note tools | Scripts | ⬜ (later; needs a script host) |
 
 ### Channel rack and step sequencer (phase 2)
@@ -206,7 +206,7 @@ Missing:
 
 ## Phases
 
-1. **Piano roll:** new look plus the missing tools. **In progress.**
+1. **Piano roll:** new look plus the missing tools. **Done**, except the note inspector, glide notes, extra event lanes, a zoom tool and scripts, which move to phase 2.
 2. **Channel rack:** graph editor lanes, channel settings, layers.
 3. **Playlist and automation:** knife/mute/scrub, tempo lanes, event editor and automation recording.
 4. **Mixer:** track properties, snapshots, plugin delay compensation.

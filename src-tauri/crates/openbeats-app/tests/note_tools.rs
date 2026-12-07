@@ -312,3 +312,108 @@ fn chord_stamps_key_detection_and_chord_names() {
     assert_eq!(detect_key(&[]), None);
     assert!(detect_key(&notes).is_some());
 }
+
+#[test]
+fn flam_adds_a_quieter_grace_note_before_each_pick() {
+    let notes = vec![d("a", 60.0, 4.0), d("b", 62.0, 0.0)];
+    let out = flam(&notes, &all(&notes), 0.25, 0.5);
+    // "b" starts at 0 and has no room for a grace note.
+    assert_eq!(out.len(), 3);
+    let g = out.iter().find(|x| x.start == 3.75).unwrap();
+    assert_eq!((g.pitch, r4(g.len), r4(g.vel)), (60.0, 0.25, 0.4));
+}
+
+#[test]
+fn fold_to_range_moves_by_octaves() {
+    let notes = vec![d("a", 40.0, 0.0), d("b", 90.0, 1.0), d("c", 65.0, 2.0)];
+    let out = fold_to_range(&notes, &all(&notes), 60, 72);
+    let p: Vec<f64> = out.iter().map(|x| x.pitch).collect();
+    assert_eq!(p, vec![64.0, 66.0, 65.0]);
+}
+
+#[test]
+fn shape_velocity_follows_the_wave() {
+    let notes: Vec<Note> = (0..5)
+        .map(|i| d(&format!("n{i}"), 60.0, i as f64 * 4.0))
+        .collect();
+    let out = shape_velocity(&notes, &all(&notes), Wave::Saw, 1.0, 0.2, 1.0);
+    // The span runs from the first start to the last note's end (0..17).
+    let v: Vec<f64> = out.iter().map(|x| r4(x.vel)).collect();
+    assert_eq!(v, vec![0.2, 0.3882, 0.5765, 0.7647, 0.9529]);
+    assert_eq!(r4(wave_at(Wave::Triangle, 0.5)), 1.0);
+    assert_eq!(r4(wave_at(Wave::Square, 0.75)), -1.0);
+}
+
+#[test]
+fn dice_is_repeatable_and_stays_in_the_scale() {
+    let minor = SCALES[1].1;
+    let o = DiceOptions {
+        steps: 32.0,
+        grid: 1.0,
+        density: 0.5,
+        low: 57,
+        range: 12,
+        root: 9,
+        scale: minor,
+        seed: 7,
+    };
+    let (a, b) = (dice(&o), dice(&o));
+    assert!(!a.is_empty());
+    assert_eq!(shape(&a), shape(&b));
+    for n in &a {
+        let rel = ((n.pitch as i32) - 9).rem_euclid(12) as u8;
+        assert!(minor.contains(&rel), "{} out of A minor", n.pitch);
+        assert!(n.start + n.len <= 32.0 + 1e-9);
+        assert!((57.0..=69.0).contains(&n.pitch));
+    }
+    // Nothing overlaps: notes are laid end to end.
+    let mut s = shape(&a);
+    s.sort_by(|x, y| x.1.total_cmp(&y.1));
+    assert!(s.windows(2).all(|w| w[0].1 + w[0].2 <= w[1].1 + 1e-9));
+}
+
+#[test]
+fn thin_out_keeps_removes_or_doubles_in_time_order() {
+    let notes: Vec<Note> = (0..6)
+        .map(|i| n(&format!("n{i}"), 60.0, i as f64 * 2.0, 2.0, 0.8))
+        .collect();
+    assert_eq!(thin_out(&notes, &all(&notes), Thin::Half).len(), 3);
+    assert_eq!(thin_out(&notes, &all(&notes), Thin::DropThird).len(), 4);
+    let doubled = thin_out(&notes, &ids(&["n0"]), Thin::Double);
+    assert_eq!(doubled.len(), 7);
+    let starts: Vec<f64> = doubled
+        .iter()
+        .filter(|x| x.start < 2.0)
+        .map(|x| x.start)
+        .collect();
+    assert_eq!(starts, vec![0.0, 1.0]);
+}
+
+#[test]
+fn articulations() {
+    let notes = vec![n("a", 60.0, 0.0, 4.0, 0.5), n("b", 62.0, 6.0, 2.0, 0.5)];
+    let st = articulate(&notes, &all(&notes), Articulation::Staccato);
+    assert_eq!(st[0].len, 2.0);
+    let te = articulate(&notes, &all(&notes), Articulation::Tenuto);
+    assert_eq!(r4(te.iter().find(|x| x.id == "a").unwrap().len), 5.9);
+    let ac = articulate(&notes, &all(&notes), Articulation::Accents);
+    assert_eq!(r4(ac[0].vel), 0.7);
+    assert_eq!(r4(ac[1].vel), 0.35);
+}
+
+#[test]
+fn riff_and_progression_generate_in_key() {
+    let minor = SCALES[1].1;
+    let r = riff(9, minor, 2, 0, 4, 3);
+    assert!(!r.is_empty());
+    assert!(r
+        .iter()
+        .all(|n| minor.contains(&(((n.pitch as i32) - 9).rem_euclid(12) as u8))));
+    assert!(r.iter().all(|n| n.start + n.len <= 32.0 + 1e-6));
+    let p = progression(0, SCALES[2].1, "pop", 4, 3);
+    // Four bars of three-note chords, one per bar.
+    assert_eq!(p.len(), 12);
+    let starts: std::collections::BTreeSet<i64> = p.iter().map(|n| n.start as i64).collect();
+    assert_eq!(starts.into_iter().collect::<Vec<_>>(), vec![0, 16, 32, 48]);
+    assert!(p.iter().all(|n| n.len == 16.0));
+}

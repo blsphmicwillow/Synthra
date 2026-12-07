@@ -503,3 +503,280 @@ pub fn chord_at(notes: &[Note], step: f64) -> Option<String> {
         .collect();
     openbeats_audio::chord::chord_for(&pitches).map(|c| c.name)
 }
+
+// ---- Studio tools (docs/STUDIO_PLAN.md, phase 1) ----
+
+/// Small deterministic random source for the generators (same seed, same notes).
+pub struct Rng(u64);
+
+impl Rng {
+    pub fn new(seed: u64) -> Self {
+        Rng(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1)
+    }
+    pub fn unit(&mut self) -> f64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+    }
+    pub fn below(&mut self, n: usize) -> usize {
+        ((self.unit() * n as f64) as usize).min(n.saturating_sub(1))
+    }
+}
+
+/// Flam: a quieter grace hit `offset` steps before each picked note.
+pub fn flam(notes: &[Note], ids: &Ids, offset: f64, level: f64) -> Vec<Note> {
+    let offset = offset.max(0.05);
+    let mut out = notes.to_vec();
+    for n in notes.iter().filter(|n| ids.contains(&n.id)) {
+        if n.start - offset < 0.0 {
+            continue;
+        }
+        let mut g = fresh(n, n.start - offset, offset.min(n.len));
+        g.vel = clamp_vel(n.vel * level);
+        out.push(g);
+    }
+    out
+}
+
+/// Fold to range: moves notes by octaves until they sit in `lo..=hi`.
+pub fn fold_to_range(notes: &[Note], ids: &Ids, lo: i32, hi: i32) -> Vec<Note> {
+    let (lo, hi) = (lo.min(hi), hi.max(lo + 11));
+    map_selected(notes, ids, |n| {
+        let mut p = n.pitch.round() as i32;
+        while p < lo {
+            p += 12;
+        }
+        while p > hi {
+            p -= 12;
+        }
+        n.pitch = clamp_pitch(p as f64);
+    })
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Wave {
+    Sine,
+    Triangle,
+    Saw,
+    Square,
+}
+
+/// One value of `wave` at phase `t` (cycles), in -1..=1.
+pub fn wave_at(wave: Wave, t: f64) -> f64 {
+    let ph = t.rem_euclid(1.0);
+    match wave {
+        Wave::Sine => (ph * std::f64::consts::TAU).sin(),
+        Wave::Triangle => 1.0 - 4.0 * (ph - 0.5).abs(),
+        Wave::Saw => 2.0 * ph - 1.0,
+        Wave::Square => {
+            if ph < 0.5 {
+                1.0
+            } else {
+                -1.0
+            }
+        }
+    }
+}
+
+/// Wave shaper: sets velocities along a wave across the picked notes' span,
+/// `cycles` times, between `low` and `high`.
+pub fn shape_velocity(
+    notes: &[Note],
+    ids: &Ids,
+    wave: Wave,
+    cycles: f64,
+    low: f64,
+    high: f64,
+) -> Vec<Note> {
+    let picked: Vec<&Note> = notes.iter().filter(|n| ids.contains(&n.id)).collect();
+    if picked.is_empty() {
+        return notes.to_vec();
+    }
+    let (from, to) = span(&picked);
+    let width = (to - from).max(1e-9);
+    map_selected(notes, ids, |n| {
+        let t = (n.start - from) / width * cycles.max(0.01);
+        let k = (wave_at(wave, t) + 1.0) / 2.0;
+        n.vel = clamp_vel(low + (high - low) * k);
+    })
+}
+
+/// Dice settings: random notes in the scale over `steps`, `density` (0..1)
+/// of the grid cells filled, within `range` semitones above `low`.
+#[derive(Clone, Copy, Debug)]
+pub struct DiceOptions<'a> {
+    pub steps: f64,
+    pub grid: f64,
+    pub density: f64,
+    pub low: i32,
+    pub range: i32,
+    pub root: i32,
+    pub scale: &'a [u8],
+    pub seed: u64,
+}
+
+pub fn dice(o: &DiceOptions) -> Vec<Note> {
+    let DiceOptions {
+        steps,
+        grid,
+        density,
+        low,
+        range,
+        root,
+        scale,
+        seed,
+    } = *o;
+    let mut rng = Rng::new(seed);
+    let pool: Vec<i32> = (low..=low + range.max(1))
+        .filter(|p| scale.is_empty() || scale.contains(&((p - root).rem_euclid(12) as u8)))
+        .collect();
+    if pool.is_empty() {
+        return Vec::new();
+    }
+    let grid = grid.max(0.25);
+    let mut out = Vec::new();
+    let mut at = 0.0;
+    while at < steps - 1e-6 {
+        if rng.unit() < density {
+            let len = grid * (1 + rng.below(3)) as f64;
+            out.push(Note {
+                id: uid("n"),
+                pitch: pool[rng.below(pool.len())] as f64,
+                start: at,
+                len: len.min(steps - at),
+                vel: 0.6 + rng.unit() * 0.4,
+                extra: Default::default(),
+            });
+            at += len;
+        } else {
+            at += grid;
+        }
+    }
+    out
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Thin {
+    /// Keep one note in two.
+    Half,
+    /// Drop every third note.
+    DropThird,
+    /// Repeat each note once, splitting its length.
+    Double,
+}
+
+/// Thin out: removes or repeats the picked notes in a fixed pattern, in time order.
+pub fn thin_out(notes: &[Note], ids: &Ids, how: Thin) -> Vec<Note> {
+    let (mut picked, mut out) = split(notes, ids);
+    picked.sort_by(|a, b| {
+        a.start
+            .total_cmp(&b.start)
+            .then(a.pitch.total_cmp(&b.pitch))
+    });
+    for (i, n) in picked.into_iter().enumerate() {
+        match how {
+            Thin::Half if i % 2 == 1 => {}
+            Thin::DropThird if i % 3 == 2 => {}
+            Thin::Double => {
+                let half = (n.len / 2.0).max(MIN_LEN);
+                out.push(fresh(&n, n.start, half));
+                out.push(fresh(&n, n.start + half, half));
+            }
+            _ => out.push(n),
+        }
+    }
+    out
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Articulation {
+    /// Half length.
+    Staccato,
+    /// Each note held to just before the next start.
+    Tenuto,
+    /// Louder on the beat, softer off it.
+    Accents,
+}
+
+pub fn articulate(notes: &[Note], ids: &Ids, how: Articulation) -> Vec<Note> {
+    match how {
+        Articulation::Staccato => map_selected(notes, ids, |n| n.len = (n.len / 2.0).max(MIN_LEN)),
+        Articulation::Tenuto => {
+            let legato = legato(notes, ids);
+            map_selected(&legato, ids, |n| n.len = (n.len - 0.1).max(MIN_LEN))
+        }
+        Articulation::Accents => map_selected(notes, ids, |n| {
+            let on_beat = (n.start / 4.0 - (n.start / 4.0).round()).abs() < 1e-6;
+            n.vel = clamp_vel(if on_beat { n.vel + 0.2 } else { n.vel - 0.15 });
+        }),
+    }
+}
+
+/// Engine scale for a SCALES entry (generators need one; "Off" uses minor).
+fn engine_scale(intervals: &[u8]) -> openbeats_audio::piano_tools::Scale {
+    use openbeats_audio::piano_tools::Scale;
+    match intervals {
+        [0, 2, 4, 5, 7, 9, 11] => Scale::Major,
+        [0, 2, 3, 5, 7, 9, 10] => Scale::Dorian,
+        [0, 3, 5, 7, 10] => Scale::PentatonicMinor,
+        [0, 2, 3, 5, 7, 8, 11] => Scale::HarmonicMinor,
+        _ => Scale::NaturalMinor,
+    }
+}
+
+/// Riff maker: a melody in the key, `bars` long, from the engine's generator.
+pub fn riff(root: i32, scale: &[u8], bars: u8, rhythm: u8, octave: u8, seed: u32) -> Vec<Note> {
+    use openbeats_audio::melody::{generate, MelodyOptions, Rhythm};
+    let options = MelodyOptions {
+        root: root.rem_euclid(12) as u8,
+        scale: engine_scale(scale),
+        bars: bars.max(1),
+        rhythm: match rhythm {
+            1 => Rhythm::Syncopated,
+            2 => Rhythm::Long,
+            _ => Rhythm::Straight,
+        },
+        octave,
+        seed,
+    };
+    generate(&options)
+        .into_iter()
+        .map(|t| Note {
+            id: uid("n"),
+            pitch: t.pitch as f64,
+            start: t.start as f64,
+            len: t.len as f64,
+            vel: t.vel as f64,
+            extra: Default::default(),
+        })
+        .collect()
+}
+
+/// Progressions: one chord per bar in the key, in a named style
+/// (pop, jazz, lofi, trap, house, cinematic, blues).
+pub fn progression(root: i32, scale: &[u8], style: &str, bars: usize, octave: u8) -> Vec<Note> {
+    let minor = scale.get(2) == Some(&3) || scale.is_empty();
+    openbeats_audio::progression::generate(
+        root.rem_euclid(12) as u8,
+        minor,
+        octave,
+        style,
+        bars,
+        4.0,
+    )
+    .into_iter()
+    .flat_map(|bar| {
+        let start = bar.start_beat as f64 * 4.0;
+        let len = bar.beats as f64 * 4.0;
+        bar.pitches.into_iter().map(move |p| Note {
+            id: uid("n"),
+            pitch: p as f64,
+            start,
+            len,
+            vel: 0.75,
+            extra: Default::default(),
+        })
+    })
+    .collect()
+}
