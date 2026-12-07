@@ -284,7 +284,7 @@ jobs:
             unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
             echo "::notice title=Auto-update feed off::Set the TAURI_SIGNING_PRIVATE_KEY secret and commit plugins.updater.pubkey to publish signed updates (docs/RELEASING.md)."
           fi
-          npm run desktop:build -- --bundles ${{ matrix.bundles }} "${target_args[@]}" "${updater_args[@]}"
+          npm run desktop:build -- --bundles ${{ matrix.bundles }} ${target_args[@]+"${target_args[@]}"} ${updater_args[@]+"${updater_args[@]}"}
 
       # A .app is a directory, so zip it for both artifact upload and the
       # GitHub Release. ditto preserves the bundle metadata.
@@ -434,7 +434,7 @@ jobs:
           cd src-tauri/crates/openbeats-app
           target_args=()
           if [ -n "$target" ]; then target_args=(--target "$target"); fi
-          cargo build --release --locked "${target_args[@]}"
+          cargo build --release --locked ${target_args[@]+"${target_args[@]}"}
           exe="target/${target:+$target/}release/openbeats-gpui"
           [ "${{ runner.os }}" = Windows ] && exe="$exe.exe"
           mkdir -p "$GITHUB_WORKSPACE/gpui"
@@ -699,49 +699,89 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      - name: Check out the changelog
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+          path: src
+
+      - name: Write release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          version="${version%%-*}"
+          # The notes for this version are the CHANGELOG section under its heading.
+          awk -v v="$version" '
+            $0 ~ "^## " { if (on) exit; on = ($2 == v) ; next }
+            on' src/CHANGELOG.md > changes.md
+          if ! grep -q '[^[:space:]]' changes.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          sed -i 's/^### /#### /' changes.md
+          if [[ "$TAG" == *-* ]]; then
+            printf '%s\n\n' '**Pre-release candidate.** This is not the stable release, and the in-app update checker ignores pre-release tags.' > intro.md
+          else
+            : > intro.md
+          fi
+          printf '### What is new\n\n' >> intro.md
+          cat changes.md >> intro.md
+          cat > template.md <<'NOTES'
+          ## Synthra $TAG
+
+          __CHANGES__
+
+          Native installers for Linux, Windows and macOS, built and tested by
+          GitHub Actions on native runners.
+
+          ### Downloads
+
+          - **Linux:** `.deb`, `.rpm`, `.AppImage`
+          - **Windows:** `.msi`, NSIS setup `.exe`
+          - **macOS:** `.dmg`, zipped `.app`
+          - **GPUI app (all platforms):** `synthra-gpui-<platform>.gz`; unpack it, `chmod +x` on Linux and macOS, and run it
+
+          ### Verify
+
+          Every asset is listed in `SHA256SUMS.txt`:
+
+          ```bash
+          sha256sum -c SHA256SUMS.txt --ignore-missing
+          ```
+
+          ### Notes
+
+          - Linux CLAP plugin inserts are routed into the native mixer and the
+            offline export. Windows and macOS plugin inserts are still not routed
+            into the callback.
+          - Playlist audio clips and per-clip effects remain Web Audio only in
+            the Tauri app.
+          - macOS builds are unsigned and not notarised; use Control-click →
+            Open on first launch.
+          - Linux AppImage: `chmod +x Synthra_*_amd64.AppImage`. If your file
+            manager reports `InvalidExe`, install FUSE 3 or run with
+            `--appimage-extract-and-run`.
+
+          Full notes: [CHANGELOG.md](https://github.com/blsphmicwillow/Synthra/blob/$TAG/CHANGELOG.md).
+          Install help: [docs/INSTALL.md](https://github.com/blsphmicwillow/Synthra/blob/$TAG/docs/INSTALL.md).
+          NOTES
+          # Fill in the tag and splice the changelog section into the template.
+          {
+            while IFS= read -r line; do
+              if [ "$line" = "__CHANGES__" ]; then cat intro.md; else printf '%s\n' "${line//\$TAG/$TAG}"; fi
+            done < template.md
+          } > release-notes.md
+          cat release-notes.md
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: Synthra ${{ github.ref_name }}
-          body: |
-            ## Synthra ${{ github.ref_name }}
-
-            ${{ contains(github.ref_name, '-') && '**Pre-release candidate.** This is not the stable release, and the in-app update checker ignores pre-release tags.' || 'Synthra (formerly OpenBeats) adds a native desktop app built on GPUI, with signed self-updates, next to the Tauri app. Knobs and faders follow the mouse wheel, and pan automation and Linux CLAP inserts are heard in exports.' }}
-
-            Native installers for Linux, Windows and macOS, built and tested by
-            GitHub Actions on native runners.
-
-            ### Downloads
-
-            - **Linux:** `.deb`, `.rpm`, `.AppImage`
-            - **Windows:** `.msi`, NSIS setup `.exe`
-            - **macOS:** `.dmg`, zipped `.app`
-            - **GPUI app (all platforms):** `synthra-gpui-<platform>.gz`; unpack it, `chmod +x` on Linux and macOS, and run it
-
-            ### Verify
-
-            Every asset is listed in `SHA256SUMS.txt`:
-
-            ```bash
-            sha256sum -c SHA256SUMS.txt --ignore-missing
-            ```
-
-            ### Notes
-
-            - Linux CLAP plugin inserts are routed into the native mixer and the
-              offline export. Windows and macOS plugin inserts are still not routed
-              into the callback.
-            - Playlist audio clips and per-clip effects remain Web Audio only in
-              the Tauri app.
-            - macOS builds are unsigned and not notarised; use Control-click →
-              Open on first launch.
-            - Linux AppImage: `chmod +x Synthra_*_amd64.AppImage`. If your file
-              manager reports `InvalidExe`, install FUSE 3 or run with
-              `--appimage-extract-and-run`.
-
-            Full notes: [CHANGELOG.md](https://github.com/blsphmicwillow/Synthra/blob/${{ github.ref_name }}/CHANGELOG.md).
-            Install help: [docs/INSTALL.md](https://github.com/blsphmicwillow/Synthra/blob/${{ github.ref_name }}/docs/INSTALL.md).
+          body_path: release-notes.md
           files: release-files/*
           fail_on_unmatched_files: true
           # A tag with a dash (v1.1.0-rc1) must never publish as a stable
