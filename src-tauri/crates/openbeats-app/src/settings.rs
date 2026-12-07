@@ -53,7 +53,7 @@ impl Default for Settings {
             language: "en".into(),
             recent: Vec::new(),
             sample_folders: Vec::new(),
-            theme: "charcoal".into(),
+            theme: "slate".into(),
             custom_theme: None,
             knob_mode: "vertical".into(),
             autosave_minutes: 2,
@@ -118,7 +118,7 @@ impl Settings {
                 return p;
             }
         }
-        themes::find(&self.theme).map_or(Palette::CHARCOAL, |t| t.palette)
+        themes::find(&self.theme).map_or(Palette::SLATE, |t| t.palette)
     }
 
     /// Puts `path` first in the recent list, keeping eight.

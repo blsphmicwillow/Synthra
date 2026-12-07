@@ -286,5 +286,13 @@
   "Add some notes before exporting a REAPER project": "REAPER 프로젝트를 내보내기 전에 노트를 추가하세요",
   "Imported {count} tracks from {source}": "{source}에서 트랙 {count}개를 가져왔습니다",
   "Volume and pan lanes play in the native engine and in exports.": "볼륨 및 팬 레인은 기본 엔진과 내보내기에서 재생됩니다.",
-  "Restart": "다시 시작"
+  "Restart": "다시 시작",
+  "Draw: click to add a note, drag to move or resize": "그리기: 클릭해 노트를 추가하고, 드래그해 옮기거나 길이를 바꿉니다",
+  "Brush: drag to paint a run of notes": "브러시: 드래그해 노트를 연달아 칠합니다",
+  "Erase: click or drag over notes to delete them": "지우개: 노트를 클릭하거나 드래그로 지나가 삭제합니다",
+  "Mute: click notes to silence them without deleting": "음소거: 노트를 클릭하면 지우지 않고 소리만 끕니다",
+  "Knife: click a note to cut it in two at the pointer": "칼: 노트를 클릭하면 포인터 위치에서 둘로 자릅니다",
+  "Select: drag a box to select notes": "선택: 상자를 드래그해 노트를 선택합니다",
+  "Scrub: drag across the grid to hear the notes": "스크럽: 그리드를 가로질러 드래그해 노트를 들어 봅니다",
+  "Note cut in two": "노트를 둘로 잘랐습니다"
 }

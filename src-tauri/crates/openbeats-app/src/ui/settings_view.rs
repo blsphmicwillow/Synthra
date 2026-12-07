@@ -774,7 +774,7 @@ impl Studio {
                                 );
                                 this.settings = openbeats_app::settings::Settings::default();
                                 (this.settings.recent, this.settings.sample_folders) = keep;
-                                this.apply_theme("charcoal", cx);
+                                this.apply_theme("slate", cx);
                             }),
                         ),
                     )

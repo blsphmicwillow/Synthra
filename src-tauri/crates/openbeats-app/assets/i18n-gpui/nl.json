@@ -286,5 +286,13 @@
   "Add some notes before exporting a REAPER project": "Voeg noten toe voordat je een REAPER-project exporteert",
   "Imported {count} tracks from {source}": "{count} sporen geïmporteerd uit {source}",
   "Volume and pan lanes play in the native engine and in exports.": "Volume- en panbanen spelen in de eigen engine en in exports.",
-  "Restart": "Herstarten"
+  "Restart": "Herstarten",
+  "Draw: click to add a note, drag to move or resize": "Tekenen: klik om een noot toe te voegen, sleep om te verplaatsen of de lengte te wijzigen",
+  "Brush: drag to paint a run of notes": "Penseel: sleep om een reeks noten te schilderen",
+  "Erase: click or drag over notes to delete them": "Gum: klik of sleep over noten om ze te verwijderen",
+  "Mute: click notes to silence them without deleting": "Dempen: klik op noten om ze stil te zetten zonder ze te verwijderen",
+  "Knife: click a note to cut it in two at the pointer": "Mes: klik op een noot om hem bij de aanwijzer in tweeën te snijden",
+  "Select: drag a box to select notes": "Selecteren: sleep een kader om noten te selecteren",
+  "Scrub: drag across the grid to hear the notes": "Scrubben: sleep over het raster om de noten te horen",
+  "Note cut in two": "Noot in tweeën gesneden"
 }

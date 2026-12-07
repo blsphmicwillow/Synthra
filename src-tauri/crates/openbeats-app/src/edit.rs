@@ -301,6 +301,36 @@ impl Project {
         }
     }
 
+    /// Piano roll Mute tool: a muted note stays in the pattern but is silent.
+    pub fn set_note_muted(&mut self, channel: &str, id: &str, muted: bool) {
+        if let Some(n) = self.note_mut(channel, id) {
+            if muted {
+                n.extra
+                    .insert("muted".into(), serde_json::Value::Bool(true));
+            } else {
+                n.extra.remove("muted");
+            }
+        }
+    }
+
+    /// Knife tool: cuts a note in two at `at` (a step inside the note).
+    pub fn split_note(&mut self, channel: &str, id: &str, at: f64) -> Option<String> {
+        let notes = self.current_pattern_mut()?.notes.get_mut(channel)?;
+        let i = notes.iter().position(|n| n.id == id)?;
+        let n = &mut notes[i];
+        if at <= n.start + 0.01 || at >= n.start + n.len - 0.01 {
+            return None;
+        }
+        let mut tail = n.clone();
+        tail.id = crate::model::uid("n");
+        tail.len = n.start + n.len - at;
+        tail.start = at;
+        n.len = at - n.start;
+        let new_id = tail.id.clone();
+        notes.insert(i + 1, tail);
+        Some(new_id)
+    }
+
     pub fn remove_note(&mut self, channel: &str, id: &str) {
         if let Some(notes) = self
             .current_pattern_mut()

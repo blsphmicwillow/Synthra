@@ -286,5 +286,13 @@
   "Add some notes before exporting a REAPER project": "Füge Noten hinzu, bevor du ein REAPER-Projekt exportierst",
   "Imported {count} tracks from {source}": "{count} Spuren aus {source} importiert",
   "Volume and pan lanes play in the native engine and in exports.": "Lautstärke- und Panorama-Spuren werden in der nativen Engine und in Exporten abgespielt.",
-  "Restart": "Neu starten"
+  "Restart": "Neu starten",
+  "Draw: click to add a note, drag to move or resize": "Zeichnen: klicken fügt eine Note hinzu, ziehen verschiebt oder ändert die Länge",
+  "Brush: drag to paint a run of notes": "Pinsel: ziehen malt eine Folge von Noten",
+  "Erase: click or drag over notes to delete them": "Radierer: Noten anklicken oder überstreichen, um sie zu löschen",
+  "Mute: click notes to silence them without deleting": "Stumm: Noten anklicken, um sie stumm zu schalten, ohne sie zu löschen",
+  "Knife: click a note to cut it in two at the pointer": "Messer: Note anklicken, um sie an der Zeigerposition zu teilen",
+  "Select: drag a box to select notes": "Auswahl: einen Rahmen ziehen, um Noten auszuwählen",
+  "Scrub: drag across the grid to hear the notes": "Scrubben: über das Raster ziehen, um die Noten zu hören",
+  "Note cut in two": "Note geteilt"
 }

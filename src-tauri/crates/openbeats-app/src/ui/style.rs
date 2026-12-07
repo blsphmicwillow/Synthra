@@ -14,7 +14,7 @@ pub mod tok {
     use openbeats_app::themes::Palette;
     use std::sync::RwLock;
 
-    static CURRENT: RwLock<Palette> = RwLock::new(Palette::CHARCOAL);
+    static CURRENT: RwLock<Palette> = RwLock::new(Palette::SLATE);
 
     pub fn set(p: Palette) {
         *CURRENT.write().unwrap() = p;
@@ -104,7 +104,8 @@ macro_rules! icons {
 icons!(
     "chevron", "close", "copy", "download", "folder", "gear", "grid", "help", "logo", "loop",
     "metro", "mixer", "piano", "play", "plus", "power", "record", "redo", "save", "search",
-    "sliders", "stop", "trash", "undo", "wave",
+    "sliders", "stop", "trash", "undo", "wave", "pencil", "brush", "eraser", "mute", "knife",
+    "select", "scrub", "magnet", "dice",
 );
 
 impl gpui::AssetSource for Assets {

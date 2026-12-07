@@ -286,5 +286,13 @@
   "Add some notes before exporting a REAPER project": "Добавьте ноты перед экспортом проекта REAPER",
   "Imported {count} tracks from {source}": "Импортировано дорожек из {source}: {count}",
   "Volume and pan lanes play in the native engine and in exports.": "Дорожки громкости и панорамы воспроизводятся в родном движке и при экспорте.",
-  "Restart": "Перезапустить"
+  "Restart": "Перезапустить",
+  "Draw: click to add a note, drag to move or resize": "Карандаш: щелчок добавляет ноту, перетаскивание двигает её или меняет длину",
+  "Brush: drag to paint a run of notes": "Кисть: протяните, чтобы нарисовать ряд нот",
+  "Erase: click or drag over notes to delete them": "Ластик: щёлкните или проведите по нотам, чтобы удалить их",
+  "Mute: click notes to silence them without deleting": "Заглушить: щёлкните ноты, чтобы отключить их звук, не удаляя",
+  "Knife: click a note to cut it in two at the pointer": "Нож: щёлкните ноту, чтобы разрезать её надвое у курсора",
+  "Select: drag a box to select notes": "Выделение: обведите рамкой, чтобы выделить ноты",
+  "Scrub: drag across the grid to hear the notes": "Прослушка: проведите по сетке, чтобы услышать ноты",
+  "Note cut in two": "Нота разрезана надвое"
 }

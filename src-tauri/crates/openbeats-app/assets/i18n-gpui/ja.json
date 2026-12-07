@@ -286,5 +286,13 @@
   "Add some notes before exporting a REAPER project": "REAPERプロジェクトを書き出す前にノートを追加してください",
   "Imported {count} tracks from {source}": "{source}から{count}トラックを読み込みました",
   "Volume and pan lanes play in the native engine and in exports.": "音量とパンのレーンはネイティブエンジンと書き出しで再生されます。",
-  "Restart": "再起動"
+  "Restart": "再起動",
+  "Draw: click to add a note, drag to move or resize": "描画: クリックでノートを追加、ドラッグで移動・長さ変更",
+  "Brush: drag to paint a run of notes": "ブラシ: ドラッグで連続したノートを塗る",
+  "Erase: click or drag over notes to delete them": "消しゴム: ノートをクリックまたはドラッグでなぞって削除",
+  "Mute: click notes to silence them without deleting": "ミュート: クリックしたノートを削除せずに消音",
+  "Knife: click a note to cut it in two at the pointer": "ナイフ: ノートをクリックするとポインタの位置で2つに分割",
+  "Select: drag a box to select notes": "選択: 枠をドラッグしてノートを選択",
+  "Scrub: drag across the grid to hear the notes": "スクラブ: グリッド上をドラッグしてノートを試聴",
+  "Note cut in two": "ノートを2つに分割しました"
 }

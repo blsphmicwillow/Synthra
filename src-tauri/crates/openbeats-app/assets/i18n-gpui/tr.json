@@ -286,5 +286,13 @@
   "Add some notes before exporting a REAPER project": "REAPER projesi dışa aktarmadan önce nota ekleyin",
   "Imported {count} tracks from {source}": "{source} kaynağından {count} parça içe aktarıldı",
   "Volume and pan lanes play in the native engine and in exports.": "Ses ve pan şeritleri yerel motorda ve dışa aktarımlarda çalınır.",
-  "Restart": "Yeniden başlat"
+  "Restart": "Yeniden başlat",
+  "Draw: click to add a note, drag to move or resize": "Çiz: nota eklemek için tıklayın, taşımak ya da boyutlandırmak için sürükleyin",
+  "Brush: drag to paint a run of notes": "Fırça: bir dizi nota boyamak için sürükleyin",
+  "Erase: click or drag over notes to delete them": "Silgi: notaları silmek için tıklayın ya da üzerlerinden sürükleyin",
+  "Mute: click notes to silence them without deleting": "Sessiz: notaları silmeden susturmak için tıklayın",
+  "Knife: click a note to cut it in two at the pointer": "Bıçak: bir notayı imlecin olduğu yerden ikiye bölmek için tıklayın",
+  "Select: drag a box to select notes": "Seç: notaları seçmek için bir kutu sürükleyin",
+  "Scrub: drag across the grid to hear the notes": "Tara: notaları duymak için ızgara üzerinde sürükleyin",
+  "Note cut in two": "Nota ikiye bölündü"
 }
