@@ -32,6 +32,7 @@ pub mod presets;
 pub mod recovery;
 pub mod reference;
 pub mod render;
+pub mod roll_tools;
 pub mod session;
 pub mod settings;
 pub mod slicer;

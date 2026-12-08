@@ -6,8 +6,10 @@ the feature areas of such a manual and maps them to Synthra.
 
 Rules:
 
-- **Our own names, our own designs.** We match *what a tool does*, never its
-  name, artwork, presets or layout. Folded duplicates (three versions of one
+- **Our own names and artwork.** We match *what a tool does*. Since
+  2026-12-08 the piano roll tool windows follow the familiar layout of
+  established DAWs' tool windows (sections, knobs, Reset/Accept), at the
+  user's request; names, artwork and presets stay our own. Folded duplicates (three versions of one
   delay, two notebooks) become one tool.
 - **Rust and GPUI only.** Nothing new goes into the Tauri or React app, which
   is being retired (see `FOLLOWUP.md` / ROADMAP).
