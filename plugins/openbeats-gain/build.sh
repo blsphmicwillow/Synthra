@@ -60,7 +60,12 @@ but does not host them yet. Load it in a VST3 or CLAP host to hear it.
 EOF
 
 if [[ "$archive" == *.zip ]]; then
-  (cd "$dist" && zip -qr "$archive" .)
+  if command -v zip >/dev/null; then
+    (cd "$dist" && zip -qr "$archive" .)
+  else
+    # Git Bash on Windows has no zip; the bundle in dist/ is what tests use.
+    echo "zip not found; skipping $archive"
+  fi
 else
   tar -czf "$archive" -C "$dist" .
 fi

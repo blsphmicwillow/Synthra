@@ -33,6 +33,12 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Right-click a channel → **Load wavetable (.wav)…** to play your own table: a file of 2048-sample frames (the common wavetable format, up to 64 frames) or any single cycle. The file travels with Collect & save and is found again by Relink. **Built-in wavetable** in the same menu goes back.
 - Every table is band-limited per octave, so high notes stay clean instead of aliasing. Tables are built only when a Wavetable channel plays: songs without one use no extra memory or CPU, and render exactly as before.
 
+### CLAP plugins on Windows and macOS
+
+- CLAP plugin inserts now work on Windows and macOS as well as Linux: the plugin helper ships in every installer, scans the standard CLAP folders for the system (and vendor sub-folders), and its inserts play in the mixer and render into exports, with the same crash protection as on Linux.
+- Plugin windows open on Windows. On macOS the plugin's parameters are edited in Synthra's editor for now; the plugin's own window comes later.
+- On Linux the helper moved from `/usr/lib/openbeats` to `/usr/bin`, beside `synthra`.
+
 ### Ideas from other open-source studios
 
 We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.
@@ -49,6 +55,7 @@ We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, 
 
 ### Fixes
 
+- The Changelog and History tabs scroll again: their page was stretched to the panel's height, so long release notes ran off the bottom with nothing to scroll.
 - Release builds on `main` stopped publishing installers and updates after the switch to GPUI: the Linux package check looked for paths in a form cargo-packager does not write, and a `grep -q` early exit broke its pipeline. Both are fixed, and the check was run against freshly built packages.
 - The piano roll opens on the channel's notes instead of the top of the keyboard, so a drum channel no longer looks empty.
 - The piano roll grid fills the window; bars past the pattern's end are shaded, and drawing there lengthens the pattern.

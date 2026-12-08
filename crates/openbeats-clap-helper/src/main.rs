@@ -1,12 +1,15 @@
-//! Linux-only out-of-process CLAP host.
+//! Out-of-process CLAP host for Linux, Windows and macOS.
 //!
-//! The process owns the plugin and its audio thread. The Tauri app only speaks a
+//! The process owns the plugin and its audio thread. The app only speaks a
 //! small line protocol over stdin/stdout, so a plugin crash cannot take down the
-//! UI. This binary is staged as a Tauri `externalBin` and is never compiled into
-//! the Windows/macOS `plughost` path.
+//! UI. It ships beside the `synthra` executable.
+//!
+//! Plugin windows open as floating windows the plugin owns: X11 or Wayland on
+//! Linux, Win32 on Windows (this process pumps their messages). On macOS a
+//! plugin window would need this process's main thread to run AppKit, so
+//! there the plugin's parameters are edited in Synthra's own editor instead.
 
-#[cfg(target_os = "linux")]
-mod linux {
+mod host {
     use std::collections::{HashMap, HashSet};
     use std::ffi::{c_ulong, c_void, CString};
     use std::fs;
@@ -195,25 +198,68 @@ mod linux {
         Quit,
     }
 
+    /// The standard CLAP search paths for this system, then `CLAP_PATH`.
     fn plugin_roots() -> Vec<PathBuf> {
+        let env = |key: &str| std::env::var_os(key).map(PathBuf::from);
         let mut roots = Vec::new();
-        if let Some(home) = std::env::var_os("HOME") {
-            roots.push(PathBuf::from(home).join(".clap"));
+        if cfg!(target_os = "windows") {
+            if let Some(common) = env("COMMONPROGRAMFILES") {
+                roots.push(common.join("CLAP"));
+            }
+            if let Some(local) = env("LOCALAPPDATA") {
+                roots.push(local.join("Programs").join("Common").join("CLAP"));
+            }
+        } else if cfg!(target_os = "macos") {
+            if let Some(home) = env("HOME") {
+                roots.push(home.join("Library/Audio/Plug-Ins/CLAP"));
+            }
+            roots.push(PathBuf::from("/Library/Audio/Plug-Ins/CLAP"));
+        } else {
+            if let Some(home) = env("HOME") {
+                roots.push(home.join(".clap"));
+            }
+            roots.push(PathBuf::from("/usr/lib/clap"));
+            roots.push(PathBuf::from("/usr/local/lib/clap"));
         }
-        roots.push(PathBuf::from("/usr/lib/clap"));
-        roots.push(PathBuf::from("/usr/local/lib/clap"));
         if let Some(path) = std::env::var_os("CLAP_PATH") {
             roots.extend(std::env::split_paths(&path));
         }
         roots
     }
 
+    /// A `.clap` file (Linux, Windows) or bundle folder (macOS).
     fn is_bundle(path: &Path) -> bool {
-        path.is_dir()
-            || path
-                .extension()
-                .and_then(|ext| ext.to_str())
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("clap"))
+        path.extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("clap"))
+    }
+
+    /// Every plugin under the search paths. Vendors often put theirs in a
+    /// folder of their own, so folders that are not bundles are searched too,
+    /// a few levels deep.
+    fn plugin_files() -> Vec<PathBuf> {
+        let mut out = Vec::new();
+        let mut stack: Vec<(PathBuf, u32)> = plugin_roots().into_iter().map(|r| (r, 0)).collect();
+        let mut visited = 0;
+        while let Some((dir, depth)) = stack.pop() {
+            visited += 1;
+            if visited > 5_000 {
+                break;
+            }
+            let Ok(entries) = fs::read_dir(&dir) else {
+                continue;
+            };
+            let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+            paths.sort();
+            for path in paths {
+                if is_bundle(&path) {
+                    out.push(path);
+                } else if path.is_dir() && depth < 4 {
+                    stack.push((path, depth + 1));
+                }
+            }
+        }
+        out
     }
 
     struct ScannedPlugin {
@@ -227,15 +273,8 @@ mod linux {
         let mut found = Vec::new();
         let mut seen = HashSet::new();
 
-        for root in plugin_roots() {
-            let Ok(entries) = fs::read_dir(&root) else {
-                continue;
-            };
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if !is_bundle(&path) {
-                    continue;
-                }
+        for path in plugin_files() {
+            {
                 let Ok(plugin_entry) = (unsafe { PluginEntry::load(&path) }) else {
                     continue;
                 };
@@ -595,18 +634,28 @@ mod linux {
         let preferred = gui
             .get_preferred_api(&handle)
             .and_then(|configuration| configuration.api_type.to_standard_api());
+        let native: &[GuiApiType] = if cfg!(target_os = "windows") {
+            &[GuiApiType::WIN32]
+        } else if cfg!(target_os = "macos") {
+            return Err(
+                "plugin windows are not available on macOS yet; edit the plugin's parameters in Synthra's editor"
+                    .to_string(),
+            );
+        } else {
+            &[GuiApiType::X11, GuiApiType::WAYLAND]
+        };
         let mut apis = Vec::with_capacity(3);
-        if parent_x11.is_some() {
+        if parent_x11.is_some() && cfg!(target_os = "linux") {
             apis.push(GuiApiType::X11);
         }
-        if let Some(api) = preferred {
+        if let Some(api) = preferred.filter(|api| native.contains(api)) {
             if !apis.contains(&api) {
                 apis.push(api);
             }
         }
-        for api in [GuiApiType::X11, GuiApiType::WAYLAND] {
-            if !apis.contains(&api) {
-                apis.push(api);
+        for api in native {
+            if !apis.contains(api) {
+                apis.push(*api);
             }
         }
         let configuration = apis
@@ -616,9 +665,7 @@ mod linux {
                 is_floating: true,
             })
             .find(|configuration| gui.is_api_supported(&handle, *configuration))
-            .ok_or_else(|| {
-                "plugin has no supported floating GUI on this Linux session".to_string()
-            })?;
+            .ok_or_else(|| "plugin has no floating window this system can show".to_string())?;
 
         gui.create(&handle, configuration)
             .map_err(|error| error.to_string())?;
@@ -692,6 +739,25 @@ mod linux {
         }
         service_timers(hosted)?;
         Ok(())
+    }
+
+    /// Delivers pending window messages for this thread's windows, so a
+    /// plugin editor redraws and takes input.
+    #[cfg(target_os = "windows")]
+    fn pump_windows_messages() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            DispatchMessageW, PeekMessageW, TranslateMessage, MSG, PM_REMOVE,
+        };
+        // SAFETY: plain Win32 calls with a zeroed MSG owned by this frame.
+        unsafe {
+            let mut msg: MSG = std::mem::zeroed();
+            let mut budget = 256;
+            while budget > 0 && PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+                budget -= 1;
+            }
+        }
     }
 
     fn service_timers(hosted: &mut HostedPlugin) -> Result<(), String> {
@@ -839,6 +905,10 @@ mod linux {
             if let Some(plugin) = hosted.as_mut() {
                 let _ = service_main_thread(plugin);
             }
+            // Win32 windows belong to the thread that made them, and this is
+            // the thread the plugin's editor was created on.
+            #[cfg(target_os = "windows")]
+            pump_windows_messages();
             let request = match receiver.recv_timeout(std::time::Duration::from_millis(10)) {
                 Ok(request) => request,
                 Err(mpsc::RecvTimeoutError::Timeout) => continue,
@@ -1276,13 +1346,6 @@ mod linux {
     }
 }
 
-#[cfg(target_os = "linux")]
 fn main() {
-    linux::main();
-}
-
-#[cfg(not(target_os = "linux"))]
-fn main() {
-    eprintln!("openbeats-clap-helper is only built for Linux");
-    std::process::exit(78);
+    host::main();
 }

@@ -344,7 +344,7 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 - **Per-clip gain, pan, pitch, stretch and fades**, note names, clip normalisation, and **automation lanes** that can drive any engine parameter.
 - **Mixer routing in Rust**: free routing, multiple and pre-fader sends, mute/solo and cycle refusal execute in the callback; sidechain ducking runs in the callback too.
 - **Editing tools** in Rust: strum, arpeggiate, flam, twelve scales, clip slice/chop/quantize/trim/duplicate, and a modular effect graph.
-- **VST3/CLAP hosting** on Windows and macOS through an out-of-process host with crash recovery. On Linux a separate CLAP-only sidecar scans and loads plugins, and Linux CLAP inserts are routed into the native mixer (experimental); Windows/macOS inserts are not routed into the audio callback yet.
+- **CLAP plugin hosting** on Linux, Windows and macOS through an out-of-process helper with crash recovery: plugins are scanned from the standard folders, and their inserts play in the mixer and render into exports (experimental). Plugin windows open on Linux and Windows; on macOS the plugin's parameters are edited in Synthra's own editor.
 
 ### One engine
 - Playback, exports, freezes and the analyzer all run through the same Rust engine: the transport and sequencer, all 29 procedural voices, the fourteen mixer-strip insert types (gain, 3-band and 10-band EQ, compressor, limiter, reverb, delay, drive, filter, chorus, phaser, bitcrusher, tremolo, auto pan and ring modulator), routing, sends, sidechain ducking, automation and the master **EQ → compressor → limiter**. What you hear is what you bounce.
@@ -381,7 +381,7 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 ### Plugin library
 - **View → Plugin library…** (or the **Plugins** button) lists community VST3/CLAP releases from the GitHub-backed registry in [`plugins/registry.json`](plugins/registry.json), with vendor-style category filtering.
 - Original instruments and effects include **Glass Keys** (bright inharmonic bell), **Velvet Choir** (additive formant pad) and **FM Bass** (two-operator sine bass), plus **Chorus**, **Phaser**, **Bitcrusher**, **Tremolo**, **Auto Pan** and **Ring Mod** inserts. The first-party **Synthra Gain** proof plugin is built in [`plugins/openbeats-gain`](plugins/openbeats-gain); its release archive contains both `.clap` and `.vst3` bundles.
-- Download links open the publisher's GitHub Release. There is no silent install. On Linux, CLAP plugins load in a helper process and can be inserted on a mixer strip. Plugin hosting on Windows and macOS is not available in this app yet. The source-verified investigation is in [the 1.0.7 report](docs/PLUGIN_HOST_REVERSE_ENGINEERING_1.0.7.md).
+- Download links open the publisher's GitHub Release. There is no silent install. CLAP plugins load in a helper process and can be inserted on a mixer strip on Linux, Windows and macOS. The source-verified investigation is in [the 1.0.7 report](docs/PLUGIN_HOST_REVERSE_ENGINEERING_1.0.7.md).
 - Community submissions go through [the plugin submission form](.github/ISSUE_TEMPLATE/plugin-submission.yml); `cargo xtask plugins-check` validates the registry.
 
 ### Desktop integration
@@ -478,9 +478,9 @@ vendor/         patched xattr crate
 
 - Installers are produced by CI. Building them requires the platform SDKs (Xcode on macOS, MSVC on Windows); cross-building installers is not supported.
 - CI builds the Linux packages on Ubuntu 22.04 (glibc 2.35), so they run on 22.04 and newer. A local build follows the host's glibc and may not start on older distributions.
-- Automatic installs need the maintainers' updater signing key in CI (`TAURI_SIGNING_PRIVATE_KEY`; the public key is `packaging/updater.pub`); until then no update feed is published. See [docs/RELEASING.md](docs/RELEASING.md).
+- Automatic updates are signed in CI with the maintainers' key (the public key is `packaging/updater.pub`); a fork without that secret builds installers but publishes no update feed. See [docs/RELEASING.md](docs/RELEASING.md).
 - The modular effect graph and per-clip audio effects are not routed into the live engine yet.
-- **Plugin hosting** is Linux-only for now: a separate CLAP sidecar whose inserts are routed into the mixer and exports (experimental). Windows and macOS plugin hosting is planned.
+- **Plugin hosting** is CLAP only (no VST3 or Audio Units), experimental, and on macOS has no plugin windows yet: parameters are edited in Synthra's editor.
 - The assistants are deterministic local DSP, not a hosted language model. Nothing is uploaded.
 - Not implemented yet: a WASM wavetable synth, PDC, non-destructive per-clip effects, dockable panels and a live-performance mode. Stem separation is DSP-based, not a trained model. See [ROADMAP.md](ROADMAP.md).
 

@@ -490,6 +490,7 @@
   "Could not read that tuning: {error}": "Não foi possível ler essa afinação: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "{count} músicas trazidas da lista de projetos do Synthra antigo",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} músicas trazidas do Synthra antigo; estas não puderam ser lidas: {names}",
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "As janelas de plugin ainda não estão disponíveis no macOS; os parâmetros do plugin estão abaixo.",
   "Load wavetable (.wav)…": "Carregar wavetable (.wav)…",
   "Built-in wavetable (now {name})": "Wavetable incorporada (agora {name})",
   "Channel back to the built-in wavetable": "Canal de volta à wavetable incorporada",
