@@ -97,6 +97,8 @@ struct Shared {
     stream_errors: AtomicU32,
     sample_rate: AtomicU32,
     latency_ms: AtomicU32,
+    /// Frames of compensated plugin latency in the playing graph.
+    plugin_latency_frames: AtomicU32,
     channels: AtomicU32,
     /// How many times the stream was reopened (device switch or recovery).
     device_swaps: AtomicU32,
@@ -151,6 +153,7 @@ impl Default for Shared {
             stream_errors: AtomicU32::new(0),
             sample_rate: AtomicU32::new(0),
             latency_ms: AtomicU32::new(0),
+            plugin_latency_frames: AtomicU32::new(0),
             channels: AtomicU32::new(0),
             device_swaps: AtomicU32::new(0),
             callbacks: AtomicU32::new(0),
@@ -222,6 +225,9 @@ pub struct EngineSnapshot {
     pub device: String,
     /// Estimated output latency in milliseconds for the current buffer.
     pub latency_ms: f32,
+    /// Delay the mixer adds to line up plugins that report latency, in ms
+    /// (0 without such plugins). Output and plugin latency add up.
+    pub plugin_latency_ms: f32,
     /// Channels the open stream writes to (4 or more means cue is routed).
     pub channels: u32,
     pub device_swaps: u32,
@@ -381,6 +387,11 @@ impl CallbackState {
                 sequencer.position_steps(),
                 sequencer.project().bpm,
             );
+            // Clips join after the mixer: hold them back by the plugin delay
+            // compensation so they stay in time with the strips.
+            if let Some(mixer) = graph.mixer_mut() {
+                audio_clip_frame = mixer.align_post_mix(audio_clip_frame);
+            }
             output
         } else {
             (0.0, 0.0)
@@ -760,6 +771,9 @@ impl NativeEngine {
             sample_rate: load_f32(&self.shared.sample_rate),
             device: self.device_name(),
             latency_ms: load_f32(&self.shared.latency_ms),
+            plugin_latency_ms: self.shared.plugin_latency_frames.load(Ordering::Relaxed) as f32
+                * 1_000.0
+                / load_f32(&self.shared.sample_rate).max(1.0),
             channels: self.shared.channels.load(Ordering::Relaxed),
             device_swaps: self.shared.device_swaps.load(Ordering::Relaxed),
             callbacks: self.shared.callbacks.load(Ordering::Relaxed),
@@ -1814,6 +1828,15 @@ fn render<T>(
         .unwrap_or(0);
     shared.voices.store(
         (guard.voice_pool.active_voices() + strip_voices) as u32,
+        Ordering::Relaxed,
+    );
+    let plugin_latency = guard
+        .graph
+        .as_ref()
+        .and_then(ProjectGraph::mixer)
+        .map_or(0, |m| m.latency_frames());
+    shared.plugin_latency_frames.store(
+        plugin_latency.min(u32::MAX as u64) as u32,
         Ordering::Relaxed,
     );
     let step = guard

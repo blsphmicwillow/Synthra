@@ -125,6 +125,10 @@ pub fn render_at(
             seq.position_steps(),
             seq.project().bpm,
         );
+        let (al, ar) = match graph.mixer_mut() {
+            Some(mixer) => mixer.align_post_mix((al, ar)),
+            None => (al, ar),
+        };
         let (l, r) = master.process(l + al, r + ar);
         out.push(l);
         out.push(r);

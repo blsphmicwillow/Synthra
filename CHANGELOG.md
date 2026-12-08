@@ -46,6 +46,12 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Pressure makes a note louder (up to half again), never quieter, so a controller that sends no pressure sounds as before. Expression plays live; recorded notes keep their pitch and velocity.
 - MIDI 2.0 keyboards work through their MIDI 1.0 fallback; native MIDI 2.0 is on the roadmap.
 
+### Plugin delay compensation
+
+- Plugins that report latency are now compensated along every routing path: a plugin on a channel strip that feeds a bus with a plugin of its own adds up correctly, and every other path waits exactly as long, so everything reaches the master in time. Before, only the single slowest plugin was matched, and a strip feeding a plugin bus was delayed twice over.
+- Playlist audio clips are held back by the same amount, live and in exports, so they stay on the beat with plugin-processed strips.
+- Audio settings shows the latency budget: output latency plus the plugins' delay, and the total. Without plugins that report latency nothing is delayed and nothing extra is allocated.
+
 ### Ideas from other open-source studios
 
 We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.

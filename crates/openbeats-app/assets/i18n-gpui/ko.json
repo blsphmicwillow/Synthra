@@ -495,5 +495,6 @@
   "Built-in wavetable (now {name})": "내장 웨이브테이블로 (현재 {name})",
   "Channel back to the built-in wavetable": "채널을 내장 웨이브테이블로 되돌렸습니다",
   "Channel plays the wavetable {name}": "채널이 웨이브테이블 {name}을(를) 재생합니다",
-  "Could not use that wavetable: {error}": "그 웨이브테이블을 사용할 수 없습니다: {error}"
+  "Could not use that wavetable: {error}": "그 웨이브테이블을 사용할 수 없습니다: {error}",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "출력 {output} ms + 플러그인 {plugins} ms = {total} ms"
 }

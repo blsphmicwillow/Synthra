@@ -495,5 +495,6 @@
   "Built-in wavetable (now {name})": "Ingebouwde wavetable (nu {name})",
   "Channel back to the built-in wavetable": "Kanaal terug op de ingebouwde wavetable",
   "Channel plays the wavetable {name}": "Kanaal speelt de wavetable {name}",
-  "Could not use that wavetable: {error}": "Die wavetable kan niet worden gebruikt: {error}"
+  "Could not use that wavetable: {error}": "Die wavetable kan niet worden gebruikt: {error}",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms uitvoer + {plugins} ms plugins = {total} ms"
 }

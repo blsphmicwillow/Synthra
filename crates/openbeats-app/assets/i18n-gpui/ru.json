@@ -495,5 +495,6 @@
   "Built-in wavetable (now {name})": "Встроенная волновая таблица (сейчас {name})",
   "Channel back to the built-in wavetable": "Канал возвращён к встроенной волновой таблице",
   "Channel plays the wavetable {name}": "Канал играет волновую таблицу {name}",
-  "Could not use that wavetable: {error}": "Не удалось использовать эту волновую таблицу: {error}"
+  "Could not use that wavetable: {error}": "Не удалось использовать эту волновую таблицу: {error}",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} мс вывод + {plugins} мс плагины = {total} мс"
 }

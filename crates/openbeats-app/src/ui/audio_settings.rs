@@ -329,7 +329,22 @@ impl Studio {
                     },
                 )),
             )
+            // The latency budget: the device's buffer, plus the delay the
+            // mixer adds to line up plugins that report latency.
             .child(style::chip(match &snap {
+                Some(s) if s.plugin_latency_ms >= 0.05 => self
+                    .trf(
+                        "{output} ms output + {plugins} ms plugins = {total} ms",
+                        &[
+                            ("output", format!("{:.1}", s.latency_ms)),
+                            ("plugins", format!("{:.1}", s.plugin_latency_ms)),
+                            (
+                                "total",
+                                format!("{:.1}", s.latency_ms + s.plugin_latency_ms),
+                            ),
+                        ],
+                    )
+                    .to_string(),
                 Some(s) => format!("{:.1} ms", s.latency_ms),
                 None => "—".into(),
             }))
