@@ -526,5 +526,6 @@
   "On": "Activado",
   "Update to build {build}": "Actualizar a la compilación {build}",
   "▶ Preview": "▶ Escuchar",
-  "The clip's audio file is missing": "Falta el archivo de audio del clip"
+  "The clip's audio file is missing": "Falta el archivo de audio del clip",
+  "Show {count} older releases": "Mostrar {count} versiones anteriores"
 }

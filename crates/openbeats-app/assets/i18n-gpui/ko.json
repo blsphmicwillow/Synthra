@@ -526,5 +526,6 @@
   "On": "켬",
   "Update to build {build}": "빌드 {build}(으)로 업데이트",
   "▶ Preview": "▶ 미리 듣기",
-  "The clip's audio file is missing": "클립의 오디오 파일이 없습니다"
+  "The clip's audio file is missing": "클립의 오디오 파일이 없습니다",
+  "Show {count} older releases": "이전 릴리스 {count}개 보기"
 }

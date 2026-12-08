@@ -526,5 +526,6 @@
   "On": "Aan",
   "Update to build {build}": "Bijwerken naar build {build}",
   "▶ Preview": "▶ Voorbeluisteren",
-  "The clip's audio file is missing": "Het audiobestand van de clip ontbreekt"
+  "The clip's audio file is missing": "Het audiobestand van de clip ontbreekt",
+  "Show {count} older releases": "{count} oudere releases tonen"
 }

@@ -526,5 +526,6 @@
   "On": "Açık",
   "Update to build {build}": "{build} sürümüne güncelle",
   "▶ Preview": "▶ Önizle",
-  "The clip's audio file is missing": "Klibin ses dosyası eksik"
+  "The clip's audio file is missing": "Klibin ses dosyası eksik",
+  "Show {count} older releases": "{count} eski sürümü göster"
 }
