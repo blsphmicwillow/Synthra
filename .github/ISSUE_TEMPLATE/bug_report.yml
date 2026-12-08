@@ -28,16 +28,16 @@ body:
         - Linux (Arch package)
         - Windows
         - macOS
-        - Browser build
+        - Built from source
     validations:
       required: true
   - type: dropdown
     id: engine
     attributes:
-      label: Audio engine
+      label: Which app
       options:
-        - Native Rust/CPAL (desktop)
-        - Web Audio (browser or fallback)
+        - Synthra (GPUI app)
+        - Old Tauri app (1.1.4 or earlier)
         - Not sure
     validations:
       required: true

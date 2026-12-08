@@ -1,0 +1,22 @@
+[package]
+name = "xtask"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.92"
+description = "Release and repository tooling for Synthra (`cargo xtask help`)"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+base64 = "0.22"
+minisign = "0.7"
+minisign-verify = "0.2"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
+# The app's own updater check, without the window, proves the two agree.
+openbeats-app = { path = "../openbeats-app", default-features = false }

@@ -55,7 +55,7 @@ level. There is no bug bounty.
 
 In scope:
 
-- The application code in this repository, including the React front end, the
+- The application code in this repository, including the desktop app, the
   Rust desktop shell, the native audio engine and the plugin host.
 - The release installers and the update checker.
 - Import paths that parse untrusted files: `.zip` sample packs, `.als`, `.rpp`,

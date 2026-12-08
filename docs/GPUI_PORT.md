@@ -1,5 +1,12 @@
 # Moving Synthra from Tauri + React to GPUI
 
+> **Status: done.** The port is complete and Tauri is gone: the GPUI app is the
+> only Synthra, in `crates/openbeats-app` of a single workspace. The parity
+> fixtures in `crates/openbeats-app/tests/fixtures` are now frozen golden files
+> (the vitest generator went with the web app). Paths below are as they were
+> during the port; `src-tauri/crates/*` is now `crates/*`.
+
+
 Synthra is replacing its Tauri shell and React interface with a native Rust
 interface built on [GPUI](https://www.gpui.rs). The audio engine
 (`src-tauri/crates/openbeats-audio`) is already Rust and stays as it is; the

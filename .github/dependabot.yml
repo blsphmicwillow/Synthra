@@ -1,17 +1,7 @@
 version: 2
 
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
-    commit-message:
-      prefix: "deps"
-    labels:
-      - "dependencies"
-
-  # The root manifest is the Cargo workspace for the app and its helper crates.
+  # The root manifest is the Cargo workspace for the app, engine and tooling.
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:

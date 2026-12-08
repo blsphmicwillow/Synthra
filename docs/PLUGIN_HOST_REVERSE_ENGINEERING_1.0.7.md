@@ -1,5 +1,11 @@
 # Synthra plugin host — Linux reverse engineering (1.0.7)
 
+> **Historical.** This page describes the Tauri + React app (1.1.4 and
+> earlier), which was retired when Synthra fully moved to GPUI. The engine
+> crate now lives in `crates/openbeats-audio`; see
+> [ARCHITECTURE.md](ARCHITECTURE.md) for the current layout.
+
+
 Status: **Linux CLAP scan/load/process implemented; mixer insert and installer
 validation still pending.**
 

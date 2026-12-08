@@ -1,9 +1,16 @@
 # Changelog
 
-The same entries are bundled into the app and shown in the **Changelog** tab, so the notes ship with the build.
-Released versions are mirrored by hand in `src/lib/changelog.ts` (bump `APP_VERSION` in `src/lib/version.ts`). The **Unreleased** section is generated into the app by `npm run changelog:sync`; a test fails if either drifts.
+This file is bundled into the app and shown in the **Changelog** tab, so the notes ship with the build.
 
 ## Unreleased
+
+### fully abandoning tauri to GPUI!
+
+- The GPUI app is now the only Synthra. The Tauri shell, the React interface, the browser build and the whole npm toolchain are gone; 1.1.4 is the last release with Tauri installers.
+- Real installers for the GPUI app: a `.deb` and an AppImage on Linux, a per-user setup `.exe` and an `.msi` on Windows, and DMGs for Apple silicon and Intel Macs. The program is now called `synthra`. There is no RPM any more.
+- Coming from the Tauri app: songs saved as `.obeats` files, crash-recovery snapshots and imported media carry over. Songs that only lived in the old Projects list need **File → Save as** in the old app first.
+- The repository's tooling is Rust too: `cargo xtask` checks the docs and the plugin registry, signs update packages and builds the update feed, replacing the Node scripts. The whole project is one Cargo workspace under `crates/`.
+- Installs of the old Tauri app keep their last update feed; they move to the new app by installing it once.
 
 ### Piano roll tool windows
 

@@ -4,8 +4,8 @@ What user-visible problem does this change solve?
 
 ## Scope
 
-- [ ] Web Audio
-- [ ] Native Rust/CPAL
+- [ ] Audio engine (Rust/CPAL)
+- [ ] Desktop app (GPUI)
 - [ ] Interface only
 - [ ] Documentation, packaging or CI only
 
@@ -13,11 +13,10 @@ If an engine is not covered, say so here.
 
 ## Verification
 
-- [ ] `npm run typecheck`
-- [ ] `npm test`
-- [ ] `npm run build`
-- [ ] `npm run docs:check`
-- [ ] `cd src-tauri && cargo test -p openbeats-audio --lib`
+- [ ] `cargo fmt --all --check`
+- [ ] `cargo test -p openbeats-app --no-default-features`
+- [ ] `cargo test -p openbeats-audio --lib`
+- [ ] `cargo xtask docs-check`
 - [ ] Manual smoke test (describe what you played, opened and exported)
 
 ## Screenshots

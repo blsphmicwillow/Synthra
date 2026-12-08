@@ -1,5 +1,11 @@
 # Native Rust audio engine
 
+> **Historical.** This page describes the Tauri + React app (1.1.4 and
+> earlier), which was retired when Synthra fully moved to GPUI. The engine
+> crate now lives in `crates/openbeats-audio`; see
+> [ARCHITECTURE.md](ARCHITECTURE.md) for the current layout.
+
+
 **Status: implemented, shipped behind the desktop shell; Web Audio remains the
 fallback.** The engine is a workspace crate (`src-tauri/crates/openbeats-audio`)
 with its own tests, and the desktop app plays through CPAL. The React UI is

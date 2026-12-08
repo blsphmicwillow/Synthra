@@ -1,8 +1,8 @@
 # Contributing to Synthra
 
-Thanks for helping. Synthra is a Tauri + React + Web Audio project with a
-Rust/CPAL audio engine; most work happens in TypeScript, with a growing amount
-of Rust in the native path.
+Thanks for helping. Synthra is written in Rust: a desktop app drawn with
+[GPUI](https://www.gpui.rs/) on top of a Rust/CPAL audio engine, in one Cargo
+workspace. There is no web front end and no Node toolchain.
 
 Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 Decisions and the maintainer ladder are described in [GOVERNANCE.md](GOVERNANCE.md).
@@ -15,9 +15,9 @@ You do not have to write code to be useful:
 - **Test on hardware** the maintainers do not have. Windows and macOS audio,
   Bluetooth devices, multi-channel interfaces and plugin routing are the weakest
   areas. A report with exact steps is worth more than a guess.
-- **Translate or correct strings.** Spanish, French and German live in
-  `src/i18n/locales/`. Native speakers are especially welcome; the current files
-  were machine-authored.
+- **Translate or correct strings.** The app's translations live in
+  `crates/openbeats-app/assets/i18n-gpui/` (one JSON file per language). Native
+  speakers are especially welcome; the current files were machine-authored.
 - **Improve documentation**: install steps, troubleshooting, architecture notes.
 - **Submit a theme** or a sample-pack layout that imports cleanly.
 - **Review pull requests** in an area you know.
@@ -37,28 +37,25 @@ in the issue that you are taking it so nobody duplicates the work.
 
 ## Setup
 
-Requirements: Node 20.19+ (or 22.12+), npm 10+, Rust 1.92+ for native work. The Tauri system
-packages are in [docs/BUILDING.md](docs/BUILDING.md).
+Requirements: Rust 1.92+. On Linux, the window and ALSA headers listed in
+[docs/BUILDING.md](docs/BUILDING.md).
 
 ```bash
-npm ci
-npm run dev      # http://localhost:3000
+cargo run --release
 ```
 
-`npm ci` uses the committed lockfile. Do not replace it with `npm install` and
-do not upgrade dependencies as part of an unrelated change.
+Builds use the committed `Cargo.lock`. Do not upgrade dependencies as part of an
+unrelated change.
 
 ## Checks
 
 Every pull request should pass the same gates CI runs:
 
 ```bash
-npm run typecheck
-npm test
-npm run build
-npm run docs:check
-cargo fmt --all -- --check
+cargo fmt --all --check
+cargo test -p openbeats-app --no-default-features
 cargo test -p openbeats-audio --lib
+cargo xtask docs-check
 ```
 
 Then smoke-test the app: play the demo, open each tab, change a theme, export a
@@ -113,10 +110,12 @@ after 14 days, a polite ping in the PR is appropriate, not rude.
 
 ## Translations
 
-- The English string is the key. Add the key to `src/i18n/locales/es.ts`,
-  `fr.ts` and `de.ts`; a missing key falls back to English at runtime.
-- `src/i18n/coverage.test.ts` scans the UI for `t('...')` keys and fails if a key
-  is missing from a locale, so run `npm test` after adding strings.
+- The English string is the key. Add it to every file in
+  `crates/openbeats-app/assets/i18n-gpui/`; a missing key falls back to English
+  at runtime.
+- `crates/openbeats-app/tests/i18n_coverage.rs` scans the UI for `tr("...")` keys
+  and fails if one is missing from a language, so run the app tests after adding
+  strings.
 - Keep product names, file formats and technical terms (WAV, CLAP, VST3, BPM)
   untranslated unless there is a widely used local form.
 - Long-form prose (Tutorial, Learn modules, Help) is still English. Translating
@@ -125,7 +124,7 @@ after 14 days, a polite ping in the PR is appropriate, not rude.
 ## Plugins and sample packs
 
 - The plugin registry is `plugins/registry.json`. Validate it with
-  `npm run plugins:check`; resolve release URLs with `npm run plugins:fetch`.
+  `cargo xtask plugins-check`; resolve release URLs with `cargo xtask plugins-fetch`.
 - New registry entries go through the plugin submission issue template.
 - Pack import layouts and limits are in `docs/IMPORT_PACKS.md`.
 - Do not submit code or assets copied from a commercial DAW.

@@ -47,22 +47,16 @@ These paths remain experimental. Parameter automation is not implemented.
 VST3 and AU are not hosted on Linux. Windows/macOS plugin helper support is not
 routed into the mixer.
 
-## Why Web Audio cannot host native plugins
+## Why plugins run out of process
 
-Synthra renders with the Web Audio API inside a Tauri WebView. Web Audio can
-host `AudioWorklet` DSP written in JavaScript/WASM, but it cannot load a platform
-binary (`.vst3` bundle, `.component`, `.dll`, `.so`) or run its COM/C++ ABI.
-Plugins also need:
-
-- a native message loop and per-format host interfaces (VST3 `IComponent` /
-  `IEditController`, AU `AudioUnit`, CLAP `clap_plugin`);
-- sample-accurate buffers in the audio callback, shared with the Web Audio graph;
-- isolated scanning, because a badly behaved plugin can crash or hang the host;
-- platform code signing/notarisation and, on macOS, hardened-runtime exemptions;
-- editor windows embedded in the Tauri window (child HWND/NSView/X11 window).
-
-None of that can be shipped as a React component, and it cannot be validated in
-a Linux container for Windows/macOS.
+A plugin is native code from a third party. Loading it into the studio would
+let one badly behaved plugin crash or hang the whole app, and its scanning,
+message loop and editor window all need care. So Synthra hosts plugins in a
+separate helper process and talks to it over bounded queues; the audio
+callback never waits on the helper. Each platform also needs its own host
+interfaces (CLAP `clap_plugin`, VST3 `IComponent`/`IEditController`, AU
+`AudioUnit`), editor windows and code-signing rules, so support arrives one
+platform at a time.
 
 ## Hosting architecture and remaining milestones
 
@@ -107,7 +101,7 @@ parameter automation remain out of scope.
 ## Registry and release path
 
 The registry points at public GitHub Releases, so plugin authors do not need to
-ship an Synthra build. `scripts/fetch-plugins.mjs` resolves the current release
+ship an Synthra build. `cargo xtask plugins-fetch` resolves the current release
 metadata into `plugins/registry.lock.json` for reproducible site/CI checks, and
 the app itself caches release lookups for 15 minutes. The registry is intentionally
 small and reviewed; it is not an open executable marketplace.
@@ -117,45 +111,37 @@ The first release asset is
 `openbeats-gain-v0.1.0` tag. Install the `.clap` file in `~/.clap/` or the `.vst3`
 bundle in `~/.vst3/`, then rescan in a native host.
 
-## Platform support (verified against plughost 0.2.1)
+## Platform support
 
 | Platform | VST3 | CLAP | Audio Units | State |
 | --- | --- | --- | --- | --- |
-| Windows 10/11 | yes | yes | — | helper exists; mixer routing not implemented |
-| macOS | yes | yes | yes | helper exists; mixer routing not implemented |
+| Windows 10/11 | — | planned | — | not hosted yet |
+| macOS | — | planned | — | not hosted yet |
 | Linux | — | live and offline effects (experimental) | — | state and parameter-value round-trip; generic and floating native editors available; automation incomplete |
 
-Linux does **not** use `plughost`: `plughost-core` 0.2.1 has no Linux platform
-module, so the Rust `openbeats-plugins` crate still compiles to its historical
-stub there. 1.1.0 adds a separate, Linux-only
-`openbeats-clap-helper` built on `clack-host 0.2`. It scans `~/.clap`,
-`/usr/lib/clap`, `/usr/local/lib/clap` and `$CLAP_PATH`, loads an entry, and
-processes stereo f32 blocks on a dedicated thread. Tauri commands
-`scan_plugins_linux` and `load_plugin_linux` are called by the plugin browser;
-`tauri.linux.conf.json` bundles the sidecar, and the Linux CI job stages it.
+Linux plugins load through `openbeats-clap-helper`, a Linux-only helper built on
+`clack-host 0.2`. It scans `~/.clap`, `/usr/lib/clap`, `/usr/local/lib/clap` and
+`$CLAP_PATH`, loads an entry, and processes stereo f32 blocks on a dedicated
+thread. Its inserts are routed through the CPAL mixer and the offline export.
+VST3 on Linux is out of scope for this helper.
 
-Linux CLAP inserts are now routed through the CPAL mixer runtime. VST3 on Linux
-is still out of scope for this helper. The Windows/macOS `plughost-helper` is
-unchanged and is not connected to those platforms' mixer callbacks.
-
-Build the Linux sidecar on Linux and stage it where Tauri expects it:
+The deb and AppImage install the helper in `/usr/lib/openbeats/`. In a
+development checkout, build it and the app finds it in `target/`:
 
 ```bash
-cargo build -p openbeats-clap-helper --target x86_64-unknown-linux-gnu
-cp target/x86_64-unknown-linux-gnu/debug/openbeats-clap-helper \
-  src-tauri/binaries/openbeats-clap-helper-x86_64-unknown-linux-gnu
+cargo build -p openbeats-clap-helper
 ```
+
+(The retired Tauri app also had a Windows/macOS `plughost-helper`; it was never
+routed into the mixer and was removed with Tauri.)
 
 The helper is spawned by Rust with piped stdin/stdout for control and audio
 blocks. The CPAL callback only reads/writes bounded in-memory queues; it never
-waits on the helper. No `shell:` permission is exposed to the webview, so the
-frontend cannot execute arbitrary programs.
+waits on the helper.
 
 ### Crash handling
 
 Linux CLAP instances load in a helper process, never in the app process. If the
 helper crashes or stops making progress, the watchdog terminates it, the strip
 reports “plugin stopped,” and playback continues through latency-matched dry
-audio. Starting playback again creates a fresh helper. The separate
-`plughost-helper` chain commands still apply to Windows/macOS hosting; that path
-is not yet connected to their mixer callbacks.
+audio. Starting playback again creates a fresh helper.

@@ -61,7 +61,7 @@ GitHub Release metadata instead of baking download links into the binary.
 ## Validate locally
 
 ```bash
-npm run plugins:check
+cargo xtask plugins-check
 ```
 
 This checks the JSON shape, unique IDs, GitHub repository format, supported

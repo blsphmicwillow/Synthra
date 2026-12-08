@@ -23,9 +23,16 @@ on this page is built and tested by GitHub Actions and attached to the
 
 
 1.1.1 is the first release with an Intel-Mac installer.
-The desktop app plays through the native Rust/CPAL engine, with the Web Audio
-engine retained for the browser build and for features that are still Web Audio
-only. No account or internet connection is required.
+No account or internet connection is required.
+
+> **Fully abandoning Tauri for GPUI.** 1.1.4 is the last release whose
+> installers are the Tauri app. From the next release, every installer is the
+> GPUI app: `synthra_<version>_amd64.deb` (installs `/usr/bin/synthra`),
+> `synthra_<version>_x86_64.AppImage`, a per-user Windows setup `.exe` and an
+> `.msi`, and macOS DMGs. There is no RPM after 1.1.4. Coming from the Tauri
+> app: songs saved as `.obeats` files, crash-recovery snapshots and imported
+> media carry over; songs that lived only in the old Projects list need
+> **File → Save as** in the old app first.
 
 ## Verify downloads
 
@@ -181,84 +188,88 @@ native Rust/CPAL engine (CoreAudio); no extra audio install is needed. Uninstall
 Use this when your distribution or architecture has no package, or when you want
 to test a change. Full platform notes are in [BUILDING.md](BUILDING.md).
 
-Requirements: Node.js 20.19+ (or 22.12+), npm 10+, Rust 1.92+, and the Tauri system
-packages for your OS.
+Requirements: Rust 1.92+ and, on Linux, the window and ALSA headers below.
+No Node or npm.
 
 ```bash
 git clone https://github.com/blsphmicwillow/Synthra.git
 cd Synthra
-npm install
-npm run desktop:build
+cargo run --release
 ```
 
-Installers are written under `target/release/bundle/`. Only the current platform
-can be bundled: build Windows on Windows and macOS on macOS.
+Installers are built with cargo-packager; see
+[BUILDING.md](BUILDING.md#building-installers). Only the current platform can be
+packaged: build Windows on Windows and macOS on macOS.
 
 ### Linux build dependencies
 
 Arch:
 
 ```bash
-sudo pacman -S --needed base-devel webkit2gtk-4.1 gtk3 libayatana-appindicator \
-  librsvg libsoup3 openssl gstreamer gst-plugins-base gst-plugins-good \
-  gst-plugins-bad gst-plugins-ugly gst-libav libpulse alsa-lib \
-  pipewire-pulse   # or pulseaudio
+sudo pacman -S --needed base-devel alsa-lib libxkbcommon libxkbcommon-x11 \
+  wayland libxcb freetype2 fontconfig vulkan-icd-loader \
+  pipewire-alsa   # or pulseaudio-alsa
 ```
 
 Debian/Ubuntu:
 
 ```bash
-sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev \
-  libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libssl-dev \
-  build-essential curl file rpm patchelf \
-  libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-tools \
-  gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
-  gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-pulseaudio gstreamer1.0-alsa
+sudo apt install build-essential pkg-config libasound2-dev libxkbcommon-dev \
+  libxkbcommon-x11-dev libwayland-dev libxcb1-dev libfreetype6-dev \
+  libfontconfig1-dev libvulkan-dev
 ```
 
 Fedora:
 
 ```bash
-sudo dnf install webkit2gtk4.1-devel gtk3-devel libappindicator-gtk3-devel \
-  librsvg2-devel libsoup3-devel openssl-devel @development-tools
+sudo dnf install @development-tools alsa-lib-devel libxkbcommon-devel \
+  libxkbcommon-x11-devel wayland-devel libxcb-devel freetype-devel \
+  fontconfig-devel vulkan-loader-devel
 ```
 
 Run the checks before opening a pull request:
 
 ```bash
-npm run typecheck
-npm run build
-npm run docs:check
-cd src-tauri && cargo fmt --all -- --check
+cargo fmt --all --check
+cargo test -p openbeats-app --no-default-features
+cargo xtask docs-check
 ```
 
 ## Common problems
 
 | Symptom | Fix |
 | --- | --- |
-| Transport turns green but the playhead does not move | Web Audio never resumed. Make sure a PipeWire-Pulse or PulseAudio server is running, restart the app, and click the window once before pressing Space. |
+| Transport runs but nothing is heard on Linux | The engine reaches the sound server through ALSA: install `pipewire-alsa` (or `pulseaudio-alsa` / `libasound2-plugins`), then pick the output in Settings → Audio. |
 | AppImage says `dlopen(): error loading libfuse.so.2` | Install FUSE 3, or run `./Synthra.AppImage --appimage-extract-and-run`. |
-| Blank white window on Linux | Install/repair Mesa/GPU drivers, then try `WEBKIT_DISABLE_COMPOSITING_MODE=1 openbeats`. |
-| Blank window on Windows | Reinstall with the current installer so the WebView2 bootstrapper can run, and allow network access during setup. |
+| Blank or no window on Linux | The window draws with Vulkan: install or repair your GPU's Vulkan driver (`mesa-vulkan-drivers`, `vulkan-radeon`, `vulkan-intel` or the NVIDIA driver). 1.1.4 Tauri installs: try `WEBKIT_DISABLE_COMPOSITING_MODE=1 openbeats`. |
+| Blank window on Windows (1.1.4 Tauri installs) | Reinstall with the current installer so the WebView2 bootstrapper can run, and allow network access during setup. |
 | macOS says the app is damaged | Clear quarantine with the `xattr` command above; do not disable Gatekeeper globally. |
 | App is already running / an old version opens | Close every Synthra window and relaunch. Remove an old extracted AppImage if you installed both forms. |
-| Plugins do not appear in a mixer strip | Plugin hosting exists out of process on Windows/macOS, but inserts are not routed into the audio callback in 1.1.4. See [PLUGINS.md](PLUGINS.md). |
+| Plugins do not appear in a mixer strip | Plugin hosting is Linux-only (CLAP) for now. See [PLUGINS.md](PLUGINS.md). |
 | No sound on Linux | Confirm `pactl info` lists a sink and that `pipewire-pulse` or `pulseaudio` is running; the AppImage cannot bundle the system sound server. |
 
 ## Where data lives
 
-Projects, autosave snapshots and settings live in the app's local WebKit data
-store for your user account. Use **File → Projects…** to open or delete songs
-rather than editing browser-storage files by hand. Exports go wherever you
-choose in the save dialog.
+The app keeps projects, autosave and crash-recovery snapshots, imported media and
+settings in one folder for your user account:
+
+| Platform | Folder |
+| --- | --- |
+| Linux | `~/.local/share/studio.openbeats.app` (or `$XDG_DATA_HOME/studio.openbeats.app`) |
+| Windows | `%APPDATA%\studio.openbeats.app` |
+| macOS | `~/Library/Application Support/studio.openbeats.app` |
+
+Use **File → Projects…** to open or delete songs. Exports go wherever you choose
+in the save dialog. The 1.1.4 Tauri app kept its Projects list in its WebKit data
+store instead; save those songs as `.obeats` files before switching.
 
 ## Uninstall
 
 | Platform | Command |
 | --- | --- |
 | Arch | `yay -Rns openbeats-bin` |
-| Debian/Ubuntu | `sudo apt remove open-beats` |
-| Fedora | `sudo dnf remove open-beats` |
+| Debian/Ubuntu | `sudo apt remove synthra` (1.1.4 Tauri installs: `open-beats`) |
+| Fedora (1.1.4 RPM) | `sudo dnf remove open-beats` |
 | AppImage | delete the file |
 | Windows | Settings → Apps → Synthra → Uninstall |
 | macOS | move `Synthra.app` to the Trash |

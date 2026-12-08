@@ -1,5 +1,10 @@
 # Arch Linux / AUR
 
+> **Out of date.** This package still installs the retired Tauri AppImage
+> (1.0.8). Synthra is now the GPUI app only; the package moves to the GPUI
+> `.deb` with the first release that ships it, once that file's checksum is
+> known (see [docs/RELEASING.md](../../docs/RELEASING.md#arch-package-checksums)).
+
 ## Install from this repository (works now)
 
 ```bash
