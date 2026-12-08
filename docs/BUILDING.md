@@ -71,6 +71,14 @@ For profilers, `cargo build --profile profiling` builds release code with
 symbols kept (`target/profiling/synthra`), which `perf record` and
 `valgrind --tool=massif` can read.
 
+The release profile (root `Cargo.toml`) uses fat LTO and builds a short list
+of rarely-run dependencies (D-Bus, the keyring, shader translation, regex,
+SVG, the FLAC encoder) at `opt-level = "s"`; everything on the audio and
+drawing paths stays at `opt-level = 3`. To see where the size goes, install
+`cargo-bloat` and run `cargo bloat --release -p openbeats-app --bin synthra
+--crates`. Before adding a crate to the size list, check that the demo still
+renders the same (`synthra render`, compare the files) and no slower.
+
 ## Repository tooling (`cargo xtask`)
 
 The tools that used to be Node scripts are a Rust crate (`crates/xtask`), run
@@ -83,7 +91,7 @@ through a Cargo alias:
 | `cargo xtask plugins-check` | Validates `plugins/registry.json` |
 | `cargo xtask plugins-fetch` | Resolves the registry's GitHub releases into `plugins/registry.lock.json` (set `GITHUB_TOKEN` to avoid the rate limit) |
 | `cargo xtask sign <file>…` | Writes `<file>.sig` with the updater key (CI only; see [RELEASING.md](RELEASING.md)) |
-| `cargo xtask feed …` | Builds `latest-gpui.json`, the in-app update feed |
+| `cargo xtask feed …` | Builds `latest-gpui.json`, the in-app update feed, and `latest.json`, which moves installs of the retired Tauri app to this one |
 | `cargo xtask wav-rms <file> [threshold]` | Fails unless a captured WAV holds audio (used by the audio smoke test) |
 
 ## Building installers

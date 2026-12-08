@@ -24,6 +24,7 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - While a song plays, the window only redraws when something on screen changes: the playhead moves, a meter moves by a visible amount, or the DSP readout or status line changes. The analyzer copies the master's audio only when it updates (ten times a second), not on every tick.
 - The channel rack paints each channel's steps on the GPU in one pass, instead of building 32 separate interactive boxes per channel on every frame. Clicking, right-click menus and the hover outline work as before. In our measurements this took the interface thread from about 15.6% to about 11.2% of a core during playback.
 - MIDI keyboards wake the app only when they send something, instead of being checked 100 times a second.
+- The program is about 2 MB (7.5%) smaller: the release build now links the whole program as one unit, which also makes the demo song render in about 7% less CPU time with byte-for-byte the same output, and code that runs only now and then (desktop portals and the keyring, shader translation at start-up, SVG icons, log filters, the FLAC encoder) is compiled for size. The audio engine and the interface keep full optimisation.
 - Translations load only for the language in use (none for English), and the interface no longer copies each translated label on every frame.
 
 ### Ideas from other open-source studios
