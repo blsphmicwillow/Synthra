@@ -374,6 +374,16 @@ impl Studio {
             {
                 let id = id.clone();
                 Self::menu_row(
+                    i("-preview"),
+                    self.tr("▶ Preview"),
+                    false,
+                    cx,
+                    move |this, _| this.audition(&id, 60),
+                )
+            },
+            {
+                let id = id.clone();
+                Self::menu_row(
                     i("-roll"),
                     self.tr("Open in piano roll"),
                     false,

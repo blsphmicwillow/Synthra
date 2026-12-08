@@ -276,6 +276,11 @@ impl Studio {
                 .items_center()
                 .gap_2()
                 .child(div().child(name))
+                .child({
+                    let id = id.clone();
+                    button("clip-preview", self.tr("▶ Preview"), false)
+                        .on_click(cx.listener(move |s, _, _, cx| s.preview_audio_clip(&id, cx)))
+                })
                 .child(live)
                 .child(
                     group()

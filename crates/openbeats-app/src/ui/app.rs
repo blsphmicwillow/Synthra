@@ -367,6 +367,8 @@ pub struct Studio {
     pub selected_clip: Option<String>,
     pub clip_clipboard: Option<openbeats_app::model::Clip>,
     pub exporting: bool,
+    /// The export dialog is rendering its ▶ Preview.
+    pub export_previewing: bool,
     /// Piano roll selection, note clipboard, tools menu and scale.
     pub selection: Ids,
     pub note_clip: Vec<NoteShape>,
@@ -531,6 +533,7 @@ impl Studio {
             selected_clip: None,
             clip_clipboard: None,
             exporting: false,
+            export_previewing: false,
             selection: Ids::new(),
             note_clip: Vec::new(),
             scale: 1,

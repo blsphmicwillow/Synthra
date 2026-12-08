@@ -128,6 +128,55 @@ impl Studio {
         }
     }
 
+    /// Renders and masters the export with the dialog's settings, then plays
+    /// its first 30 seconds on the preview stream. Nothing is written.
+    fn preview_export(&mut self, cx: &mut Context<Self>) {
+        let Some(draft) = self.export_draft.clone() else {
+            return;
+        };
+        if self.export_previewing || self.exporting {
+            return;
+        }
+        self.stop_preview();
+        self.export_previewing = true;
+        cx.notify();
+        let project = self.project.clone();
+        let range = if self.song_mode {
+            Range::Song
+        } else {
+            Range::Pattern
+        };
+        cx.spawn(async move |this, cx| {
+            let rate = draft.sample_rate;
+            let result = cx
+                .background_executor()
+                .spawn(async move {
+                    let mut pcm = render_at(&project, range, rate, |_| true)?;
+                    mastering::master(&mut pcm, rate as f32, &draft.master);
+                    pcm.truncate(rate as usize * 2 * 30);
+                    Ok::<_, String>(pcm)
+                })
+                .await;
+            this.update(cx, |s, cx| {
+                s.export_previewing = false;
+                match result {
+                    Ok(pcm) => s.preview_sample(
+                        std::sync::Arc::new(openbeats_audio::synth::SampleData {
+                            samples: std::sync::Arc::new(pcm),
+                            channels: 2,
+                            sample_rate: rate as f32,
+                        }),
+                        cx,
+                    ),
+                    Err(err) => s.status = format!("{}: {err}", s.tr("Export failed")).into(),
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
     fn run_export(&mut self, cx: &mut Context<Self>) {
         let Some(draft) = self.export_draft.take() else {
             return;
@@ -571,6 +620,17 @@ impl Studio {
                         cx.notify();
                     },
                 )),
+            )
+            .child(
+                style::btn(
+                    "export-preview",
+                    if self.export_previewing {
+                        self.tr("Rendering…")
+                    } else {
+                        self.tr("▶ Preview")
+                    },
+                )
+                .on_click(cx.listener(|this, _, _, cx| this.preview_export(cx))),
             )
             .child(
                 style::btn("export-stems", self.tr("Export stems")).on_click(cx.listener(

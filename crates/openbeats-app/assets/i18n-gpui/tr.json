@@ -524,5 +524,7 @@
   "Dip": "Düşüş",
   "Pump": "Pompalama",
   "On": "Açık",
-  "Update to build {build}": "{build} sürümüne güncelle"
+  "Update to build {build}": "{build} sürümüne güncelle",
+  "▶ Preview": "▶ Önizle",
+  "The clip's audio file is missing": "Klibin ses dosyası eksik"
 }

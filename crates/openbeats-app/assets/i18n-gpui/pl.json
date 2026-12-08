@@ -524,5 +524,7 @@
   "Dip": "Spadek",
   "Pump": "Pompowanie",
   "On": "Wł.",
-  "Update to build {build}": "Zaktualizuj do kompilacji {build}"
+  "Update to build {build}": "Zaktualizuj do kompilacji {build}",
+  "▶ Preview": "▶ Odsłuch",
+  "The clip's audio file is missing": "Brak pliku audio klipu"
 }

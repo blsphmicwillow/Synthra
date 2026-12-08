@@ -524,5 +524,7 @@
   "Dip": "Avvallamento",
   "Pump": "Pompaggio",
   "On": "Attivo",
-  "Update to build {build}": "Aggiorna alla build {build}"
+  "Update to build {build}": "Aggiorna alla build {build}",
+  "▶ Preview": "▶ Anteprima",
+  "The clip's audio file is missing": "Il file audio della clip manca"
 }
