@@ -39,6 +39,13 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Plugin windows open on Windows. On macOS the plugin's parameters are edited in Synthra's editor for now; the plugin's own window comes later.
 - On Linux the helper moved from `/usr/lib/openbeats` to `/usr/bin`, beside `synthra`.
 
+### MPE and pitch bend
+
+- MPE controllers now play expressively: each note's own pitch bend (±48 semitones on its member channel, with the master channel's ±2 on top) and pressure reach that note alone, on every instrument and on sample channels.
+- Ordinary keyboards get the pitch wheel (±2 semitones on all held notes), channel aftertouch and polyphonic aftertouch.
+- Pressure makes a note louder (up to half again), never quieter, so a controller that sends no pressure sounds as before. Expression plays live; recorded notes keep their pitch and velocity.
+- MIDI 2.0 keyboards work through their MIDI 1.0 fallback; native MIDI 2.0 is on the roadmap.
+
 ### Dockable panels
 
 - View → **Browser on the right / left** and **Channel rack on the right / left** dock either panel on either side of the main view, and **Hide channel rack** gives the Playlist, Piano roll or Mixer the whole width. The choice is remembered, and saved workspace layouts restore it.

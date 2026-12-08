@@ -45,6 +45,122 @@ pub fn parse(bytes: &[u8]) -> Option<MidiEvent> {
     })
 }
 
+/// One played note's live expression, for the engine.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NoteExpression {
+    pub pitch: u8,
+    /// Frequency factor from pitch bend (1.0 is no bend).
+    pub bend: f32,
+    /// Pressure (aftertouch) 0..1, when the message carried one.
+    pub pressure: Option<f32>,
+}
+
+/// Pitch bend and pressure per played note, for MPE controllers and plain
+/// keyboards alike.
+///
+/// MPE gives every sounding note a channel of its own (2..16), so a bend or
+/// pressure on that channel belongs to that one note; channel 1 is the
+/// zone's master channel and moves every note. Member channels bend by up to
+/// ±48 semitones (the MPE default), the master channel by ±2, and the two
+/// add. A keyboard without MPE sends everything on channel 1, which is the
+/// ordinary pitch wheel and channel aftertouch. Polyphonic aftertouch names
+/// its note directly.
+#[derive(Clone, Debug, Default)]
+pub struct Expression {
+    held: [Vec<u8>; 16],
+    bend: [f32; 16],
+}
+
+const MASTER_BEND: f32 = 2.0;
+const MEMBER_BEND: f32 = 48.0;
+
+impl Expression {
+    /// Reads one raw MIDI message; returns the expression changes it makes.
+    pub fn feed(&mut self, bytes: &[u8]) -> Vec<NoteExpression> {
+        let Some(&status) = bytes.first() else {
+            return Vec::new();
+        };
+        let ch = (status & 0x0f) as usize;
+        let d1 = bytes.get(1).map(|b| b & 0x7f).unwrap_or(0);
+        let d2 = bytes.get(2).map(|b| b & 0x7f);
+        match status & 0xf0 {
+            0x90 if d2.unwrap_or(0) > 0 => {
+                if !self.held[ch].contains(&d1) {
+                    self.held[ch].push(d1);
+                }
+                // A member channel may be bent before its note starts.
+                let bend = self.factor(ch);
+                if bend != 1.0 {
+                    return vec![NoteExpression {
+                        pitch: d1,
+                        bend,
+                        pressure: None,
+                    }];
+                }
+                Vec::new()
+            }
+            0x80 | 0x90 => {
+                self.held[ch].retain(|&p| p != d1);
+                Vec::new()
+            }
+            0xe0 => {
+                let Some(d2) = d2 else { return Vec::new() };
+                let raw = ((d2 as i32) << 7 | d1 as i32) - 8192;
+                let amount = (raw as f32 / 8192.0).clamp(-1.0, 1.0);
+                self.bend[ch] = amount * if ch == 0 { MASTER_BEND } else { MEMBER_BEND };
+                self.targets(ch)
+                    .into_iter()
+                    .map(|(pitch, on)| NoteExpression {
+                        pitch,
+                        bend: self.factor(on),
+                        pressure: None,
+                    })
+                    .collect()
+            }
+            0xd0 => {
+                let value = d1 as f32 / 127.0;
+                self.targets(ch)
+                    .into_iter()
+                    .map(|(pitch, on)| NoteExpression {
+                        pitch,
+                        bend: self.factor(on),
+                        pressure: Some(value),
+                    })
+                    .collect()
+            }
+            0xa0 => {
+                let Some(d2) = d2 else { return Vec::new() };
+                vec![NoteExpression {
+                    pitch: d1,
+                    bend: self.factor(ch),
+                    pressure: Some(d2 as f32 / 127.0),
+                }]
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// Notes a message on `ch` moves: that channel's own notes, or every
+    /// note for the master channel. Each comes with its own channel.
+    fn targets(&self, ch: usize) -> Vec<(u8, usize)> {
+        if ch == 0 {
+            self.held
+                .iter()
+                .enumerate()
+                .flat_map(|(c, notes)| notes.iter().map(move |&p| (p, c)))
+                .collect()
+        } else {
+            self.held[ch].iter().map(|&p| (p, ch)).collect()
+        }
+    }
+
+    /// Bend factor of a note on `ch`: the master bend plus its own.
+    fn factor(&self, ch: usize) -> f32 {
+        let semitones = self.bend[0] + if ch == 0 { 0.0 } else { self.bend[ch] };
+        2f32.powf(semitones / 12.0)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecordedNote {
     pub pitch: u8,
