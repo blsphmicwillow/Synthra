@@ -29,6 +29,7 @@ pub mod midi_capture;
 pub mod mixer_folders;
 pub mod model;
 pub mod note_tools;
+pub mod old_app;
 pub mod playback;
 pub mod presets;
 pub mod recovery;

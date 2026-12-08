@@ -62,6 +62,51 @@ impl Studio {
         library::default_dir()
     }
 
+    /// First run after the update from the old app: copies the songs from its
+    /// Projects list (kept inside its web view) into the library, off the UI
+    /// thread. Runs once; see `openbeats_app::old_app`.
+    pub fn import_old_projects(&mut self, cx: &mut Context<Self>) {
+        let Some(dir) = self.library_dir() else {
+            return;
+        };
+        if dir.join(openbeats_app::old_app::MARKER).exists() {
+            return;
+        }
+        let task = cx.background_executor().spawn(async move {
+            // Seed the Tutorial first: the library only does that for a folder
+            // it makes itself, and the import would make it.
+            let _ = library::ensure(&dir, &demo());
+            openbeats_app::old_app::import_once(&dir, &openbeats_app::old_app::default_roots())
+        });
+        cx.spawn(async move |this, cx| {
+            let Some(report) = task.await else {
+                return;
+            };
+            this.update(cx, |s, cx| {
+                s.status = if report.skipped.is_empty() {
+                    s.trf(
+                        "Brought {count} songs over from the old Synthra's Projects list",
+                        &[("count", report.imported.len().to_string())],
+                    )
+                } else {
+                    s.trf(
+                        "Brought {count} songs over from the old Synthra; these could not be read: {names}",
+                        &[
+                            ("count", report.imported.len().to_string()),
+                            ("names", report.skipped.join(", ")),
+                        ],
+                    )
+                };
+                if let (Some(hub), Some(dir)) = (s.project_hub.as_mut(), library::default_dir()) {
+                    hub.entries = library::list(&dir);
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
     pub fn open_projects(&mut self, cx: &mut Context<Self>) {
         let entries = match self.library_dir() {
             Some(dir) => {

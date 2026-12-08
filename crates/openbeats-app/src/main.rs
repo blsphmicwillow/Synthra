@@ -81,6 +81,7 @@ fn main() {
                     studio.start_recovery(cx);
                     studio.rescan_browser(cx);
                     studio.launch_checks(cx);
+                    studio.import_old_projects(cx);
                     if let Some(path) = from_args.clone() {
                         studio.open_path(path, cx);
                     }

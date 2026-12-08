@@ -8,9 +8,9 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 
 - The GPUI app is now the only Synthra. The Tauri shell, the React interface, the browser build and the whole npm toolchain are gone; 1.1.4 is the last release with Tauri installers.
 - Real installers for the GPUI app: a `.deb` and an AppImage on Linux, a per-user setup `.exe` and an `.msi` on Windows, and DMGs for Apple silicon and Intel Macs. The program is now called `synthra`. There is no RPM any more.
-- Coming from the Tauri app: songs saved as `.obeats` files (they open as they are; saving writes `.synthra`), crash-recovery snapshots and imported media carry over. Songs that only lived in the old Projects list need **File → Save as** in the old app first.
+- Coming from the Tauri app: songs saved as `.obeats` files (they open as they are; saving writes `.synthra`), crash-recovery snapshots and imported media carry over. The first time the new app starts, it also copies every song from the old app's Projects list into its own.
 - The repository's tooling is Rust too: `cargo xtask` checks the docs and the plugin registry, signs update packages and builds the update feed, replacing the Node scripts. The whole project is one Cargo workspace under `crates/`.
-- Installs of the old Tauri app keep their last update feed; they move to the new app by installing it once.
+- Installs of the old Tauri app (1.1.4) update to the new app by themselves through the update they already check for: the Windows setup or MSI, the macOS app, the AppImage or the deb, whichever they were installed with. RPM installs are the exception and need the AppImage or deb installed by hand.
 
 ### .synthra project files
 
@@ -42,6 +42,7 @@ We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, 
 
 ### Fixes
 
+- Release builds on `main` stopped publishing installers and updates after the switch to GPUI: the Linux package check looked for paths in a form cargo-packager does not write, and a `grep -q` early exit broke its pipeline. Both are fixed, and the check was run against freshly built packages.
 - The piano roll opens on the channel's notes instead of the top of the keyboard, so a drum channel no longer looks empty.
 - The piano roll grid fills the window; bars past the pattern's end are shaded, and drawing there lengthens the pattern.
 - A plainer desktop look, closer to KDE and Xfce: toolbar buttons are flat text that looks pressed in when switched on, groups are split by thin lines, hovered menu rows and buttons get a dark, muted bar in the theme's colour, dialog buttons keep a simple frame, and the open tab joins the page under it. No more glows or coloured edge bars.

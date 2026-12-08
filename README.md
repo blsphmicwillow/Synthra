@@ -66,10 +66,13 @@ single Cargo workspace, and its release tooling is Rust too (`cargo xtask`).
 **1.1.4 is the last release with Tauri installers.** From the next release on,
 every installer (deb, AppImage, Windows setup and MSI, macOS DMG) is the GPUI app.
 
-Moving from the Tauri app: songs saved as `.obeats` files (they open as they
-are, and saving writes the new `.synthra` format), crash-recovery
-snapshots and imported media carry over. Songs that lived only in the old app's
-Projects list need **File → Save as** in the old app first.
+Moving from the Tauri app: installs of 1.1.4 update to the new app by
+themselves, through the update they already check for. Everything comes
+along: the songs in the old Projects list (copied into the new one the first
+time the new app starts), songs saved as `.obeats` files (they open as they
+are, and saving writes the new `.synthra` format), crash-recovery snapshots
+and imported media. RPM installs are the exception: there is no RPM of the
+new app, so install the AppImage or the deb by hand.
 
 ---
 

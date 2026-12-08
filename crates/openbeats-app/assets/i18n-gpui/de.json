@@ -487,5 +487,7 @@
   "Standard tuning (now {name})": "Standardstimmung (jetzt {name})",
   "Channel back to standard tuning": "Kanal wieder in Standardstimmung",
   "Channel tuned to {name}": "Kanal auf {name} gestimmt",
-  "Could not read that tuning: {error}": "Diese Stimmung ließ sich nicht lesen: {error}"
+  "Could not read that tuning: {error}": "Diese Stimmung ließ sich nicht lesen: {error}",
+  "Brought {count} songs over from the old Synthra's Projects list": "{count} Songs aus der Projektliste des alten Synthra übernommen",
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} Songs aus dem alten Synthra übernommen; diese ließen sich nicht lesen: {names}"
 }

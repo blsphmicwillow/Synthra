@@ -487,5 +487,7 @@
   "Standard tuning (now {name})": "Standart akort (şu an {name})",
   "Channel back to standard tuning": "Kanal standart akorda döndü",
   "Channel tuned to {name}": "Kanal {name} akoruna ayarlandı",
-  "Could not read that tuning: {error}": "Bu akort okunamadı: {error}"
+  "Could not read that tuning: {error}": "Bu akort okunamadı: {error}",
+  "Brought {count} songs over from the old Synthra's Projects list": "Eski Synthra'nın proje listesinden {count} şarkı aktarıldı",
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "Eski Synthra'dan {count} şarkı aktarıldı; şunlar okunamadı: {names}"
 }
