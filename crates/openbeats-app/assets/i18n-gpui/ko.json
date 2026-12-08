@@ -490,5 +490,10 @@
   "Could not read that tuning: {error}": "그 튜닝을 읽을 수 없습니다: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "이전 Synthra의 프로젝트 목록에서 {count}곡을 가져왔습니다",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "이전 Synthra에서 {count}곡을 가져왔습니다. 다음 곡은 읽을 수 없습니다: {names}",
-  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS에서는 아직 플러그인 창을 열 수 없습니다. 플러그인 파라미터는 아래에 있습니다."
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS에서는 아직 플러그인 창을 열 수 없습니다. 플러그인 파라미터는 아래에 있습니다.",
+  "Load wavetable (.wav)…": "웨이브테이블 불러오기 (.wav)…",
+  "Built-in wavetable (now {name})": "내장 웨이브테이블로 (현재 {name})",
+  "Channel back to the built-in wavetable": "채널을 내장 웨이브테이블로 되돌렸습니다",
+  "Channel plays the wavetable {name}": "채널이 웨이브테이블 {name}을(를) 재생합니다",
+  "Could not use that wavetable: {error}": "그 웨이브테이블을 사용할 수 없습니다: {error}"
 }

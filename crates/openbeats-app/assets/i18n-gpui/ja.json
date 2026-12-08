@@ -490,5 +490,10 @@
   "Could not read that tuning: {error}": "そのチューニングを読み込めませんでした: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "以前の Synthra のプロジェクト一覧から {count} 曲を引き継ぎました",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "以前の Synthra から {count} 曲を引き継ぎました。次の曲は読み込めませんでした: {names}",
-  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS ではまだプラグインのウィンドウを開けません。プラグインのパラメーターは下にあります。"
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS ではまだプラグインのウィンドウを開けません。プラグインのパラメーターは下にあります。",
+  "Load wavetable (.wav)…": "ウェーブテーブルを読み込む (.wav)…",
+  "Built-in wavetable (now {name})": "内蔵ウェーブテーブルに戻す（現在: {name}）",
+  "Channel back to the built-in wavetable": "チャンネルを内蔵ウェーブテーブルに戻しました",
+  "Channel plays the wavetable {name}": "チャンネルはウェーブテーブル {name} を再生します",
+  "Could not use that wavetable: {error}": "そのウェーブテーブルは使えません: {error}"
 }

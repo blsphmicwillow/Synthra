@@ -490,5 +490,10 @@
   "Could not read that tuning: {error}": "无法读取该调律：{error}",
   "Brought {count} songs over from the old Synthra's Projects list": "已从旧版 Synthra 的项目列表导入 {count} 首歌曲",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "已从旧版 Synthra 导入 {count} 首歌曲；以下歌曲无法读取：{names}",
-  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS 上暂不支持插件窗口；插件参数在下方。"
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS 上暂不支持插件窗口；插件参数在下方。",
+  "Load wavetable (.wav)…": "载入波表 (.wav)…",
+  "Built-in wavetable (now {name})": "内置波表（当前：{name}）",
+  "Channel back to the built-in wavetable": "通道已恢复内置波表",
+  "Channel plays the wavetable {name}": "通道正在播放波表 {name}",
+  "Could not use that wavetable: {error}": "无法使用该波表：{error}"
 }

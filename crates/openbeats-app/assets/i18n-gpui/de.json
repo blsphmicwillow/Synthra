@@ -490,5 +490,10 @@
   "Could not read that tuning: {error}": "Diese Stimmung ließ sich nicht lesen: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "{count} Songs aus der Projektliste des alten Synthra übernommen",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} Songs aus dem alten Synthra übernommen; diese ließen sich nicht lesen: {names}",
-  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Plugin-Fenster gibt es unter macOS noch nicht; die Parameter des Plugins stehen unten."
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Plugin-Fenster gibt es unter macOS noch nicht; die Parameter des Plugins stehen unten.",
+  "Load wavetable (.wav)…": "Wavetable laden (.wav)…",
+  "Built-in wavetable (now {name})": "Eingebaute Wavetable (jetzt {name})",
+  "Channel back to the built-in wavetable": "Kanal spielt wieder die eingebaute Wavetable",
+  "Channel plays the wavetable {name}": "Kanal spielt die Wavetable {name}",
+  "Could not use that wavetable: {error}": "Diese Wavetable ist nicht verwendbar: {error}"
 }
