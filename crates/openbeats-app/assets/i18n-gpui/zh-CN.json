@@ -490,5 +490,6 @@
   "Could not read that tuning: {error}": "无法读取该调律：{error}",
   "Brought {count} songs over from the old Synthra's Projects list": "已从旧版 Synthra 的项目列表导入 {count} 首歌曲",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "已从旧版 Synthra 导入 {count} 首歌曲；以下歌曲无法读取：{names}",
-  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS 上暂不支持插件窗口；插件参数在下方。"
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS 上暂不支持插件窗口；插件参数在下方。",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "输出 {output} ms + 插件 {plugins} ms = {total} ms"
 }

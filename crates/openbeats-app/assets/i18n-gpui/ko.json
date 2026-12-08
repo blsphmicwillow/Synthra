@@ -490,5 +490,6 @@
   "Could not read that tuning: {error}": "그 튜닝을 읽을 수 없습니다: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "이전 Synthra의 프로젝트 목록에서 {count}곡을 가져왔습니다",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "이전 Synthra에서 {count}곡을 가져왔습니다. 다음 곡은 읽을 수 없습니다: {names}",
-  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS에서는 아직 플러그인 창을 열 수 없습니다. 플러그인 파라미터는 아래에 있습니다."
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "macOS에서는 아직 플러그인 창을 열 수 없습니다. 플러그인 파라미터는 아래에 있습니다.",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "출력 {output} ms + 플러그인 {plugins} ms = {total} ms"
 }

@@ -42,6 +42,12 @@ pub struct MixerRuntime {
     offline: bool,
     /// Per strip: the pan law for its last pan value.
     pan_laws: Vec<PanLaw>,
+    /// Frames from a channel's voice to the master's output: the longest
+    /// chain of plugin latencies. Every path is delayed to match it.
+    latency: u64,
+    /// Delays audio that joins after the mixer (playlist audio clips) by
+    /// `latency`, so it stays in time with the compensated strips.
+    post_delay: DelayLine,
 }
 
 /// A stereo panner on a stereo signal (the Web Audio `StereoPannerNode`
@@ -149,13 +155,11 @@ impl MixerRuntime {
         }
 
         let mut plugins = (0..graph.strips.len()).map(|_| None).collect::<Vec<_>>();
-        let mut max_plugin_latency = 0u64;
         for (strip_id, plugin) in plugin_inserts {
             let index = index_of(strip_id)?;
             if plugins[index].is_some() {
                 return None;
             }
-            max_plugin_latency = max_plugin_latency.max(plugin.latency_frames());
             plugins[index] = Some(plugin);
         }
 
@@ -180,17 +184,12 @@ impl MixerRuntime {
                 .collect();
         }
 
-        let delays = plugins
+        let master = index_of(0);
+        let (delay_frames, latency) =
+            compensation(&order, &inputs, &destinations, &sends, &plugins, master);
+        let delays = delay_frames
             .iter()
-            .zip(&inputs)
-            .map(|(plugin, inputs)| {
-                let frames = match plugin {
-                    Some(plugin) => max_plugin_latency.saturating_sub(plugin.latency_frames()),
-                    None if !inputs.is_empty() => max_plugin_latency,
-                    None => 0,
-                };
-                DelayLine::new(frames as usize)
-            })
+            .map(|&frames| DelayLine::new(frames as usize))
             .collect();
 
         Some(Self {
@@ -206,12 +205,14 @@ impl MixerRuntime {
             peaks: vec![0.0; graph.strips.len()],
             drys: vec![(0.0, 0.0); graph.strips.len()],
             extra: vec![(0.0, 0.0); graph.strips.len()],
-            master: index_of(0),
+            master,
             soloing: graph.strips.iter().any(|strip| strip.solo),
             ducks: build_ducks(&graph.strips, DEFAULT_RATE),
             time: 0.0,
             offline: false,
             pan_laws: graph.strips.iter().map(|s| PanLaw::new(s.pan)).collect(),
+            latency,
+            post_delay: DelayLine::new(latency as usize),
         })
     }
 
@@ -319,6 +320,18 @@ impl MixerRuntime {
             .unwrap_or((0.0, 0.0))
     }
 
+    /// Frames of plugin latency between a voice and the master output, after
+    /// compensation (0 without latent plugins).
+    pub fn latency_frames(&self) -> u64 {
+        self.latency
+    }
+
+    /// Delays one frame of audio that is mixed in after the mixer by the
+    /// compensated latency. Allocation-free, for the audio callback.
+    pub fn align_post_mix(&mut self, frame: (f32, f32)) -> (f32, f32) {
+        self.post_delay.process(frame)
+    }
+
     pub fn failed_plugins(&self) -> usize {
         self.plugins
             .iter()
@@ -337,6 +350,53 @@ impl MixerRuntime {
                     .map(|_| self.strips[index].id)
             })
     }
+}
+
+/// Plugin delay compensation along the routing graph.
+///
+/// Walking sources before destinations, a strip's input latency is the
+/// largest output latency of the strips feeding it, and its output latency
+/// adds its own plugin's. Each feeding strip is then delayed by the
+/// difference, so everything summed at a bus, and at the master, lines up.
+/// Strips that carry no audio get no delay (and so no buffer). Returns the
+/// per-strip delays and the master's output latency.
+///
+/// Each strip has one delay, set for its main route; a send to another bus
+/// uses the same delay, so it can arrive early there when the two buses'
+/// paths differ.
+fn compensation(
+    order: &[usize],
+    inputs: &[Vec<usize>],
+    destinations: &[Option<usize>],
+    sends: &[Vec<RuntimeSend>],
+    plugins: &[Option<PluginProcessor>],
+    master: Option<usize>,
+) -> (Vec<u64>, u64) {
+    let n = inputs.len();
+    let own = |i: usize| {
+        plugins[i]
+            .as_ref()
+            .map_or(0, PluginProcessor::latency_frames)
+    };
+    let feeds =
+        |c: usize, to: usize| destinations[c] == Some(to) || sends[c].iter().any(|s| s.to == to);
+    let mut active = vec![false; n];
+    let mut in_latency = vec![0u64; n];
+    let mut out_latency = vec![0u64; n];
+    for &i in order {
+        let children = (0..n).filter(|&c| c != i && active[c] && feeds(c, i));
+        in_latency[i] = children.clone().map(|c| out_latency[c]).max().unwrap_or(0);
+        active[i] = !inputs[i].is_empty() || children.count() > 0;
+        out_latency[i] = in_latency[i] + own(i);
+    }
+    let delays = (0..n)
+        .map(|c| match destinations[c] {
+            Some(to) if active[c] => in_latency[to].saturating_sub(out_latency[c]),
+            _ => 0,
+        })
+        .collect();
+    let total = master.map_or(0, |m| if active[m] { out_latency[m] } else { 0 });
+    (delays, total)
 }
 
 struct DelayLine {
@@ -681,8 +741,12 @@ mod tests {
         worker.mark_ready();
         let mut runtime =
             MixerRuntime::new_with_plugins(&graph, &[1], vec![(2, processor)]).unwrap();
+        // Only the plugin's own latency: the strip feeding the bus is not
+        // delayed as well, since nothing else reaches the bus.
+        let latency = runtime.latency_frames();
+        assert_eq!(latency, 32, "two 16-frame bridge blocks");
 
-        for sequence in 0..128 {
+        for sequence in 0..128u64 {
             let input = sequence as f32;
             let output = runtime.process(&[(input, input)]);
             while let Some(mut frame) = worker.try_pop_input() {
@@ -690,11 +754,80 @@ mod tests {
                 frame.right *= 0.5;
                 assert!(worker.try_push_output(frame));
             }
-            if sequence >= 64 {
-                let expected = (sequence - 64) as f32 * 0.25;
+            if sequence >= latency {
+                let expected = (sequence - latency) as f32 * 0.25;
                 assert_eq!(output, (expected, expected));
             }
         }
+    }
+
+    #[test]
+    fn chained_plugin_latencies_are_compensated_along_each_path() {
+        // Channel 0 → strip 1 (plugin) → strip 2 (plugin) → master, and
+        // channel 1 → strip 3 → master: strip 3 must wait for both plugins.
+        let mut graph = graph();
+        graph.strips.push(MixerStrip::new(3));
+        graph.strips[1].route = Some(2);
+        graph.strips[2].gain = 1.0;
+        graph.strips[3].gain = 1.0;
+        graph.strips[1].gain = 1.0;
+        let (first, mut first_worker) = PluginProcessor::pair(16, 0);
+        let (second, mut second_worker) = PluginProcessor::pair(8, 0);
+        first_worker.mark_ready();
+        second_worker.mark_ready();
+        let mut runtime =
+            MixerRuntime::new_with_plugins(&graph, &[1, 3], vec![(1, first), (2, second)]).unwrap();
+        assert_eq!(runtime.latency_frames(), 32 + 16);
+
+        let mut out = Vec::new();
+        for n in 0..200u64 {
+            // An impulse on both channels at frame 0.
+            let x = if n == 0 { 1.0 } else { 0.0 };
+            out.push(runtime.process(&[(x, x), (x, x)]).0);
+            for worker in [&mut first_worker, &mut second_worker] {
+                while let Some(frame) = worker.try_pop_input() {
+                    assert!(worker.try_push_output(frame));
+                }
+            }
+        }
+        // Both impulses land on the same frame, 48 frames late.
+        let hits: Vec<usize> = out
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| v.abs() > 1e-6)
+            .map(|(i, _)| i)
+            .collect();
+        assert_eq!(hits, vec![48], "{out:?}");
+    }
+
+    #[test]
+    fn audio_joining_after_the_mixer_is_delayed_to_match() {
+        let graph = graph();
+        let (processor, mut worker) = PluginProcessor::pair(16, 0);
+        worker.mark_ready();
+        let mut runtime =
+            MixerRuntime::new_with_plugins(&graph, &[1], vec![(1, processor)]).unwrap();
+        let latency = runtime.latency_frames() as usize;
+        let mut clip = Vec::new();
+        for n in 0..100 {
+            clip.push(runtime.align_post_mix((n as f32, 0.0)).0);
+        }
+        assert!(clip[..latency].iter().all(|v| *v == 0.0));
+        assert_eq!(clip[latency], 0.0);
+        assert_eq!(clip[latency + 5], 5.0);
+        let _ = &mut worker;
+    }
+
+    #[test]
+    fn no_latent_plugins_means_no_delay_at_all() {
+        let graph = graph();
+        let mut runtime = MixerRuntime::new(&graph, &[1, 2]).unwrap();
+        assert_eq!(runtime.latency_frames(), 0);
+        assert_eq!(runtime.align_post_mix((0.5, 0.25)), (0.5, 0.25));
+        assert!(runtime
+            .delays
+            .iter()
+            .all(|d| d.frames == 0 && d.buffer.len() == 1));
     }
 
     #[cfg(target_os = "linux")]

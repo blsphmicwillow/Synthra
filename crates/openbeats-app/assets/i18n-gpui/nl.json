@@ -490,5 +490,6 @@
   "Could not read that tuning: {error}": "Die stemming kon niet worden gelezen: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "{count} nummers overgenomen uit de projectlijst van de oude Synthra",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} nummers overgenomen uit de oude Synthra; deze konden niet worden gelezen: {names}",
-  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Pluginvensters zijn op macOS nog niet beschikbaar; de parameters van de plugin staan hieronder."
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Pluginvensters zijn op macOS nog niet beschikbaar; de parameters van de plugin staan hieronder.",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms uitvoer + {plugins} ms plugins = {total} ms"
 }
