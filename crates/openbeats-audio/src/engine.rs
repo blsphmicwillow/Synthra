@@ -1202,6 +1202,7 @@ fn open_session(
     })?;
     let sample_format = supported.sample_format();
     let mut config: cpal::StreamConfig = supported.clone().into();
+    #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
     let mut minimum = match supported.buffer_size() {
         SupportedBufferSize::Range { min, .. } => *min,
         SupportedBufferSize::Unknown => 256,

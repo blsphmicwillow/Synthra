@@ -185,6 +185,19 @@ open /Applications/Synthra.app
 `Synthra_aarch64.app.zip` and `Synthra_x64.app.zip` contain the same app bundles. Desktop playback uses the
 native Rust/CPAL engine (CoreAudio); no extra audio install is needed. Uninstall by moving the app to the Trash.
 
+## FreeBSD (x86_64)
+
+Download `synthra_<version>_freebsd-x86_64.tar.gz` from the release, unpack
+it and run `./synthra`. It needs FreeBSD 14 or newer, a GPU driver with Vulkan
+support and these packages:
+
+```bash
+pkg install alsa-lib alsa-plugins libxkbcommon libX11 libxcb vulkan-loader wayland fontconfig freetype2
+```
+
+The FreeBSD build has no automatic updates, no MIDI keyboard input and no
+CLAP plugin hosting yet. The `README.txt` in the tarball has the details.
+
 ## Build from source
 
 Use this when your distribution or architecture has no package, or when you want

@@ -10,15 +10,36 @@ use gpui::Context;
 use openbeats_app::midi::{parse, MidiEvent, Take};
 use std::time::Instant;
 
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+type Connection = midir::MidiInputConnection<()>;
+/// No MIDI backend on this system (the BSDs).
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+type Connection = ();
+
 pub struct MidiIn {
-    _connections: Vec<midir::MidiInputConnection<()>>,
+    _connections: Vec<Connection>,
     rx: Option<UnboundedReceiver<Vec<u8>>>,
     pub opened: Vec<String>,
 }
 
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 const CLIENT: &str = "Synthra";
 
 /// Names of the MIDI input ports.
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+pub fn ports() -> Vec<String> {
+    Vec::new()
+}
+
+/// MIDI input is not available on this system.
+#[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+pub fn open(_name: &str) -> Result<MidiIn, String> {
+    let _ = unbounded::<Vec<u8>>;
+    Err("MIDI input is not available on this system".into())
+}
+
+/// Names of the MIDI input ports.
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 pub fn ports() -> Vec<String> {
     let Ok(input) = midir::MidiInput::new(CLIENT) else {
         return Vec::new();
@@ -31,6 +52,7 @@ pub fn ports() -> Vec<String> {
 }
 
 /// Opens one named port, or every port for an empty name.
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
 pub fn open(name: &str) -> Result<MidiIn, String> {
     let (tx, rx) = unbounded();
     let probe = midir::MidiInput::new(CLIENT).map_err(|e| format!("MIDI is unavailable: {e}"))?;

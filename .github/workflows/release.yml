@@ -309,6 +309,50 @@ jobs:
           path: update/*
           if-no-files-found: error
 
+  # FreeBSD: built inside a FreeBSD VM, since GitHub has no BSD runners.
+  # Slow, so it runs for release tags and manual runs, not every push. It ships
+  # as a portable tarball; there is no in-app updater on FreeBSD.
+  freebsd:
+    name: FreeBSD (x86_64 tarball)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build in a FreeBSD VM
+        uses: vmactions/freebsd-vm@v1.6.0
+        with:
+          release: "14.3"
+          usesh: true
+          sync: rsync
+          mem: 12288
+          prepare: |
+            pkg install -y curl pkgconf alsa-lib libxkbcommon libX11 libxcb \
+              vulkan-loader wayland fontconfig freetype2 cmake
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          run: |
+            set -eu
+            . "$HOME/.cargo/env"
+            OPENBEATS_BUILD=${{ github.run_number }} \
+              cargo build --release --locked -p openbeats-app
+            version="$(cargo run -q -p xtask -- version)"
+            name="synthra_${version}_freebsd-x86_64"
+            mkdir -p "dist/$name"
+            cp target/release/synthra "dist/$name/"
+            cp packaging/freebsd/README.txt "dist/$name/"
+            cp packaging/icons/256x256.png "dist/$name/synthra.png"
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+            rm -rf "dist/$name"
+            ls -l dist
+
+      - name: Upload the tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthra-freebsd
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
   update-feed:
     name: Publish auto-update feed
     if: github.ref == 'refs/heads/main'
@@ -382,8 +426,10 @@ jobs:
 
   release:
     name: Attach installers to GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    # FreeBSD is attached when it built; a failure there does not hold back
+    # the Linux, Windows and macOS installers.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' }}
+    needs: [build, freebsd]
     runs-on: ubuntu-latest
     steps:
       - name: Download all platform installers
@@ -448,6 +494,7 @@ jobs:
           - **Linux:** `.deb`, `.AppImage`
           - **Windows:** setup `.exe` (per-user, no administrator rights needed), `.msi`
           - **macOS:** `.dmg` and zipped `.app`, for Apple silicon (`aarch64`) and Intel (`x64`)
+          - **FreeBSD:** `.tar.gz` for x86_64 (FreeBSD 14 or newer; see the README inside)
 
           ### Verify
 
