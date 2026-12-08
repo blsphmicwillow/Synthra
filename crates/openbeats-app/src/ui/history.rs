@@ -151,6 +151,9 @@ impl Studio {
             .overflow_y_scroll()
             .flex()
             .justify_center()
+            // Without this the page is stretched to the panel's height, so
+            // nothing overflows and the wheel has nothing to scroll.
+            .items_start()
             .child(
                 div()
                     .w_full()
