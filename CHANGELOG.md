@@ -46,6 +46,11 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Pressure makes a note louder (up to half again), never quieter, so a controller that sends no pressure sounds as before. Expression plays live; recorded notes keep their pitch and velocity.
 - MIDI 2.0 keyboards work through their MIDI 1.0 fallback; native MIDI 2.0 is on the roadmap.
 
+### Dockable panels
+
+- View → **Browser on the right / left** and **Channel rack on the right / left** dock either panel on either side of the main view, and **Hide channel rack** gives the Playlist, Piano roll or Mixer the whole width. The choice is remembered, and saved workspace layouts restore it.
+- The Mixer and Piano roll still open in windows of their own from the same menu, for a second screen.
+
 ### Plugin delay compensation
 
 - Plugins that report latency are now compensated along every routing path: a plugin on a channel strip that feeds a bus with a plugin of its own adds up correctly, and every other path waits exactly as long, so everything reaches the master in time. Before, only the single slowest plugin was matched, and a strip feeding a plugin bus was delayed twice over.

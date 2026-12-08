@@ -496,5 +496,11 @@
   "Channel back to the built-in wavetable": "Canal de volta à wavetable embutida",
   "Channel plays the wavetable {name}": "O canal toca a wavetable {name}",
   "Could not use that wavetable: {error}": "Não foi possível usar essa wavetable: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms de saída + {plugins} ms de plugins = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms de saída + {plugins} ms de plugins = {total} ms",
+  "Browser on the right": "Navegador à direita",
+  "Browser on the left": "Navegador à esquerda",
+  "Channel rack on the right": "Rack de canais à direita",
+  "Channel rack on the left": "Rack de canais à esquerda",
+  "Hide channel rack": "Ocultar o rack de canais",
+  "Show channel rack": "Mostrar o rack de canais"
 }

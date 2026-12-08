@@ -180,6 +180,8 @@ pub struct WorkspaceLayout {
     pub browser_open: bool,
     pub analyzer_open: bool,
     pub collapsed_groups: Vec<String>,
+    /// Panel docking; layouts saved before docking existed keep the current one.
+    pub dock: Option<crate::settings::Dock>,
 }
 
 impl WorkspaceLayout {
@@ -209,6 +211,7 @@ impl WorkspaceLayout {
             browser_open,
             analyzer_open,
             collapsed_groups,
+            dock: None,
         }
     }
 
