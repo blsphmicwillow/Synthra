@@ -82,3 +82,37 @@ fn snapshot_repeats_each_slot_from_its_start() {
     }
     playback(&p, &live, 37).unwrap();
 }
+
+#[test]
+fn side_by_side_lines_up_both_versions_and_marks_what_changed() {
+    use openbeats_app::snapshots::side_by_side;
+    let before = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.synthra"))
+        .unwrap()
+        .project;
+    let mut after = before.clone();
+    after.bpm = 124.0;
+    let removed = after.channels.remove(1);
+    let new_id = after.add_channel("pad");
+
+    let rows = side_by_side(&before, &after);
+    let row = |section: &str, label: &str| {
+        rows.iter()
+            .find(|r| r.section == section && r.label == label)
+            .unwrap_or_else(|| panic!("no row {section}/{label}"))
+    };
+    let tempo = row("Song", "Tempo");
+    assert!(tempo.changed());
+    assert_eq!(tempo.after.as_deref(), Some("124 BPM"));
+    assert!(!row("Song", "Swing").changed());
+    // A removed channel shows only on the snapshot side, a new one only now.
+    let gone = row("Channels", &removed.name);
+    assert!(gone.before.is_some() && gone.after.is_none());
+    let added = after.channels.iter().find(|c| c.id == new_id).unwrap();
+    let new = row("Channels", &added.name);
+    assert!(new.before.is_none() && new.after.is_some());
+    // Untouched channels are present on both sides and unchanged.
+    let kick = row("Channels", "Kick");
+    assert!(!kick.changed() && kick.after.as_ref().unwrap().contains("notes"));
+    assert!(rows.iter().any(|r| r.section == "Mixer"));
+    assert!(side_by_side(&before, &before).iter().all(|r| !r.changed()));
+}

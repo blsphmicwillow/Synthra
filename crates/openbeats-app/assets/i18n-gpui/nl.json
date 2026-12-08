@@ -496,5 +496,16 @@
   "Channel back to the built-in wavetable": "Kanaal terug op de ingebouwde wavetable",
   "Channel plays the wavetable {name}": "Kanaal speelt de wavetable {name}",
   "Could not use that wavetable: {error}": "Die wavetable kan niet worden gebruikt: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms uitvoer + {plugins} ms plugins = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms uitvoer + {plugins} ms plugins = {total} ms",
+  "List of changes": "Lijst met wijzigingen",
+  "Side by side": "Naast elkaar",
+  "Only differences": "Alleen verschillen",
+  "Show everything": "Alles tonen",
+  "(not there)": "(niet aanwezig)",
+  "Item": "Onderdeel",
+  "Snapshot ({time})": "Momentopname ({time})",
+  "Now": "Nu",
+  "Patterns": "Patronen",
+  "Tempo": "Tempo",
+  "Arrangement": "Arrangement"
 }

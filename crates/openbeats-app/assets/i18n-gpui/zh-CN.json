@@ -496,5 +496,16 @@
   "Channel back to the built-in wavetable": "通道已恢复内置波表",
   "Channel plays the wavetable {name}": "通道正在播放波表 {name}",
   "Could not use that wavetable: {error}": "无法使用该波表：{error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "输出 {output} ms + 插件 {plugins} ms = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "输出 {output} ms + 插件 {plugins} ms = {total} ms",
+  "List of changes": "更改列表",
+  "Side by side": "并排",
+  "Only differences": "仅差异",
+  "Show everything": "全部显示",
+  "(not there)": "（无）",
+  "Item": "项目",
+  "Snapshot ({time})": "快照（{time}）",
+  "Now": "现在",
+  "Patterns": "样式",
+  "Tempo": "速度",
+  "Arrangement": "编排"
 }

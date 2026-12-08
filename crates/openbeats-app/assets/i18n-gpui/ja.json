@@ -496,5 +496,16 @@
   "Channel back to the built-in wavetable": "チャンネルを内蔵ウェーブテーブルに戻しました",
   "Channel plays the wavetable {name}": "チャンネルはウェーブテーブル {name} を再生します",
   "Could not use that wavetable: {error}": "そのウェーブテーブルは使えません: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "出力 {output} ms + プラグイン {plugins} ms = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "出力 {output} ms + プラグイン {plugins} ms = {total} ms",
+  "List of changes": "変更の一覧",
+  "Side by side": "並べて表示",
+  "Only differences": "違いだけ",
+  "Show everything": "すべて表示",
+  "(not there)": "（なし）",
+  "Item": "項目",
+  "Snapshot ({time})": "スナップショット ({time})",
+  "Now": "現在",
+  "Patterns": "パターン",
+  "Tempo": "テンポ",
+  "Arrangement": "アレンジ"
 }

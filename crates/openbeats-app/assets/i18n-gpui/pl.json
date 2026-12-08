@@ -496,5 +496,16 @@
   "Channel back to the built-in wavetable": "Kanał wrócił do wbudowanej tablicy falowej",
   "Channel plays the wavetable {name}": "Kanał gra tablicę falową {name}",
   "Could not use that wavetable: {error}": "Nie można użyć tej tablicy falowej: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms wyjścia + {plugins} ms wtyczek = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms wyjścia + {plugins} ms wtyczek = {total} ms",
+  "List of changes": "Lista zmian",
+  "Side by side": "Obok siebie",
+  "Only differences": "Tylko różnice",
+  "Show everything": "Pokaż wszystko",
+  "(not there)": "(brak)",
+  "Item": "Element",
+  "Snapshot ({time})": "Migawka ({time})",
+  "Now": "Teraz",
+  "Patterns": "Wzorce",
+  "Tempo": "Tempo",
+  "Arrangement": "Aranżacja"
 }

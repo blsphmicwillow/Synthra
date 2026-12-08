@@ -496,5 +496,16 @@
   "Channel back to the built-in wavetable": "채널을 내장 웨이브테이블로 되돌렸습니다",
   "Channel plays the wavetable {name}": "채널이 웨이브테이블 {name}을(를) 재생합니다",
   "Could not use that wavetable: {error}": "그 웨이브테이블을 사용할 수 없습니다: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "출력 {output} ms + 플러그인 {plugins} ms = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "출력 {output} ms + 플러그인 {plugins} ms = {total} ms",
+  "List of changes": "변경 목록",
+  "Side by side": "나란히 보기",
+  "Only differences": "차이만",
+  "Show everything": "모두 보기",
+  "(not there)": "(없음)",
+  "Item": "항목",
+  "Snapshot ({time})": "스냅샷 ({time})",
+  "Now": "지금",
+  "Patterns": "패턴",
+  "Tempo": "템포",
+  "Arrangement": "편곡"
 }

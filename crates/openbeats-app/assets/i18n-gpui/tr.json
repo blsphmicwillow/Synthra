@@ -496,5 +496,16 @@
   "Channel back to the built-in wavetable": "Kanal yerleşik dalga tablosuna döndü",
   "Channel plays the wavetable {name}": "Kanal {name} dalga tablosunu çalıyor",
   "Could not use that wavetable: {error}": "Bu dalga tablosu kullanılamadı: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms çıkış + {plugins} ms eklenti = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms çıkış + {plugins} ms eklenti = {total} ms",
+  "List of changes": "Değişiklik listesi",
+  "Side by side": "Yan yana",
+  "Only differences": "Yalnızca farklar",
+  "Show everything": "Tümünü göster",
+  "(not there)": "(yok)",
+  "Item": "Öğe",
+  "Snapshot ({time})": "Anlık görüntü ({time})",
+  "Now": "Şimdi",
+  "Patterns": "Kalıplar",
+  "Tempo": "Tempo",
+  "Arrangement": "Düzenleme"
 }

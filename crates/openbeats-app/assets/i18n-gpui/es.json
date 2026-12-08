@@ -496,5 +496,16 @@
   "Channel back to the built-in wavetable": "El canal vuelve a la tabla de ondas integrada",
   "Channel plays the wavetable {name}": "El canal toca la tabla de ondas {name}",
   "Could not use that wavetable: {error}": "No se pudo usar esa tabla de ondas: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms de salida + {plugins} ms de plugins = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms de salida + {plugins} ms de plugins = {total} ms",
+  "List of changes": "Lista de cambios",
+  "Side by side": "Lado a lado",
+  "Only differences": "Solo diferencias",
+  "Show everything": "Mostrar todo",
+  "(not there)": "(no existe)",
+  "Item": "Elemento",
+  "Snapshot ({time})": "Instantánea ({time})",
+  "Now": "Ahora",
+  "Patterns": "Patrones",
+  "Tempo": "Tempo",
+  "Arrangement": "Arreglo"
 }

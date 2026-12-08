@@ -496,5 +496,16 @@
   "Channel back to the built-in wavetable": "Il canale torna alla wavetable integrata",
   "Channel plays the wavetable {name}": "Il canale suona la wavetable {name}",
   "Could not use that wavetable: {error}": "Impossibile usare questa wavetable: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms di uscita + {plugins} ms di plugin = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms di uscita + {plugins} ms di plugin = {total} ms",
+  "List of changes": "Elenco delle modifiche",
+  "Side by side": "Affiancati",
+  "Only differences": "Solo le differenze",
+  "Show everything": "Mostra tutto",
+  "(not there)": "(assente)",
+  "Item": "Elemento",
+  "Snapshot ({time})": "Istantanea ({time})",
+  "Now": "Ora",
+  "Patterns": "Pattern",
+  "Tempo": "Tempo",
+  "Arrangement": "Arrangiamento"
 }
