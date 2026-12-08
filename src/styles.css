@@ -4334,17 +4334,19 @@ html, body { overflow: auto; }
   transition: background-color 60ms linear, border-color 60ms linear;
 }
 .app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn):hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-  border-color: color-mix(in srgb, var(--text) 18%, transparent);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  border-color: transparent;
 }
 .app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn):active:not(:disabled) {
   transform: none;
   background: color-mix(in srgb, var(--text) 4%, color-mix(in srgb, black 18%, transparent));
 }
+/* Switched on: pressed in, like a toggled toolbar button in Xfce. */
 .app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn).active:not(.rec, .play, .rec-audio) {
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  color: var(--text);
+  background: color-mix(in srgb, black 22%, transparent);
+  border-color: transparent;
+  box-shadow: inset 0 1px 2px #0008;
+  color: var(--accent);
   font-weight: 400;
 }
 
@@ -4381,8 +4383,8 @@ html, body { overflow: auto; }
   border-color: transparent;
 }
 .app:not(.high-contrast) .btn.ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-  border-color: color-mix(in srgb, var(--text) 18%, transparent);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  border-color: transparent;
 }
 
 /* Read-only labels such as the detected key: a plain framed tag. */
@@ -4428,45 +4430,44 @@ html, body { overflow: auto; }
   font-weight: 400;
 }
 
-/* Menus */
+/* Menus: a solid, square selection bar across the full width, as in Xfce. */
 .ctxmenu {
-  border-radius: 4px;
-  padding: 4px;
+  border-radius: 0;
+  padding: 3px 0;
   background: var(--panel2);
-  border: 1px solid color-mix(in srgb, var(--text) 16%, var(--border));
-  box-shadow: 0 6px 18px #0009;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, var(--border));
+  box-shadow: 2px 3px 8px #0008;
 }
 .ctx-item {
   min-height: 24px;
-  padding: 3px 10px 3px 6px;
-  border: 1px solid transparent;
-  border-radius: 3px;
+  padding: 3px 14px 3px 8px;
+  border: 0;
+  border-radius: 0;
 }
 .ctx-item:hover:not(:disabled),
 .ctx-item:focus-visible,
 .ctx-item.has-sub.open {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--accent-text);
   box-shadow: none;
   outline: none;
 }
 .ctx-item:hover:not(:disabled) .ctx-key,
+.ctx-item:hover:not(:disabled) .ctx-arrow,
 .ctx-item.has-sub.open .ctx-arrow {
-  color: var(--dim);
-  opacity: 1;
+  color: var(--accent-text);
+  opacity: 0.8;
 }
 .ctx-item.danger:hover:not(:disabled) {
-  background: color-mix(in srgb, #ef4444 22%, transparent);
-  border-color: color-mix(in srgb, #ef4444 60%, transparent);
-  color: #ffb3b3;
+  background: #c62828;
+  color: #fff;
 }
 .ctx-item:disabled:hover {
   background: transparent;
 }
 .ctx-sep {
-  margin: 4px 6px;
-  background: color-mix(in srgb, var(--text) 12%, var(--border));
+  margin: 3px 0;
+  background: color-mix(in srgb, var(--text) 14%, var(--border));
 }
 
 /* No coloured edge bar on the selected channel row either. */

@@ -57,8 +57,8 @@ function MenuPanel({ items, x, y, flipX, close, back, autoFocus, preferLeft }: P
     const r = row.getBoundingClientRect();
     const panel = ref.current?.getBoundingClientRect() ?? r;
     // Sit beside the menu with a small gap, never over it, with the flyout's
-    // first row level with this one (menu padding 4px + 1px frame).
-    setOpen({ index, x: panel.right + 2, y: r.top - 5, flipX: panel.left - 2, focus });
+    // first row level with this one (menu padding 3px + 1px frame).
+    setOpen({ index, x: panel.right + 2, y: r.top - 4, flipX: panel.left - 2, focus });
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
