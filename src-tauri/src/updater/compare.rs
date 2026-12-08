@@ -47,6 +47,46 @@ pub fn is_newer(current: &Version, current_build: u64, remote: &Version) -> bool
     }
 }
 
+/// The version a package signature was made for: the `version:` field of the
+/// minisign trusted comment that `tauri build` and `tauri signer sign
+/// --app-version` write. `None` for signatures without one ("unmarked").
+pub fn signed_version(signature_b64: &str) -> Option<String> {
+    use base64::Engine;
+    let raw = base64::engine::general_purpose::STANDARD
+        .decode(signature_b64.trim())
+        .ok()?;
+    let text = String::from_utf8(raw).ok()?;
+    text.lines()
+        .find_map(|line| line.strip_prefix("trusted comment:"))?
+        .trim()
+        .split('\t')
+        .find_map(|field| field.strip_prefix("version:"))
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+}
+
+/// Decides which version an offered update is installed as. The updater
+/// plugin refuses a package whose signed version differs from the feed's
+/// (even only in build metadata, as in `1.1.4` vs `1.1.4+build.142`), so the
+/// update takes the signed version instead. Signatures without a version are
+/// accepted as announced. A signed version older than the running one is
+/// still refused: the signature itself must never downgrade anyone.
+pub fn reconcile_version(current: &Version, announced: &str, signature_b64: &str) -> Result<String, String> {
+    let Some(signed) = signed_version(signature_b64) else {
+        return Ok(announced.to_string());
+    };
+    if let Ok(parsed) = Version::parse(signed.trim_start_matches('v')) {
+        let (signed_core, _) = split_build(&parsed);
+        let (current_core, _) = split_build(current);
+        if signed_core < current_core {
+            return Err(format!(
+                "the update is signed for {signed}, older than this version ({current})"
+            ));
+        }
+    }
+    Ok(signed)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -87,6 +127,42 @@ mod tests {
     #[test]
     fn pre_release_remote_is_never_newer() {
         assert!(!is_newer(&v("1.1.1"), 5, &v("1.2.0-rc.1+build.9")));
+    }
+
+    fn sig(comment: &str) -> String {
+        use base64::Engine;
+        let text = format!(
+            "untrusted comment: signature from tauri secret key\nRUSabc\ntrusted comment: {comment}\nxyz\n"
+        );
+        base64::engine::general_purpose::STANDARD.encode(text)
+    }
+
+    #[test]
+    fn reads_the_signed_version() {
+        assert_eq!(
+            signed_version(&sig("timestamp:1\tfile:a.tar.gz\tversion:1.1.4")).as_deref(),
+            Some("1.1.4")
+        );
+        assert_eq!(signed_version(&sig("timestamp:1\tfile:a.tar.gz")), None);
+        assert_eq!(signed_version("not base64!"), None);
+    }
+
+    #[test]
+    fn a_signed_version_replaces_the_announced_one() {
+        let s = sig("timestamp:1\tfile:a\tversion:1.1.4");
+        assert_eq!(reconcile_version(&v("1.1.3"), "1.1.4+build.142", &s).unwrap(), "1.1.4");
+    }
+
+    #[test]
+    fn unmarked_signatures_keep_the_announced_version() {
+        let s = sig("timestamp:1\tfile:a");
+        assert_eq!(reconcile_version(&v("1.1.3"), "1.1.4+build.9", &s).unwrap(), "1.1.4+build.9");
+    }
+
+    #[test]
+    fn a_signature_for_an_older_version_is_refused() {
+        let s = sig("timestamp:1\tfile:a\tversion:1.1.2");
+        assert!(reconcile_version(&v("1.1.3"), "1.1.4", &s).is_err());
     }
 
     #[test]

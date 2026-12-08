@@ -18,7 +18,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-use compare::{app_build, is_newer, split_build};
+use compare::{app_build, is_newer, reconcile_version, split_build};
 
 /// Event carrying download progress to the frontend.
 pub const PROGRESS_EVENT: &str = "openbeats://update-progress";
@@ -152,10 +152,17 @@ async fn find_update(app: &AppHandle, manual: bool) -> Result<Option<Update>, St
         .timeout(Duration::from_secs(8))
         .build()
         .map_err(|e| format!("the updater could not start: {e}"))?;
-    updater
+    let update = updater
         .check()
         .await
-        .map_err(|e| format!("could not check for updates: {e}"))
+        .map_err(|e| format!("could not check for updates: {e}"))?;
+    let Some(mut update) = update else {
+        return Ok(None);
+    };
+    // Install whatever the signature was made for, even when the feed spells
+    // the version differently; the signature itself is still verified.
+    update.version = reconcile_version(&app.package_info().version, &update.version, &update.signature)?;
+    Ok(Some(update))
 }
 
 /// Records the install for the crash-loop guard, then hands the verified

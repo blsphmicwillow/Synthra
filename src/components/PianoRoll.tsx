@@ -1,5 +1,5 @@
 import { useT } from '../i18n/useT';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { channelNotes, currentPattern, previewChannel, useApp } from '../store';
 import { Knob } from '../ui/Knob';
 import { IconPiano, IconPlus, IconTrash } from '../ui/icons';
@@ -73,6 +73,7 @@ export function PianoRoll() {
     hint,
     pushHistory,
     patchSettings,
+    setPatternBars,
   } = useApp.getState();
 
   const channel = project.channels.find((c) => c.id === project.selectedChannel) ?? project.channels[0];
@@ -81,7 +82,12 @@ export function PianoRoll() {
   const notes = channel ? channelNotes(project, channel.id) : [];
   const totalSteps = Math.max(16, (pattern?.bars ?? 1) * 16);
   const barSteps = project.beatsPerBar * 4;
-  const width = totalSteps * zoom;
+  // The grid always fills the view: whole bars past the pattern's end are
+  // drawn shaded, and drawing there grows the pattern.
+  const [viewW, setViewW] = useState(0);
+  const fillSteps = Math.ceil(Math.max(0, viewW - 70) / zoom / barSteps) * barSteps;
+  const gridSteps = Math.max(totalSteps, fillSteps);
+  const width = gridSteps * zoom;
   const height = (HIGH - LOW + 1) * ROW_H;
   const snap = settings.snap || 0;
   const snapStep = (v: number) => (snap ? Math.round(v / snap) * snap : Math.round(v));
@@ -234,9 +240,34 @@ export function PianoRoll() {
 
   useEffect(() => {
     const el = scrollRef.current;
+    if (!el) return;
+    const measure = () => setViewW(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Open on the channel's notes (or its root when it has none). The panel can
+  // mount before it has a height, so wait for one before scrolling.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
     if (!el || !channel) return;
-    const row = (HIGH - channel.root) * ROW_H;
-    el.scrollTop = Math.max(0, row - el.clientHeight / 2);
+    const pitches = notes.map((n) => n.pitch);
+    const centre = pitches.length ? (Math.min(...pitches) + Math.max(...pitches)) / 2 : channel.root;
+    const scroll = () => {
+      if (!el.clientHeight) return false;
+      el.scrollTop = Math.max(0, (HIGH - centre) * ROW_H - el.clientHeight / 2);
+      return true;
+    };
+    if (scroll()) return;
+    const observer = new ResizeObserver(() => {
+      if (scroll()) observer.disconnect();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+    // Only when the channel changes, not on every note edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [channel?.id]);
 
   const rows = useMemo(() => Array.from({ length: HIGH - LOW + 1 }, (_, i) => HIGH - i), []);
@@ -576,12 +607,14 @@ export function PianoRoll() {
         >
           {t('Ghosts')}
         </button>
+        <div className="sep" />
         <button className="tbtn small" onClick={() => transposeChannel(channel.id, 1)} title="Transpose +1 semitone">
           +1
         </button>
         <button className="tbtn small" onClick={() => transposeChannel(channel.id, -1)} title="Transpose −1 semitone">
           −1
         </button>
+        <div className="sep" />
         <button
           className="tbtn small"
           onClick={() => {
@@ -659,6 +692,9 @@ export function PianoRoll() {
               }
               const step = Math.max(0, snapStep((e.clientX - rect.left) / zoom));
               const pitch = HIGH - Math.floor((e.clientY - rect.top) / ROW_H);
+              if (pattern && step + noteLen > totalSteps) {
+                setPatternBars(pattern.id, Math.ceil((step + noteLen) / barSteps));
+              }
               const stamp = chordStamp(stampId);
               if (stamp.id === 'off') {
                 addNote(channel.id, { pitch, start: step, len: noteLen, vel: 0.85 });
@@ -678,7 +714,14 @@ export function PianoRoll() {
                 style={{ top: (HIGH - pitch) * ROW_H, height: ROW_H }}
               />
             ))}
-            {Array.from({ length: Math.floor(totalSteps / 4) + 1 }, (_, i) => (
+            {gridSteps > totalSteps && (
+              <div
+                className="pr-beyond"
+                style={{ left: totalSteps * zoom, width: (gridSteps - totalSteps) * zoom, height }}
+                aria-hidden="true"
+              />
+            )}
+            {Array.from({ length: Math.floor(gridSteps / 4) + 1 }, (_, i) => (
               <div
                 key={`l${i}`}
                 className={`pr-vline ${i * 4 % barSteps === 0 ? 'bar' : i % 4 === 0 ? 'beat' : ''}`}
