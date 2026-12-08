@@ -8,7 +8,14 @@ use super::style::{self, tok};
 use gpui::{div, prelude::*, px, rgb, Context, SharedString};
 use openbeats_app::themes::{self, Palette, EDITABLE, THEMES};
 
-pub const SECTIONS: [&str; 5] = ["Appearance", "Workflow", "Keyboard", "Audio", "Open source"];
+pub const SECTIONS: [&str; 6] = [
+    "Appearance",
+    "Workflow",
+    "Updates",
+    "Keyboard",
+    "Audio",
+    "Open source",
+];
 
 const SHORTCUTS: [(&str, &str); 27] = [
     ("Space", "Play / stop"),
@@ -128,25 +135,29 @@ impl Studio {
         cx: &Context<Self>,
     ) -> impl IntoElement {
         let on = self.settings.theme == id;
+        // `.theme-card`: fills its grid column, name over a full-width swatch.
         div()
             .id(SharedString::from(format!("theme-{id}")))
+            .w_full()
+            .min_w_0()
             .flex()
             .flex_col()
-            .gap(px(6.))
+            .gap(px(5.))
             .p(px(7.))
-            .rounded(px(5.))
+            .rounded(px(6.))
             .border_1()
             .border_color(rgb(if on { tok::ACCENT() } else { tok::BORDER() }))
-            .when(on, |d| d.border_2())
+            .when(on, |d| d.border_2().p(px(6.)))
             .bg(rgb(tok::PANEL2()))
             .cursor_pointer()
-            .hover(|s| s.border_color(rgb(tok::ACCENT())))
-            .child(div().text_size(px(11.)).child(name))
+            .hover(|s| s.border_color(rgb(style::mix(tok::ACCENT(), tok::BORDER(), 0.5))))
+            .child(div().text_size(px(10.5)).truncate().child(name))
             .child(
                 div()
+                    .w_full()
                     .flex()
                     .h(px(30.))
-                    .rounded(px(3.))
+                    .rounded(px(4.))
                     .overflow_hidden()
                     .border_1()
                     .border_color(rgb(tok::BORDER()))
@@ -163,8 +174,12 @@ impl Studio {
             }))
     }
 
+    /// `.field-label`: takes the room the controls leave and wraps its text,
+    /// so the controls beside it (`.field-control`) are never pushed out.
     fn row_head(&self, title: &'static str, sub: &'static str) -> gpui::Div {
         div()
+            .flex_1()
+            .min_w_0()
             .flex()
             .flex_col()
             .gap(px(2.))
@@ -232,8 +247,11 @@ impl Studio {
                 div()
                     .flex()
                     .gap(px(8.))
-                    .children(row.into_iter().map(|c| div().flex_1().child(c)))
-                    .children((n..4).map(|_| div().flex_1())),
+                    .children(
+                        row.into_iter()
+                            .map(|c| div().flex_1().min_w_0().flex().child(c)),
+                    )
+                    .children((n..4).map(|_| div().flex_1().min_w_0())),
             );
         }
         let editor = EDITABLE.iter().enumerate().map(|(i, (label, get, _))| {
@@ -278,11 +296,17 @@ impl Studio {
                 )
                 .child(
                     div()
-                        .size(px(22.))
-                        .rounded_full()
-                        .border_2()
-                        .border_color(rgb(tok::TEXT()))
-                        .bg(rgb(v)),
+                        .relative()
+                        .child(colour_wheel_button(i, v).on_click(cx.listener(
+                            move |this, _, _, cx| {
+                                this.open_menu = Some(Menu::ThemeColour(i));
+                                cx.stop_propagation();
+                                cx.notify();
+                            },
+                        )))
+                        .when(self.open_menu == Some(Menu::ThemeColour(i)), |d| {
+                            d.child(self.colour_picker(i, v, cx))
+                        }),
                 )
                 .child(
                     div()
@@ -347,7 +371,7 @@ impl Studio {
                     .gap(px(2.))
                     .child(div().text_size(px(13.)).font_weight(gpui::FontWeight::SEMIBOLD).child(self.tr("Theme")))
                     .child(div().text_size(px(10.)).text_color(rgb(tok::DIM())).child(self.tr(
-                        "Themes restyle every panel, knob and meter instantly. Duplicate one, tweak the colours, then export it as JSON to share.",
+                        "Themes restyle every panel, knob, meter and native effect instantly. Duplicate one, tweak the colours, then export it as JSON to share.",
                     ))),
             )
             .child(grid)
@@ -535,7 +559,14 @@ impl Studio {
                 .border_b_1()
                 .border_color(rgb(tok::BORDER()))
                 .child(head)
-                .child(body)
+                .child(
+                    div()
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        .gap(px(6.))
+                        .child(body),
+                )
         };
         div()
             .flex()
@@ -589,6 +620,135 @@ impl Studio {
                             .child(*keys),
                     )
             }))
+            .into_any_element()
+    }
+
+    /// Settings ▸ Updates (the old app's Updates pane): what is installed,
+    /// the automatic check switch, and the buttons to check and update.
+    fn updates(&self, cx: &Context<Self>) -> gpui::AnyElement {
+        use super::banners::Install;
+        let build = openbeats_app::updater::app_build();
+        let installed = if build > 0 {
+            self.trf(
+                "Version {version} (build {build})",
+                &[
+                    ("version", env!("CARGO_PKG_VERSION").to_string()),
+                    ("build", build.to_string()),
+                ],
+            )
+        } else {
+            env!("CARGO_PKG_VERSION").into()
+        };
+        let last = match self.settings.last_update_check {
+            Some(ms) => openbeats_app::snapshots::clock(ms).into(),
+            None => self.tr("Never"),
+        };
+        let row = |head: gpui::Div, body: gpui::AnyElement| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .pb(px(10.))
+                .border_b_1()
+                .border_color(rgb(tok::BORDER()))
+                .child(head)
+                .child(
+                    div()
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        .gap(px(6.))
+                        .child(body),
+                )
+        };
+        let chip = |t: SharedString| {
+            div()
+                .px(px(8.))
+                .py(px(3.))
+                .rounded(px(3.))
+                .border_1()
+                .border_color(rgb(tok::BORDER()))
+                .bg(rgb(tok::BG()))
+                .text_size(px(11.))
+                .child(t)
+                .into_any_element()
+        };
+        let auto = self.settings.auto_check_updates;
+        let mut actions = div().flex().items_center().gap(px(6.)).child(
+            style::btn(
+                "upd-check",
+                self.tr(if self.update_checking {
+                    "checking…"
+                } else {
+                    "Check for updates"
+                }),
+            )
+            .on_click(cx.listener(|this, _, _, cx| this.check_updates(false, cx))),
+        );
+        actions = match (&self.offer, &self.install) {
+            (_, Install::Ready) => actions.child(
+                style::btn_primary("upd-restart", self.tr("Restart now"))
+                    .on_click(cx.listener(|this, _, _, cx| this.restart_into_update(cx))),
+            ),
+            (_, Install::Downloading) => actions.child(chip(self.tr("Downloading…"))),
+            (Some(o), Install::Idle) => actions.child(
+                style::btn_primary(
+                    "upd-install",
+                    self.trf("Update to build {build}", &[("build", o.build.to_string())]),
+                )
+                .on_click(cx.listener(|this, _, _, cx| this.start_install(cx))),
+            ),
+            (None, Install::Idle) => match &self.update {
+                Some((version, _)) => actions.child(chip(self.trf(
+                    "Synthra {version} is available",
+                    &[("version", version.clone())],
+                ))),
+                None => actions,
+            },
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .child(div().text_size(px(14.)).child(self.tr("Updates")))
+            .child(
+                div()
+                    .text_size(px(10.5))
+                    .text_color(rgb(tok::DIM()))
+                    .child(self.tr("Synthra checks this repository’s GitHub Releases for a newer build. The check is a single request to api.github.com; nothing about you or your projects is sent.")),
+            )
+            .child(row(
+                self.row_head("Installed version", "Bundled with this build."),
+                chip(installed),
+            ))
+            .child(row(self.row_head("Last checked", ""), chip(last)))
+            .child(row(
+                self.row_head(
+                    "Automatic update checks",
+                    "Off means Synthra never contacts GitHub on its own — no launch check, no banner. You can still check manually below.",
+                ),
+                self.choice("upd-auto".into(), self.tr(if auto { "On" } else { "Off" }), auto)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.settings.auto_check_updates = !this.settings.auto_check_updates;
+                        this.save_settings();
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            ))
+            .child(row(
+                self.row_head("Check now", "Manual checks work even when automatic checks are off."),
+                actions.into_any_element(),
+            ))
+            .child(row(
+                self.row_head("Release notes", "The Changelog tab always shows what changed in this build."),
+                style::btn_ghost("upd-changelog", self.tr("Open changelog"))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.show_settings = false;
+                        this.tab = super::app::Tab::Changelog;
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            ))
             .into_any_element()
     }
 
@@ -668,8 +828,9 @@ impl Studio {
         let body = match section {
             0 => self.appearance(cx),
             1 => self.workflow(cx),
-            2 => self.keyboard(),
-            3 => self.audio_tab(cx),
+            2 => self.updates(cx),
+            3 => self.keyboard(),
+            4 => self.audio_tab(cx),
             _ => self.open_source(cx),
         };
         div()
@@ -793,4 +954,216 @@ impl Studio {
 /// Parses a typed HEX colour for the colour editor.
 pub fn typed_hex(text: &str) -> Option<u32> {
     themes::parse_hex(text)
+}
+
+/// HSV (hue 0–1, saturation, value) to 0xRRGGBB.
+fn hsv(h: f32, s: f32, v: f32) -> u32 {
+    let h = h.rem_euclid(1.0) * 6.0;
+    let c = v * s;
+    let x = c * (1.0 - ((h % 2.0) - 1.0).abs());
+    let (r, g, b) = match h as u32 {
+        0 => (c, x, 0.0),
+        1 => (x, c, 0.0),
+        2 => (0.0, c, x),
+        3 => (0.0, x, c),
+        4 => (x, 0.0, c),
+        _ => (c, 0.0, x),
+    };
+    let m = v - c;
+    let q = |t: f32| ((t + m).clamp(0.0, 1.0) * 255.0).round() as u32;
+    (q(r) << 16) | (q(g) << 8) | q(b)
+}
+
+/// 0xRRGGBB to HSV, the inverse of [`hsv`].
+fn to_hsv(c: u32) -> (f32, f32, f32) {
+    let (r, g, b) = (
+        ((c >> 16) & 0xff) as f32 / 255.0,
+        ((c >> 8) & 0xff) as f32 / 255.0,
+        (c & 0xff) as f32 / 255.0,
+    );
+    let max = r.max(g).max(b);
+    let d = max - r.min(g).min(b);
+    let h = if d == 0.0 {
+        0.0
+    } else if max == r {
+        ((g - b) / d).rem_euclid(6.0)
+    } else if max == g {
+        (b - r) / d + 2.0
+    } else {
+        (r - g) / d + 4.0
+    } / 6.0;
+    (h, if max == 0.0 { 0.0 } else { d / max }, max)
+}
+
+/// Paints a hue/saturation disc: hue around, saturation outwards, at `value`.
+/// `rings` 1 paints the plain rainbow ring of the old `.cr-wheel`.
+fn paint_wheel(window: &mut gpui::Window, cx_: f32, cy: f32, r: f32, rings: u32, value: f32) {
+    use gpui::{point, PathBuilder};
+    const WEDGES: u32 = 48;
+    for k in 0..rings {
+        let (r0, r1) = (
+            r * k as f32 / rings as f32,
+            r * (k + 1) as f32 / rings as f32,
+        );
+        let sat = if rings == 1 {
+            1.0
+        } else {
+            (k as f32 + 0.5) / rings as f32
+        };
+        for j in 0..WEDGES {
+            let (a0, a1) = (
+                j as f32 / WEDGES as f32 * std::f32::consts::TAU,
+                // A hair of overlap hides the seams between wedges.
+                (j as f32 + 1.06) / WEDGES as f32 * std::f32::consts::TAU,
+            );
+            let at = |rad: f32, a: f32| point(px(cx_ + rad * a.sin()), px(cy - rad * a.cos()));
+            let mut p = PathBuilder::fill();
+            p.move_to(at(r0, a0));
+            p.line_to(at(r1, a0));
+            p.line_to(at(r1, a1));
+            p.line_to(at(r0, a1));
+            p.close();
+            if let Ok(path) = p.build() {
+                let c = hsv((j as f32 + 0.5) / WEDGES as f32, sat, value);
+                window.paint_path(path, rgb(c));
+            }
+        }
+    }
+}
+
+/// The old `.cr-wheel`: a 28px rainbow ring around a 16px dot of the colour.
+fn colour_wheel_button(i: usize, v: u32) -> gpui::Stateful<gpui::Div> {
+    div()
+        .id(SharedString::from(format!("wheel-{i}")))
+        .relative()
+        .flex_none()
+        .size(px(28.))
+        .cursor_pointer()
+        .child(
+            gpui::canvas(
+                |_, _, _| {},
+                |b, _, window, _| {
+                    let (x, y) = (f32::from(b.origin.x), f32::from(b.origin.y));
+                    paint_wheel(window, x + 14.0, y + 14.0, 14.0, 1, 1.0);
+                },
+            )
+            .absolute()
+            .size_full(),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(6.))
+                .left(px(6.))
+                .size(px(16.))
+                .rounded_full()
+                .border_1()
+                .border_color(gpui::rgba(0xffffff88))
+                .bg(rgb(v)),
+        )
+}
+
+impl Studio {
+    /// The colour wheel popup: click the disc for hue and saturation, the
+    /// strip below for brightness. Paints only while it is open.
+    fn colour_picker(&self, i: usize, v: u32, cx: &Context<Self>) -> gpui::AnyElement {
+        use gpui::{anchored, deferred, DispatchPhase, MouseButton, MouseDownEvent};
+        const D: f32 = 156.0;
+        let (h, s, val) = to_hsv(v);
+        let this = cx.entity().downgrade();
+        let disc = gpui::canvas(
+            |_, _, _| {},
+            move |b, _, window, _| {
+                let (ox, oy) = (f32::from(b.origin.x), f32::from(b.origin.y));
+                let (cx_, cy, r) = (ox + D / 2.0, oy + D / 2.0, D / 2.0);
+                paint_wheel(window, cx_, cy, r, 10, val.max(0.12));
+                // The marker sits where the current colour is.
+                let a = h * std::f32::consts::TAU;
+                let (mx, my) = (cx_ + s * r * a.sin(), cy - s * r * a.cos());
+                window.paint_quad(
+                    gpui::fill(
+                        gpui::Bounds::new(
+                            gpui::point(px(mx - 5.0), px(my - 5.0)),
+                            gpui::size(px(10.0), px(10.0)),
+                        ),
+                        gpui::transparent_black(),
+                    )
+                    .corner_radii(px(5.0))
+                    .border_widths(px(2.0))
+                    .border_color(gpui::white()),
+                );
+                let this = this.clone();
+                window.on_mouse_event(move |ev: &MouseDownEvent, phase, _, cx| {
+                    if phase != DispatchPhase::Bubble || ev.button != MouseButton::Left {
+                        return;
+                    }
+                    let (dx, dy) = (
+                        f32::from(ev.position.x) - cx_,
+                        cy - f32::from(ev.position.y),
+                    );
+                    let dist = (dx * dx + dy * dy).sqrt();
+                    if dist > r + 2.0 {
+                        return;
+                    }
+                    let hue =
+                        dx.atan2(dy).rem_euclid(std::f32::consts::TAU) / std::f32::consts::TAU;
+                    let c = hsv(hue, (dist / r).min(1.0), val.max(0.12));
+                    let _ = this.update(cx, |s, cx| s.set_custom_colour(i, c, cx));
+                });
+            },
+        )
+        .size(px(D));
+        let strip = div().flex().gap(px(2.)).children((0..12).map(move |k| {
+            let level = (k as f32 + 1.0) / 12.0;
+            let c = hsv(h, s, level);
+            let on = (val - level).abs() < 0.5 / 12.0;
+            div()
+                .id(SharedString::from(format!("wheel-v-{k}")))
+                .flex_1()
+                .h(px(12.))
+                .rounded(px(2.))
+                .border_1()
+                .border_color(if on {
+                    gpui::white().into()
+                } else {
+                    rgb(tok::BORDER())
+                })
+                .bg(rgb(c))
+                .cursor_pointer()
+                .on_click(cx.listener(move |this, _, _, cx| this.set_custom_colour(i, c, cx)))
+        }));
+        deferred(
+            anchored().snap_to_window_with_margin(px(8.)).child(
+                style::menu_panel("colour-picker")
+                    .ml(px(36.))
+                    .mt(px(-120.))
+                    .p(px(8.))
+                    .w(px(D + 16.))
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+                        this.open_menu = None;
+                        cx.notify();
+                    }))
+                    .child(disc)
+                    .child(strip)
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(6.))
+                            .child(div().size(px(14.)).rounded(px(3.)).bg(rgb(v)))
+                            .child(
+                                div()
+                                    .text_size(px(11.))
+                                    .font_family(style::ui_font(true))
+                                    .child(format!("#{v:06X}")),
+                            ),
+                    ),
+            ),
+        )
+        .with_priority(1)
+        .into_any_element()
+    }
 }

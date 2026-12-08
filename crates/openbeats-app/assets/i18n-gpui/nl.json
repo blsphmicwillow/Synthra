@@ -522,5 +522,9 @@
   "Flat": "Vlak",
   "Fade away": "Wegsterven",
   "Dip": "Dip",
-  "Pump": "Pompen"
+  "Pump": "Pompen",
+  "On": "Aan",
+  "Update to build {build}": "Bijwerken naar build {build}",
+  "▶ Preview": "▶ Voorbeluisteren",
+  "The clip's audio file is missing": "Het audiobestand van de clip ontbreekt"
 }

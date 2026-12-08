@@ -87,43 +87,70 @@ impl Studio {
         .detach();
     }
 
-    /// Plays the file through the engine once, at its own pitch.
-    fn audition_file(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+    /// Plays decoded audio once on the preview stream, at its own pitch,
+    /// without stopping the song. Shared by every audition in the app.
+    pub(crate) fn preview_sample(
+        &mut self,
+        data: Arc<openbeats_audio::synth::SampleData>,
+        cx: &mut Context<Self>,
+    ) {
+        let frames = data.samples.len() / data.channels.max(1);
+        let seconds = (frames as f32 / data.sample_rate.max(1.0)).min(30.0);
+        let engine = match self.engine() {
+            Ok(e) => e,
+            Err(e) => {
+                self.status = e.into();
+                cx.notify();
+                return;
+            }
+        };
+        let ch = openbeats_audio::sequencer::PlaybackChannel {
+            id: "browser-preview".into(),
+            preset: "sample".into(),
+            mixer: 0,
+            gain: 0.9,
+            pan: 0.0,
+            mute: false,
+            solo: false,
+            root: 60,
+            attack: 0.0,
+            decay: 0.0,
+            release: 0.05,
+            tone: 1.0,
+            inserts: Vec::new(),
+            automation: Vec::new(),
+            tuning: None,
+            wavetable: None,
+            sample: Some(data),
+        };
+        engine.preview_note(ch, 60, 1.0, seconds);
+    }
+
+    /// Stops whatever the preview stream is playing.
+    pub(crate) fn stop_preview(&mut self) {
+        if let Some(engine) = &self.engine {
+            for pitch in 0..128u8 {
+                engine.release_preview(pitch);
+            }
+        }
+    }
+
+    /// Decodes a file off the UI thread and previews it.
+    pub(crate) fn audition_file(&mut self, path: PathBuf, cx: &mut Context<Self>) {
         cx.spawn(async move |this, cx| {
             let decoded = cx
                 .background_executor()
                 .spawn(async move { openbeats_audio::decode::decode_file(&path) })
                 .await;
             this.update(cx, |s, cx| match decoded {
-                Ok(d) => {
-                    let Ok(engine) = s.engine() else { return };
-                    let seconds = d.seconds.min(30.0);
-                    let mut ch = openbeats_audio::sequencer::PlaybackChannel {
-                        id: "browser-preview".into(),
-                        preset: "sample".into(),
-                        mixer: 0,
-                        gain: 0.9,
-                        pan: 0.0,
-                        mute: false,
-                        solo: false,
-                        root: 60,
-                        attack: 0.0,
-                        decay: 0.0,
-                        release: 0.05,
-                        tone: 1.0,
-                        inserts: Vec::new(),
-                        automation: Vec::new(),
-                        tuning: None,
-                        wavetable: None,
-                        sample: None,
-                    };
-                    ch.sample = Some(Arc::new(openbeats_audio::synth::SampleData {
+                Ok(d) => s.preview_sample(
+                    Arc::new(openbeats_audio::synth::SampleData {
                         samples: Arc::new(d.samples),
                         channels: d.channels as usize,
                         sample_rate: d.sample_rate as f32,
-                    }));
-                    engine.preview_note(ch, 60, 1.0, seconds);
-                }
+                    }),
+                    cx,
+                ),
                 Err(e) => {
                     s.status = e.into();
                     cx.notify();
@@ -132,6 +159,41 @@ impl Studio {
             .ok();
         })
         .detach();
+    }
+
+    /// Previews an audio clip as placed: from its offset into the source,
+    /// for its length on the Playlist.
+    pub(crate) fn preview_audio_clip(&mut self, id: &str, cx: &mut Context<Self>) {
+        let Some(clip) = self.project.audio_clips.iter().find(|c| c["id"] == id) else {
+            return;
+        };
+        let Some(data) = openbeats_app::media::sample_data(&clip["media_ref"]) else {
+            self.status = self.tr("The clip's audio file is missing");
+            cx.notify();
+            return;
+        };
+        let tick_s = 60.0 / self.project.bpm.max(1.0) / (TICKS_PER_STEP * 4.0);
+        let at = |k: &str| clip[k].as_f64().unwrap_or(0.0).max(0.0) * tick_s;
+        let (from, len) = (at("source_offset_ticks"), at("length_ticks"));
+        let ch = data.channels.max(1);
+        let rate = data.sample_rate as f64;
+        let total = data.samples.len() / ch;
+        let a = ((from * rate) as usize).min(total);
+        let b = if len > 0.0 {
+            (a + (len.min(30.0) * rate) as usize).min(total)
+        } else {
+            total
+        };
+        let data = if a == 0 && b == total {
+            data
+        } else {
+            Arc::new(openbeats_audio::synth::SampleData {
+                samples: Arc::new(data.samples[a * ch..b * ch].to_vec()),
+                channels: ch,
+                sample_rate: data.sample_rate,
+            })
+        };
+        self.preview_sample(data, cx);
     }
 
     fn use_sample(&mut self, path: PathBuf, how: Use, cx: &mut Context<Self>) {
@@ -184,17 +246,9 @@ impl Studio {
         let Some(ch) = snapshot.channels.into_iter().find(|c| c.id == id) else {
             return;
         };
-        if self.engine.is_none() {
-            match openbeats_audio::engine::NativeEngine::start() {
-                Ok(e) => self.engine = Some(e),
-                Err(err) => {
-                    self.status = err.into();
-                    return;
-                }
-            }
-        }
-        if let Some(engine) = &self.engine {
-            engine.preview_note(ch, root, 0.8, 0.5);
+        match self.engine() {
+            Ok(engine) => engine.preview_note(ch, root, 0.8, 0.5),
+            Err(err) => self.status = err.into(),
         }
     }
 
@@ -731,11 +785,7 @@ impl Studio {
                     )
                     .child(foot_btn("stop-preview").child("■").on_click(cx.listener(
                         |s, _, _, cx| {
-                            if let Some(engine) = &s.engine {
-                                for pitch in 0..128u8 {
-                                    engine.release_preview(pitch);
-                                }
-                            }
+                            s.stop_preview();
                             cx.notify();
                         },
                     )))

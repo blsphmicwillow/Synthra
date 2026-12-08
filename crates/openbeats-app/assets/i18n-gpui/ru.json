@@ -522,5 +522,9 @@
   "Flat": "Ровно",
   "Fade away": "Затухание",
   "Dip": "Провал",
-  "Pump": "Пульсация"
+  "Pump": "Пульсация",
+  "On": "Вкл.",
+  "Update to build {build}": "Обновить до сборки {build}",
+  "▶ Preview": "▶ Прослушать",
+  "The clip's audio file is missing": "Аудиофайл клипа отсутствует"
 }
