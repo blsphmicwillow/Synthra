@@ -44,6 +44,12 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - View → **Browser on the right / left** and **Channel rack on the right / left** dock either panel on either side of the main view, and **Hide channel rack** gives the Playlist, Piano roll or Mixer the whole width. The choice is remembered, and saved workspace layouts restore it.
 - The Mixer and Piano roll still open in windows of their own from the same menu, for a second screen.
 
+### Plugin delay compensation
+
+- Plugins that report latency are now compensated along every routing path: a plugin on a channel strip that feeds a bus with a plugin of its own adds up correctly, and every other path waits exactly as long, so everything reaches the master in time. Before, only the single slowest plugin was matched, and a strip feeding a plugin bus was delayed twice over.
+- Playlist audio clips are held back by the same amount, live and in exports, so they stay on the beat with plugin-processed strips.
+- Audio settings shows the latency budget: output latency plus the plugins' delay, and the total. Without plugins that report latency nothing is delayed and nothing extra is allocated.
+
 ### Ideas from other open-source studios
 
 We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.

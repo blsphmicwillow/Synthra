@@ -496,6 +496,7 @@
   "Channel back to the built-in wavetable": "通道已恢复内置波表",
   "Channel plays the wavetable {name}": "通道正在播放波表 {name}",
   "Could not use that wavetable: {error}": "无法使用该波表：{error}",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "输出 {output} ms + 插件 {plugins} ms = {total} ms",
   "Browser on the right": "浏览器在右侧",
   "Browser on the left": "浏览器在左侧",
   "Channel rack on the right": "通道架在右侧",

@@ -496,6 +496,7 @@
   "Channel back to the built-in wavetable": "Il canale torna alla wavetable integrata",
   "Channel plays the wavetable {name}": "Il canale suona la wavetable {name}",
   "Could not use that wavetable: {error}": "Impossibile usare questa wavetable: {error}",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms di uscita + {plugins} ms di plugin = {total} ms",
   "Browser on the right": "Browser a destra",
   "Browser on the left": "Browser a sinistra",
   "Channel rack on the right": "Rack dei canali a destra",
