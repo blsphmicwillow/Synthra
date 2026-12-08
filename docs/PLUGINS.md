@@ -155,6 +155,18 @@ The helper is spawned by Rust with piped stdin/stdout for control and audio
 blocks. The CPAL callback only reads/writes bounded in-memory queues; it never
 waits on the helper.
 
+### Latency and delay compensation
+
+The helper reports each plugin's latency plus its bridge latency (two blocks
+of the helper's quantum). The mixer compensates along the routing graph: a
+strip's input latency is the largest output latency of the strips feeding
+it, and each feeding strip is delayed by the difference, so every path
+reaches a bus, and the master, at the same time. Playlist audio clips, which
+join after the mixer, are delayed by the master's total. Each strip has one
+delay, set for its main route, so a send to a different bus can arrive early
+when the two paths differ. Audio settings shows output latency plus the
+plugins' delay.
+
 ### Crash handling
 
 CLAP instances load in a helper process, never in the app process. If the

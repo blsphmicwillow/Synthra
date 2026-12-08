@@ -495,5 +495,6 @@
   "Built-in wavetable (now {name})": "内置波表（当前：{name}）",
   "Channel back to the built-in wavetable": "通道已恢复内置波表",
   "Channel plays the wavetable {name}": "通道正在播放波表 {name}",
-  "Could not use that wavetable: {error}": "无法使用该波表：{error}"
+  "Could not use that wavetable: {error}": "无法使用该波表：{error}",
+  "{output} ms output + {plugins} ms plugins = {total} ms": "输出 {output} ms + 插件 {plugins} ms = {total} ms"
 }
