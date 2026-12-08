@@ -43,6 +43,7 @@ We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, 
 
 ### Fixes
 
+- The Changelog and History tabs scroll again: their page was stretched to the panel's height, so long release notes ran off the bottom with nothing to scroll.
 - Release builds on `main` stopped publishing installers and updates after the switch to GPUI: the Linux package check looked for paths in a form cargo-packager does not write, and a `grep -q` early exit broke its pipeline. Both are fixed, and the check was run against freshly built packages.
 - The piano roll opens on the channel's notes instead of the top of the keyboard, so a drum channel no longer looks empty.
 - The piano roll grid fills the window; bars past the pattern's end are shaded, and drawing there lengthens the pattern.
