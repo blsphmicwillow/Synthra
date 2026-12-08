@@ -247,7 +247,7 @@ cargo xtask docs-check
 | Blank window on Windows (1.1.4 Tauri installs) | Reinstall with the current installer so the WebView2 bootstrapper can run, and allow network access during setup. |
 | macOS says the app is damaged | Clear quarantine with the `xattr` command above; do not disable Gatekeeper globally. |
 | App is already running / an old version opens | Close every Synthra window and relaunch. Remove an old extracted AppImage if you installed both forms. |
-| Plugins do not appear in a mixer strip | Plugin hosting is Linux-only (CLAP) for now. See [PLUGINS.md](PLUGINS.md). |
+| Plugins do not appear in a mixer strip | Only CLAP plugins are hosted. Install them in the standard CLAP folder for your system (see [PLUGINS.md](PLUGINS.md)), then rescan in the Plugins panel. |
 | No sound on Linux | Confirm `pactl info` lists a sink and that `pipewire-pulse` or `pulseaudio` is running; the AppImage cannot bundle the system sound server. |
 
 ## Where data lives

@@ -25,8 +25,17 @@ pub struct Descriptor {
 /// Plugin state the engine captured: strip, plugin id, state bytes, parameters.
 pub type Captured = (usize, String, Option<Vec<u8>>, HashMap<u32, f64>);
 
-/// True where the native engine can host CLAP inserts.
-pub const SUPPORTED: bool = cfg!(target_os = "linux");
+/// True where the native engine can host CLAP inserts: Linux, Windows and
+/// macOS, through the helper process.
+pub const SUPPORTED: bool = cfg!(any(
+    target_os = "linux",
+    target_os = "windows",
+    target_os = "macos"
+));
+
+/// Whether plugin windows can open here. On macOS a plugin's parameters are
+/// edited in Synthra's own editor instead.
+pub const PLUGIN_WINDOWS: bool = cfg!(any(target_os = "linux", target_os = "windows"));
 
 /// Where the helper lives: `OPENBEATS_CLAP_HELPER`, next to the app, or in the
 /// workspace's `target/` folder during development.
@@ -39,12 +48,13 @@ pub fn helper_path() -> Option<PathBuf> {
             return Some(p);
         }
     }
+    let exe = std::env::consts::EXE_SUFFIX;
     let names = [
         format!(
             "openbeats-clap-helper-{}-unknown-linux-gnu",
             std::env::consts::ARCH
         ),
-        "openbeats-clap-helper".to_string(),
+        format!("openbeats-clap-helper{exe}"),
     ];
     let mut roots = Vec::new();
     if let Some(dir) = std::env::current_exe()
@@ -69,7 +79,7 @@ fn missing_helper() -> String {
          and put it next to the app or set OPENBEATS_CLAP_HELPER"
             .into()
     } else {
-        "Linux CLAP hosting is only available on Linux".into()
+        "CLAP plugins are not supported on this system".into()
     }
 }
 
@@ -157,15 +167,7 @@ pub fn scan() -> Result<Vec<Descriptor>, String> {
 /// the plugin's parameters (the "load and process probe").
 pub fn probe(id: &str) -> Result<Vec<ClapParameter>, String> {
     let helper = helper_path().ok_or_else(missing_helper)?;
-    #[cfg(target_os = "linux")]
-    {
-        openbeats_audio::plugin::PluginProcessor::probe(&helper, id)
-    }
-    #[cfg(not(target_os = "linux"))]
-    {
-        let _ = (helper, id);
-        Err("CLAP plugin inserts are Linux-only for now".into())
-    }
+    openbeats_audio::plugin::PluginProcessor::probe(&helper, id)
 }
 
 /// Editable parameters, as the editor shows them.

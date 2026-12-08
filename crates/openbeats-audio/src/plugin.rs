@@ -420,7 +420,6 @@ impl PluginProcessor {
         }
     }
 
-    #[cfg(target_os = "linux")]
     fn process_offline_samples(
         &mut self,
         samples: &[(f32, f32)],
@@ -480,7 +479,6 @@ impl PluginProcessor {
         self.bridge_latency + u64::from(self.plugin_latency)
     }
 
-    #[cfg(target_os = "linux")]
     pub fn process_offline(
         helper: &Path,
         plugin_id: &str,
@@ -505,7 +503,6 @@ impl PluginProcessor {
         Ok((rendered, latency))
     }
 
-    #[cfg(target_os = "linux")]
     pub fn probe(helper: &Path, plugin_id: &str) -> Result<Vec<ClapParameter>, String> {
         let mut processor =
             PluginProcessor::launch(helper, plugin_id, 48_000.0, DEFAULT_PLUGIN_QUANTUM, None)?;
@@ -551,20 +548,14 @@ impl PluginProcessor {
         quantum: usize,
         initial_state: Option<Vec<u8>>,
     ) -> Result<Self, String> {
-        #[cfg(target_os = "linux")]
         {
-            PluginWorkerEndpoint::launch_linux(
+            PluginWorkerEndpoint::launch_helper(
                 helper,
                 plugin_id,
                 sample_rate,
                 quantum,
                 initial_state,
             )
-        }
-        #[cfg(not(target_os = "linux"))]
-        {
-            let _ = (helper, plugin_id, sample_rate, quantum, initial_state);
-            Err("Linux CLAP inserts are only supported on Linux".to_string())
         }
     }
 }
@@ -606,8 +597,7 @@ impl PluginWorkerEndpoint {
         self.submitted.load(Ordering::Acquire)
     }
 
-    #[cfg(target_os = "linux")]
-    fn launch_linux(
+    fn launch_helper(
         helper: &Path,
         plugin_id: &str,
         sample_rate: f32,
@@ -667,7 +657,6 @@ impl PluginWorkerEndpoint {
         Ok(processor)
     }
 
-    #[cfg(target_os = "linux")]
     fn run_plugin_worker(
         helper: &Path,
         plugin_id: &str,
@@ -886,7 +875,6 @@ impl PluginWorkerEndpoint {
         let _ = stdin.flush();
     }
 
-    #[cfg(target_os = "linux")]
     fn read_line(reader: &mut impl BufRead) -> Result<String, String> {
         let mut line = String::new();
         let count = reader
@@ -898,7 +886,6 @@ impl PluginWorkerEndpoint {
         Ok(line.trim_end_matches(['\r', '\n']).to_string())
     }
 
-    #[cfg(target_os = "linux")]
     fn save_state(
         stdin: &mut impl Write,
         stdout: &mut (impl BufRead + Read),
@@ -930,7 +917,6 @@ impl PluginWorkerEndpoint {
         Ok(Some(state))
     }
 
-    #[cfg(target_os = "linux")]
     fn apply_parameter_queue(
         parameter_queue: &ArrayQueue<ParameterChange>,
         stdin: &mut impl Write,
@@ -942,7 +928,6 @@ impl PluginWorkerEndpoint {
         Ok(())
     }
 
-    #[cfg(target_os = "linux")]
     fn get_parameters(
         stdin: &mut impl Write,
         stdout: &mut (impl BufRead + Read),
@@ -962,7 +947,6 @@ impl PluginWorkerEndpoint {
             .map_err(|error| format!("invalid CLAP parameter response: {error}"))
     }
 
-    #[cfg(target_os = "linux")]
     fn set_parameter(
         stdin: &mut impl Write,
         stdout: &mut (impl BufRead + Read),
@@ -987,7 +971,6 @@ impl PluginWorkerEndpoint {
         }
     }
 
-    #[cfg(target_os = "linux")]
     fn set_gui_open(
         open: bool,
         parent_x11: Option<u64>,
@@ -1016,7 +999,6 @@ impl PluginWorkerEndpoint {
         }
     }
 
-    #[cfg(target_os = "linux")]
     fn parse_ready(line: &str) -> Result<u32, String> {
         if let Some(message) = line.strip_prefix("ERROR ") {
             return Err(message.to_string());
@@ -1026,7 +1008,6 @@ impl PluginWorkerEndpoint {
             .ok_or_else(|| format!("unexpected CLAP helper load response: {line}"))
     }
 
-    #[cfg(target_os = "linux")]
     fn watch_plugin_helper(
         child: Arc<Mutex<Child>>,
         shutdown: Arc<AtomicBool>,
@@ -1138,7 +1119,6 @@ mod tests {
         }
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn save_state_reads_a_bounded_binary_response() {
         let state = [0, 255, 7, 0];
@@ -1154,7 +1134,6 @@ mod tests {
         assert_eq!(stdin.into_inner(), b"SAVE_STATE\n");
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn save_state_rejects_an_oversized_response_before_allocating() {
         let response = format!("STATE {}\n", MAX_PLUGIN_STATE_BYTES + 1);
@@ -1166,23 +1145,27 @@ mod tests {
             .contains("exceeds"));
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn supervised_offline_host_applies_real_clap_parameter_values() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let helper = std::env::var_os("OPENBEATS_CLAP_HELPER")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| {
-                root.join("target")
-                    .join("debug")
-                    .join("openbeats-clap-helper")
+                root.join("target").join("debug").join(format!(
+                    "openbeats-clap-helper{}",
+                    std::env::consts::EXE_SUFFIX
+                ))
             });
         let fixture = root
             .join("plugins")
             .join("openbeats-gain")
             .join("dist")
             .join("OpenBeatsGain.clap");
-        if !helper.is_file() || !fixture.is_file() {
+        if !helper.is_file() || !fixture.exists() {
+            assert!(
+                std::env::var_os("OPENBEATS_REQUIRE_CLAP_FIXTURE").is_none(),
+                "Synthra Gain and the CLAP helper are required but not built"
+            );
             eprintln!("SKIP: build and stage Synthra Gain and the CLAP helper first");
             return;
         }
@@ -1216,23 +1199,27 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn live_supervised_host_applies_lock_free_parameter_updates() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let helper = std::env::var_os("OPENBEATS_CLAP_HELPER")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| {
-                root.join("target")
-                    .join("debug")
-                    .join("openbeats-clap-helper")
+                root.join("target").join("debug").join(format!(
+                    "openbeats-clap-helper{}",
+                    std::env::consts::EXE_SUFFIX
+                ))
             });
         let fixture = root
             .join("plugins")
             .join("openbeats-gain")
             .join("dist")
             .join("OpenBeatsGain.clap");
-        if !helper.is_file() || !fixture.is_file() {
+        if !helper.is_file() || !fixture.exists() {
+            assert!(
+                std::env::var_os("OPENBEATS_REQUIRE_CLAP_FIXTURE").is_none(),
+                "Synthra Gain and the CLAP helper are required but not built"
+            );
             eprintln!("SKIP: build and stage Synthra Gain and the CLAP helper first");
             return;
         }
@@ -1273,23 +1260,27 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn plugin_without_native_gui_reports_the_editor_error_without_killing_the_insert() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let helper = std::env::var_os("OPENBEATS_CLAP_HELPER")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| {
-                root.join("target")
-                    .join("debug")
-                    .join("openbeats-clap-helper")
+                root.join("target").join("debug").join(format!(
+                    "openbeats-clap-helper{}",
+                    std::env::consts::EXE_SUFFIX
+                ))
             });
         let fixture = root
             .join("plugins")
             .join("openbeats-gain")
             .join("dist")
             .join("OpenBeatsGain.clap");
-        if !helper.is_file() || !fixture.is_file() {
+        if !helper.is_file() || !fixture.exists() {
+            assert!(
+                std::env::var_os("OPENBEATS_REQUIRE_CLAP_FIXTURE").is_none(),
+                "Synthra Gain and the CLAP helper are required but not built"
+            );
             eprintln!("SKIP: build and stage Synthra Gain and the CLAP helper first");
             return;
         }
@@ -1315,7 +1306,7 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     #[test]
     fn hung_plugin_helper_is_killed_and_live_processing_uses_delayed_dry_audio() {
         use std::os::unix::fs::PermissionsExt;
@@ -1370,7 +1361,6 @@ mod tests {
         std::fs::remove_file(helper).expect("remove the hanging helper fixture");
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn offline_processing_waits_for_complete_blocks_and_discards_padding() {
         let (mut processor, mut worker) = PluginProcessor::pair(16, 0);

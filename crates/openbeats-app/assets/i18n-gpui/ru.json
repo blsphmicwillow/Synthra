@@ -489,5 +489,6 @@
   "Channel tuned to {name}": "Канал настроен на {name}",
   "Could not read that tuning: {error}": "Не удалось прочитать этот строй: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "Перенесено песен из списка проектов старого Synthra: {count}",
-  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "Перенесено песен из старого Synthra: {count}; не удалось прочитать: {names}"
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "Перенесено песен из старого Synthra: {count}; не удалось прочитать: {names}",
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Окна плагинов в macOS пока недоступны; параметры плагина приведены ниже."
 }
