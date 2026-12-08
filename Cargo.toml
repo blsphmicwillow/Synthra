@@ -13,9 +13,42 @@ resolver = "2"
 
 [profile.release]
 codegen-units = 1
-lto = "thin"
+# Fat LTO: about 1.1 MB smaller than thin LTO and a little faster (the demo
+# song renders in ~7% less CPU time, byte-for-byte the same output); it
+# costs a few minutes of build time.
+lto = "fat"
 opt-level = 3
 strip = true
+
+# Code that runs rarely and never on the audio or drawing path is built for
+# size: talking to the desktop over D-Bus (file dialogs, the keyring),
+# translating shaders once at start-up, regex for log filters, reading SVG
+# icons once, and the FLAC encoder used by exports. Everything else, the
+# audio engine and GPUI included, stays at opt-level 3.
+[profile.release.package.zbus]
+opt-level = "s"
+[profile.release.package.zvariant]
+opt-level = "s"
+[profile.release.package.oo7]
+opt-level = "s"
+[profile.release.package.ashpd]
+opt-level = "s"
+[profile.release.package.naga]
+opt-level = "s"
+[profile.release.package.regex-automata]
+opt-level = "s"
+[profile.release.package.regex-syntax]
+opt-level = "s"
+[profile.release.package.aho-corasick]
+opt-level = "s"
+[profile.release.package.usvg]
+opt-level = "s"
+[profile.release.package.flacenc]
+opt-level = "s"
+[profile.release.package.x11rb-protocol]
+opt-level = "s"
+[profile.release.package.env_filter]
+opt-level = "s"
 
 # `cargo build --profile profiling`: release code with symbols, for heap and
 # CPU profilers (valgrind massif, perf).
