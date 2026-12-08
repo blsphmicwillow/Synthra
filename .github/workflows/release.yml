@@ -8,6 +8,14 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: >-
+          Refresh an existing release (for example v1.1.4) with installers
+          built from this run's commit: its files are replaced and its notes
+          rewritten from CHANGELOG.md. Leave empty for a plain build.
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -309,6 +317,51 @@ jobs:
           path: update/*
           if-no-files-found: error
 
+  # FreeBSD: built inside a FreeBSD VM, since GitHub has no BSD runners.
+  # Slow, so it runs for release tags and manual runs, not every push. It ships
+  # as a portable tarball; there is no in-app updater on FreeBSD.
+  freebsd:
+    name: FreeBSD (x86_64 tarball)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build in a FreeBSD VM
+        uses: vmactions/freebsd-vm@v1.6.0
+        with:
+          release: "14.3"
+          usesh: true
+          sync: rsync
+          mem: 12288
+          prepare: |
+            pkg install -y curl pkgconf alsa-lib libxkbcommon libX11 libxcb \
+              vulkan-loader wayland fontconfig freetype2 cmake
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          run: |
+            set -eu
+            . "$HOME/.cargo/env"
+            OPENBEATS_BUILD=${{ github.run_number }} \
+              cargo build --release --locked -p openbeats-app
+            file target/release/synthra | tee /dev/stderr | grep -q "FreeBSD"
+            version="$(cargo run -q -p xtask -- version)"
+            name="synthra_${version}_freebsd-x86_64"
+            mkdir -p "dist/$name"
+            cp target/release/synthra "dist/$name/"
+            cp packaging/freebsd/README.txt "dist/$name/"
+            cp packaging/icons/256x256.png "dist/$name/synthra.png"
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+            rm -rf "dist/$name"
+            ls -l dist
+
+      - name: Upload the tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthra-freebsd
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
   update-feed:
     name: Publish auto-update feed
     if: github.ref == 'refs/heads/main'
@@ -382,9 +435,15 @@ jobs:
 
   release:
     name: Attach installers to GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    # FreeBSD is attached when it built; a failure there does not hold back
+    # the Linux, Windows and macOS installers.
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success' &&
+      (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '') }}
+    needs: [build, freebsd]
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
       - name: Download all platform installers
         uses: actions/download-artifact@v4
@@ -414,7 +473,9 @@ jobs:
 
       - name: Write release notes
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ env.RELEASE_TAG }}
+          # A refresh links to the commit it was built from, not the tag's.
+          REF: ${{ inputs.release_tag != '' && github.sha || env.RELEASE_TAG }}
         run: |
           set -euo pipefail
           version="${TAG#v}"
@@ -448,6 +509,7 @@ jobs:
           - **Linux:** `.deb`, `.AppImage`
           - **Windows:** setup `.exe` (per-user, no administrator rights needed), `.msi`
           - **macOS:** `.dmg` and zipped `.app`, for Apple silicon (`aarch64`) and Intel (`x64`)
+          - **FreeBSD:** `.tar.gz` for x86_64 (FreeBSD 14 or newer; see the README inside)
 
           ### Verify
 
@@ -470,13 +532,13 @@ jobs:
             reports `InvalidExe`, install FUSE 3 or run with
             `--appimage-extract-and-run`.
 
-          Full notes: [CHANGELOG.md](https://github.com/blsphmicwillow/Synthra/blob/$TAG/CHANGELOG.md).
-          Install help: [docs/INSTALL.md](https://github.com/blsphmicwillow/Synthra/blob/$TAG/docs/INSTALL.md).
+          Full notes: [CHANGELOG.md](https://github.com/blsphmicwillow/Synthra/blob/$REF/CHANGELOG.md).
+          Install help: [docs/INSTALL.md](https://github.com/blsphmicwillow/Synthra/blob/$REF/docs/INSTALL.md).
           NOTES
           # Fill in the tag and splice the changelog section into the template.
           {
             while IFS= read -r line; do
-              if [ "$line" = "__CHANGES__" ]; then cat intro.md; else printf '%s\n' "${line//\$TAG/$TAG}"; fi
+              if [ "$line" = "__CHANGES__" ]; then cat intro.md; else line="${line//\$REF/$REF}"; printf '%s\n' "${line//\$TAG/$TAG}"; fi
             done < template.md
           } > release-notes.md
           cat release-notes.md
@@ -484,14 +546,33 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Synthra ${{ github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Synthra ${{ env.RELEASE_TAG }}
           body_path: release-notes.md
           files: release-files/*
           fail_on_unmatched_files: true
           # A tag with a dash (v1.1.0-rc1) must never publish as a stable
           # release: /releases/latest would start offering it to everyone.
           draft: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # A refresh replaces the release's files: anything the new build did
+      # not produce (an earlier build's installers, the retired Tauri app's)
+      # is removed once the new files are up, so it cannot be downloaded by
+      # mistake.
+      - name: Remove files the new build did not produce (refresh only)
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | while read -r asset; do
+            if [ ! -e "release-files/$asset" ]; then
+              echo "Removing $asset"
+              gh release delete-asset "$RELEASE_TAG" "$asset" --yes
+            fi
+          done
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name'

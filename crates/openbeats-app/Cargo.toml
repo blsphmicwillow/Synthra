@@ -36,9 +36,12 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 gpui = { version = "0.2.2", optional = true }
 env_logger = { version = "0.11", optional = true }
-# MIDI keyboard input.
-midir = { version = "0.10", optional = true }
 # Files the desktop asks the running app to open (macOS Finder).
 futures = { version = "0.3", optional = true, default-features = false, features = ["std"] }
 minisign-verify = "0.2"
 base64 = "0.22"
+
+# MIDI keyboard input. midir has no backend on the BSDs, where MIDI input is
+# simply unavailable.
+[target.'cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))'.dependencies]
+midir = { version = "0.10", optional = true }
