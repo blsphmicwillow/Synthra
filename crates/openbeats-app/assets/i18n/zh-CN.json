@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — 可读的 JSON，带版本号",
+  ".synthra — readable JSON, versioned": ".synthra — 可读的 JSON，带版本号",
   "1/16 note": "1/16 音符",
   "1/32 note": "1/32 音符",
   "1/64 note": "1/64 音符",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "把一首成品歌曲载入为 **参考**，匹配响度，并在播放时切换 **A / B**，公平地比较你的混音。",
   "Export, stems and interchange": "导出、分轨与互通",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** 可在应用内渲染 WAV 和 FLAC，或带可选母带处理的 MP3、OGG 和 M4A。**导出分轨** 会把每个混音器通道各存为一个 WAV 并打包成 `.zip`。",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "文件 ▸ 导入 / 导出 可通过 MIDI 交换歌曲，并导入 Ableton Live 和 REAPER 项目。**保存** 会写出可读的 `.obeats` 项目。",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "文件 ▸ 导入 / 导出 可通过 MIDI 交换歌曲，并导入 Ableton Live 和 REAPER 项目。**保存** 会写出可读的 `.synthra` 项目。",
   "Settings and updates": "设置与更新",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "设置中包含音频设备、输入、MIDI、外观、主题、语言、无障碍以及所有快捷键。",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "更新会自动安装，绝不会在工作中途重启。**Changelog** 标签页列出本构建新增的内容。",

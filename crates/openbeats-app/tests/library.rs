@@ -2,7 +2,7 @@ use openbeats_app::library::{self, WorkspaceLayout};
 use openbeats_app::model::ProjectFile;
 
 fn demo() -> openbeats_app::model::Project {
-    ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project
 }

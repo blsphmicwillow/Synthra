@@ -44,7 +44,7 @@ fn stopped_phrase_starts_on_step_zero_and_grows_the_pattern() {
     assert_eq!(p.notes.len(), 2);
     assert_eq!((p.notes[0].start, p.notes[0].len), (0.0, 2.0));
     assert_eq!(p.notes[1].start, 32.0);
-    let mut proj = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut proj = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let ch = proj.channels[0].id.clone();

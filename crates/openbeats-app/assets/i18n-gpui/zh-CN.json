@@ -481,5 +481,6 @@
   "Quick": "快捷",
   "Quick quantize": "快速量化",
   "Quick legato": "快速连奏",
-  "Tool windows": "工具窗口"
+  "Tool windows": "工具窗口",
+  "Saved as {name}; the old file was left as it was": "已另存为 {name}；旧文件保持不变"
 }

@@ -481,5 +481,6 @@
   "Quick": "Snel",
   "Quick quantize": "Snel kwantiseren",
   "Quick legato": "Snel legato",
-  "Tool windows": "Gereedschapsvensters"
+  "Tool windows": "Gereedschapsvensters",
+  "Saved as {name}; the old file was left as it was": "Opgeslagen als {name}; het oude bestand is ongewijzigd gebleven"
 }

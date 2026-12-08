@@ -10,7 +10,29 @@ pub fn default_path() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("OPENBEATS_RECOVERY_FILE") {
         return Some(PathBuf::from(p));
     }
+    crate::media::app_data_dir().map(|d| d.join(".recovery").join("session.synthra"))
+}
+
+/// Where older builds (Tauri and GPUI) left their snapshot.
+pub fn legacy_path() -> Option<PathBuf> {
+    if std::env::var_os("OPENBEATS_RECOVERY_FILE").is_some() {
+        return None;
+    }
     crate::media::app_data_dir().map(|d| d.join(".recovery").join("session.obeats"))
+}
+
+/// The snapshot to offer at launch: the current one, else an older build's.
+pub fn pending() -> Option<String> {
+    default_path()
+        .and_then(|p| read(&p))
+        .or_else(|| legacy_path().and_then(|p| read(&p)))
+}
+
+/// Removes the snapshot and any older build's one.
+pub fn clear_all() {
+    for p in [default_path(), legacy_path()].into_iter().flatten() {
+        clear(&p);
+    }
 }
 
 /// Writes through a temporary file and a rename, so a crash mid-write never

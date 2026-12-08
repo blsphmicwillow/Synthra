@@ -59,7 +59,7 @@ labels.
 src-tauri/crates/openbeats-app/      the GPUI app (bin `openbeats-gpui`) + lib `openbeats_app`
   src/*.rs                           lib: model, playback, render, media, effects, i18n …
   src/ui/*.rs                        GPUI views (one `Studio` entity; views are `impl Studio` blocks)
-  tests/*.rs                         lib tests (fixtures in tests/fixtures/demo.obeats)
+  tests/*.rs                         lib tests (fixtures in tests/fixtures/demo.synthra)
   assets/i18n, assets/i18n-gpui      web dictionaries + GPUI-only strings (13 languages)
   assets/icons/*.svg                 icon set
 src-tauri/crates/openbeats-audio/    native engine (shared with Tauri): cpal, sequencer, mixer

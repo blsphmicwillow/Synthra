@@ -43,7 +43,7 @@ fn mastered_export_at_44k_writes_a_44k_wav_and_ogg() {
     use openbeats_app::model::ProjectFile;
     use openbeats_app::render::{render_at, write_encoded, Range};
     use openbeats_audio::ExportFormat;
-    let project = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let project = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .expect("demo loads")
         .project;
     let mut pcm = render_at(&project, Range::Pattern, 44_100, |_| true).expect("renders");

@@ -146,7 +146,7 @@ const MODULES: [Module; 8] = [
         id: "export",
         title: "Save, bounce & share",
         eyebrow: "Finish a track",
-        summary: "Save the editable project as .obeats, bounce audio, or exchange MIDI and REAPER projects with another studio.",
+        summary: "Save the editable project as .synthra, bounce audio, or exchange MIDI and REAPER projects with another studio.",
         steps: &[
             "Save early with Ctrl/Cmd+S so the project can be reopened.",
             "Use Bounce for WAV or FLAC; MP3, OGG and M4A need ffmpeg.",

@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — читаемый JSON с версией формата",
+  ".synthra — readable JSON, versioned": ".synthra — читаемый JSON с версией формата",
   "1/16 note": "Нота 1/16",
   "1/32 note": "Нота 1/32",
   "1/64 note": "Нота 1/64",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "Загрузите готовую песню как **Референс**, выровняйте громкость и переключайте **A / B** во время воспроизведения, чтобы честно сравнить свой микс.",
   "Export, stems and interchange": "Экспорт, стемы и обмен",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** рендерит WAV и FLAC прямо в приложении или MP3, OGG и M4A с необязательным мастерингом. **Экспорт стемов** сохраняет по одному WAV на полосу микшера в `.zip`.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "Файл ▸ Импорт / экспорт переносит песни через MIDI и импортирует проекты Ableton Live и REAPER. **Сохранить** записывает читаемый проект `.obeats`.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "Файл ▸ Импорт / экспорт переносит песни через MIDI и импортирует проекты Ableton Live и REAPER. **Сохранить** записывает читаемый проект `.synthra`.",
   "Settings and updates": "Настройки и обновления",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "В настройках — аудиоустройства, вход, MIDI, внешний вид, темы, язык, специальные возможности и все сочетания клавиш.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "Обновления устанавливаются сами и никогда не перезапускают программу посреди работы. Вкладка **Changelog** показывает, что появилось в этой сборке.",

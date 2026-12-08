@@ -1,4 +1,4 @@
-//! The `.obeats` project model, mirroring `src/model/types.ts`.
+//! The `.synthra` project model (older builds wrote `.obeats`), mirroring `src/model/types.ts`.
 //!
 //! Every struct keeps the fields it does not model yet in `extra`, so a
 //! project opened and saved here is written back with nothing lost while the

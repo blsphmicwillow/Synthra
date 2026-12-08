@@ -6,7 +6,7 @@ Synthra is one Cargo workspace. Everything the user sees and hears is Rust.
 ┌──────────────────────── crates/openbeats-app (binary `synthra`) ─────────────────────────┐
 │  ui/*            GPUI views: shell, rack, piano roll + tool windows, playlist, mixer,     │
 │                  session, analyzer, dialogs, palette, tour                                │
-│  model, edit,    the .obeats project, editing operations, undo/redo, note tools,          │
+│  model, edit,    the .synthra project, editing operations, undo/redo, note tools,         │
 │  history, …      groove, session, folders, automation, presets, themes, i18n              │
 │  playback        project → engine snapshot                                                │
 │  render, stems,  offline export, stem export, freeze, analysis, assistants                │

@@ -58,7 +58,7 @@ fn resolved_loops_match_the_web_app() {
 
 #[test]
 fn pattern_playback_unrolls_step_logic_loops() {
-    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let cur = p.current_pattern.clone();
@@ -89,7 +89,7 @@ fn pattern_playback_unrolls_step_logic_loops() {
 #[test]
 fn step_logic_edits_set_and_clear_fields() {
     use openbeats_app::step_logic::StepPatch;
-    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let ch = p.channels[0].id.clone();

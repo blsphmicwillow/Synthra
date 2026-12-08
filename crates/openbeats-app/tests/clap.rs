@@ -74,7 +74,7 @@ fn release_json_keeps_matching_assets() {
 
 #[test]
 fn inserts_round_trip_through_the_project() {
-    let mut project = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut project = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .expect("demo loads")
         .project;
     let strip = project.strips[1].id;
@@ -125,7 +125,7 @@ fn real_helper_scans_probes_and_inserts() {
     let plugin = found.first().expect("a CLAP plugin is installed").clone();
     let params = openbeats_app::clap::probe(&plugin.id).expect("probe");
     assert!(!params.is_empty());
-    let mut project = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut project = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .expect("demo loads")
         .project;
     let strip = project.strips[1].id;
@@ -153,7 +153,7 @@ fn real_plugin_is_heard_in_an_offline_render() {
         .clone();
     let params = openbeats_app::clap::probe(&plugin.id).expect("probe");
     let gain = params.iter().find(|p| p.name == "Gain").expect("Gain");
-    let mut project = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut project = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .expect("demo loads")
         .project;
     let rms = |pcm: &[f32]| (pcm.iter().map(|v| v * v).sum::<f32>() / pcm.len() as f32).sqrt();

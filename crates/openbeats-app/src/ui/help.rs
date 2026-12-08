@@ -208,7 +208,7 @@ impl Studio {
                 "Click steps in the Channel Rack to place drums in the selected pattern.".into(),
                 "Double-click an empty playlist lane to paint that pattern into the arrangement.".into(),
                 "Switch to Song mode and press Space: the arrangement plays instead of the loop.".into(),
-                "Bounce renders a WAV; Save writes a portable `.obeats` file.".into(),
+                "Bounce renders a WAV; Save writes a portable `.synthra` file.".into(),
             ]))
             .child(h4(self.tr("How the project is organised")))
             .child(p(format!("**{}** are instruments. Each one feeds a **mixer strip**. A **pattern** holds notes for any number of channels — the Channel Rack grid and the piano roll are two editors for the same notes. The **playlist** holds clips that reference patterns across tracks, so one pattern can appear many times in a song.", tr("Channels"))))
@@ -245,7 +245,7 @@ impl Studio {
                 "Themes export as JSON and can be imported on another machine.".into(),
             ]))
             .child(h4(self.tr("Files")))
-            .child(p("`.obeats` is plain JSON containing channels, patterns, clips, mixer state and tempo — readable and diff-friendly. Samples you import are decoded into memory for the session only; bounce a WAV to keep the result, or reload the sample after reopening the project.".into()))
+            .child(p("`.synthra` is plain JSON containing channels, patterns, clips, mixer state and tempo — readable and diff-friendly. Samples you import are decoded into memory for the session only; bounce a WAV to keep the result, or reload the sample after reopening the project.".into()))
             .child(h4(self.tr("Honest limits")))
             .child(ul(vec![
                 "Browsers cannot host VST/AU binaries, so Synthra ships its own native effects and synths instead.".into(),

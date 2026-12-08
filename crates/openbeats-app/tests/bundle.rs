@@ -12,7 +12,7 @@ fn bundle_round_trip_relink_and_missing_media() {
     let tone: Vec<f32> = (0..4800).map(|i| (i as f32 * 0.05).sin() * 0.4).collect();
     let wav = openbeats_audio::export::wav_f32_bytes(&tone, 48_000, 1);
     let imported = media::import_bytes("hit.wav", wav.clone()).unwrap();
-    let mut p = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     p.audio_clips.push(

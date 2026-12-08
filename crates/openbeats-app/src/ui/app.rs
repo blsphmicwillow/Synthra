@@ -61,7 +61,7 @@ actions!(
     ]
 );
 
-pub const DEMO: &str = include_str!("../../tests/fixtures/demo.obeats");
+pub const DEMO: &str = include_str!("../../tests/fixtures/demo.synthra");
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum Tab {
@@ -571,8 +571,7 @@ impl Studio {
             selected_audio: None,
             processing: false,
             spectral: None,
-            recovery_offer: openbeats_app::recovery::default_path()
-                .and_then(|p| openbeats_app::recovery::read(&p)),
+            recovery_offer: openbeats_app::recovery::pending(),
             recovery_last: String::new(),
         }
     }
@@ -829,7 +828,7 @@ impl Studio {
     }
 
     pub fn open_path(&mut self, path: PathBuf, cx: &mut Context<Self>) {
-        // A .obeatspack bundle brings its media; it is not saved over.
+        // A bundle brings its media; it is not saved over.
         let loaded = std::fs::read(&path)
             .map_err(|e| e.to_string())
             .and_then(|bytes| {
@@ -870,7 +869,7 @@ impl Studio {
         }
     }
 
-    /// Collect & Save: one .obeatspack with the project and its media.
+    /// Collect & Save: one .synthrapack with the project and its media.
     pub fn collect_and_save(&mut self, cx: &mut Context<Self>) {
         let name = format!(
             "{}.{}",
@@ -979,7 +978,21 @@ impl Studio {
     pub fn save_project(&mut self, _: &SaveProject, w: &mut Window, cx: &mut Context<Self>) {
         match self.path.clone() {
             Some(path) => {
-                self.write(&path);
+                // An old .obeats file is kept; the work goes to .synthra beside it.
+                let target = openbeats_app::files::save_path(&path);
+                self.write(&target);
+                if target != path && self.path.as_ref() == Some(&target) {
+                    self.status = self.trf(
+                        "Saved as {name}; the old file was left as it was",
+                        &[(
+                            "name",
+                            target
+                                .file_name()
+                                .map(|n| n.to_string_lossy().into_owned())
+                                .unwrap_or_default(),
+                        )],
+                    );
+                }
                 cx.notify();
             }
             None => self.save_project_as(&SaveProjectAs, w, cx),
@@ -987,7 +1000,7 @@ impl Studio {
     }
 
     pub fn save_project_as(&mut self, _: &SaveProjectAs, _: &mut Window, cx: &mut Context<Self>) {
-        let name = format!("{}.obeats", safe_name(&self.project.name));
+        let name = openbeats_app::files::project_name(&safe_name(&self.project.name));
         let dir = self
             .path
             .as_ref()
@@ -1989,6 +2002,8 @@ impl Studio {
                                     this.load(file.project, None);
                                     this.dirty = true;
                                 }
+                                // Autosave writes a fresh snapshot from here on.
+                                openbeats_app::recovery::clear_all();
                             }
                             cx.notify();
                         }),
@@ -1998,9 +2013,7 @@ impl Studio {
                     super::widgets::button("recover-no", self.tr("Discard"), false).on_click(
                         cx.listener(|this, _, _, cx| {
                             this.recovery_offer = None;
-                            if let Some(p) = openbeats_app::recovery::default_path() {
-                                openbeats_app::recovery::clear(&p);
-                            }
+                            openbeats_app::recovery::clear_all();
                             cx.notify();
                         }),
                     ),

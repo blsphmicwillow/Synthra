@@ -62,7 +62,7 @@ fn onsets_turn_into_steps_at_the_tempo() {
 
 #[test]
 fn project_keeps_own_grooves_and_applies_to_the_pattern() {
-    let mut p: Project = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p: Project = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     assert!(p.grooves().is_empty());

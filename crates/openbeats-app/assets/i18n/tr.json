@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — okunabilir, sürümlü JSON",
+  ".synthra — readable JSON, versioned": ".synthra — okunabilir, sürümlü JSON",
   "1/16 note": "1/16 nota",
   "1/32 note": "1/32 nota",
   "1/64 note": "1/64 nota",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "Bitmiş bir şarkıyı **Referans** olarak yükleyin, ses yüksekliğini eşitleyin ve şarkı çalarken **A / B** arasında geçerek miksinizi dürüstçe karşılaştırın.",
   "Export, stems and interchange": "Dışa aktarma, kanal dosyaları ve uyumluluk",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** uygulamada WAV ve FLAC, isteğe bağlı mastering ile de MP3, OGG ve M4A üretir. **Kanal dosyalarını dışa aktar** her mikser şeridi için bir WAV'ı `.zip` içinde kaydeder.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "Dosya ▸ İçe / dışa aktar şarkıları MIDI ile taşır ve Ableton Live ile REAPER projelerini içe aktarır. **Kaydet** okunabilir bir `.obeats` projesi yazar.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "Dosya ▸ İçe / dışa aktar şarkıları MIDI ile taşır ve Ableton Live ile REAPER projelerini içe aktarır. **Kaydet** okunabilir bir `.synthra` projesi yazar.",
   "Settings and updates": "Ayarlar ve güncellemeler",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "Ayarlar; ses aygıtlarını, girişi, MIDI'yi, görünümü, temaları, dili, erişilebilirliği ve tüm klavye kısayollarını içerir.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "Güncellemeler kendi kendine yüklenir ve çalışırken asla yeniden başlatmaz. **Changelog** sekmesi bu derlemede gelenleri listeler.",

@@ -66,7 +66,8 @@ single Cargo workspace, and its release tooling is Rust too (`cargo xtask`).
 **1.1.4 is the last release with Tauri installers.** From the next release on,
 every installer (deb, AppImage, Windows setup and MSI, macOS DMG) is the GPUI app.
 
-Moving from the Tauri app: songs saved as `.obeats` files, crash-recovery
+Moving from the Tauri app: songs saved as `.obeats` files (they open as they
+are, and saving writes the new `.synthra` format), crash-recovery
 snapshots and imported media carry over. Songs that lived only in the old app's
 Projects list need **File → Save as** in the old app first.
 
@@ -315,7 +316,7 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 - **Step graph** , draw per-step velocities under the channel rack's step buttons, with one undo per stroke.
 - **Groove extraction** , take the timing and accents of a played part or an audio loop and apply that feel to any pattern.
 - **MIDI capture** , played a good idea without recording? The ⟲ button writes your last phrase from a MIDI or computer keyboard into the current pattern.
-- **Portable projects** , Collect & Save writes one `.obeatspack` with the project and every sample it uses; Relink finds moved media by name.
+- **Portable projects** , Collect & Save writes one `.synthrapack` with the project and every sample it uses; Relink finds moved media by name.
 - **Playlist folders** , group tracks under a collapsible header with folder mute/solo and a clip overview when collapsed.
 - **Step chance, ratchets and conditions** , right-click a step for a seeded play chance, ×2–×8 retriggers, or a loop condition such as 1:4; playback, the desktop engine and exports all agree.
 - **MIDI learn** , right-click a fader or knob, move a control on your MIDI controller, and it drives that fader or knob from then on.
@@ -364,11 +365,11 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 - **Multi-track MIDI import/export** , one track per channel, tempo and program changes, readable by other DAWs including Ableton, Logic, Cubase, Studio One, Bitwig and REAPER.
 - **Ableton Live Set import** (`.als`) , gzipped XML, MIDI tracks and clips parsed locally.
 - **REAPER project import and export** (`.rpp`) , text project with tracks and MIDI items.
-- `.obeats` remains the lossless round-trip; WAV is the audio path. Details and fidelity limits: [docs/EXCHANGE.md](docs/EXCHANGE.md).
+- `.synthra` remains the lossless round-trip (older `.obeats` files still open); WAV is the audio path. Details and fidelity limits: [docs/EXCHANGE.md](docs/EXCHANGE.md).
 
 ### Sounds and drag-and-drop
 - **Drop audio files anywhere** on the studio to add sampler channels; dropping several files imports them at once.
-- Drop `.mid`, `.als`, `.rpp` or `.obeats` files to open a song, with a visible drop target and a clear import report.
+- Drop `.mid`, `.als`, `.rpp`, `.synthra` or `.obeats` files to open a song, with a visible drop target and a clear import report.
 - Imported one-shots are auto-tagged (BPM, brightness, family) and kept in the session sample bank.
 - **Import Pack** accepts a folder or `.zip`, recognises Synthra manifests and FL-style `Kicks/`/`Snares/` folders, and reports every skipped or corrupt file. FL `.fxp`/`.fst`/`.flp` files are metadata-only; that limitation is spelled out in [docs/IMPORT_PACKS.md](docs/IMPORT_PACKS.md).
 

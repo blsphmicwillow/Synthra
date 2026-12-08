@@ -481,5 +481,6 @@
   "Quick": "Rapido",
   "Quick quantize": "Quantizzazione rapida",
   "Quick legato": "Legato rapido",
-  "Tool windows": "Finestre strumenti"
+  "Tool windows": "Finestre strumenti",
+  "Saved as {name}; the old file was left as it was": "Salvato come {name}; il vecchio file non è stato modificato"
 }

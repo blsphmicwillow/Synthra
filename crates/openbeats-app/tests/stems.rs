@@ -56,7 +56,7 @@ fn base_name_drops_only_a_real_extension() {
 fn apply_stems_replaces_the_clip_with_four_coloured_tracks() {
     use openbeats_app::media::Imported;
     use openbeats_app::model::ProjectFile;
-    let mut p = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     p.audio_clips.push(serde_json::json!({

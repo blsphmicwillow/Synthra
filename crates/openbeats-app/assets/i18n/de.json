@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — lesbares JSON, versioniert",
+  ".synthra — readable JSON, versioned": ".synthra — lesbares JSON, versioniert",
   "1/16 note": "1/16-Note",
   "1/32 note": "1/32-Note",
   "1/64 note": "1/64-Note",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "Lade einen fertigen Song als **Referenz**, gleiche seine Lautheit an und schalte **A / B** um, während der Song läuft, um deinen Mix ehrlich zu vergleichen.",
   "Export, stems and interchange": "Export, Stems und Austausch",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** rendert WAV und FLAC in der App oder MP3, OGG und M4A mit optionalem Mastering. **Stems exportieren** speichert ein WAV pro Mixer-Kanal in einer `.zip`.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "Datei ▸ Import / Export bringt Songs per MIDI hin und her und importiert Ableton-Live- und REAPER-Projekte. **Speichern** schreibt ein lesbares `.obeats`-Projekt.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "Datei ▸ Import / Export bringt Songs per MIDI hin und her und importiert Ableton-Live- und REAPER-Projekte. **Speichern** schreibt ein lesbares `.synthra`-Projekt.",
   "Settings and updates": "Einstellungen und Updates",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "Die Einstellungen enthalten Audiogeräte, Eingang, MIDI, Darstellung, Themes, Sprache, Barrierefreiheit und alle Tastenkürzel.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "Updates installieren sich selbst und starten nie mitten in der Arbeit neu. Der Tab **Changelog** listet, was in diesem Build neu ist.",

@@ -5,7 +5,7 @@ use openbeats_app::model::{Project, ProjectFile};
 use std::time::{Duration, Instant};
 
 fn demo() -> Project {
-    ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project
 }
@@ -94,7 +94,7 @@ fn undo_redo_and_coalescing() {
 
 #[test]
 fn mixer_strips_effects_routes_and_sends() {
-    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let a = p.add_strip();
@@ -149,7 +149,7 @@ fn mixer_strips_effects_routes_and_sends() {
 #[test]
 fn snapshots_and_diff() {
     use openbeats_app::snapshots::{diff, Snapshots, LIMIT};
-    let before = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let before = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let mut s = Snapshots::default();

@@ -1,7 +1,7 @@
 //! The Projects hub's library (`ProjectHub.tsx`, `savedProjects` in the
 //! store) and workspace layouts (`saveWorkspaceLayout`). The web app keeps
 //! the library in localStorage; here every entry is a project file in
-//! `<app data>/projects/<id>.obeats`, so it survives like any other file.
+//! `<app data>/projects/<id>.synthra` (older builds wrote `<id>.obeats`), so it survives like any other file.
 
 use crate::model::{uid, Project, ProjectFile};
 use serde::{Deserialize, Serialize};
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 /// The empty song "New project" starts from (`blankProject()`).
-pub const BLANK: &str = include_str!("../assets/blank.obeats");
+pub const BLANK: &str = include_str!("../assets/blank.synthra");
 /// The id of the seeded Tutorial entry, which cannot be deleted.
 pub const TUTORIAL_ID: &str = "tutorial";
 
@@ -37,7 +37,22 @@ pub fn default_dir() -> Option<PathBuf> {
 }
 
 fn file(dir: &Path, id: &str) -> PathBuf {
-    dir.join(format!("{id}.obeats"))
+    dir.join(format!("{id}.{}", crate::files::PROJECT))
+}
+
+/// Where an older build kept the same entry.
+fn legacy_file(dir: &Path, id: &str) -> PathBuf {
+    dir.join(format!("{id}.{}", crate::files::LEGACY_PROJECT))
+}
+
+/// The entry's file: `.synthra`, or an older `.obeats` not yet re-saved.
+fn existing(dir: &Path, id: &str) -> PathBuf {
+    let path = file(dir, id);
+    if path.exists() {
+        path
+    } else {
+        legacy_file(dir, id)
+    }
 }
 
 /// Ids are made by `uid`; anything else could step outside the folder.
@@ -63,9 +78,12 @@ pub fn ensure(dir: &Path, demo: &Project) -> Result<(), String> {
 fn write(dir: &Path, id: &str, project: &Project) -> Result<(), String> {
     let text = ProjectFile::new(project.clone()).to_text();
     let path = file(dir, id);
-    let tmp = path.with_extension("obeats.tmp");
+    let tmp = path.with_extension("synthra.tmp");
     std::fs::write(&tmp, text).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())
+    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+    // The entry now lives in its .synthra file; drop the old copy.
+    let _ = std::fs::remove_file(legacy_file(dir, id));
+    Ok(())
 }
 
 /// Every saved project, newest first (the Tutorial stays first while it is
@@ -78,10 +96,16 @@ pub fn list(dir: &Path) -> Vec<Entry> {
         .flatten()
         .filter_map(|e| {
             let path = e.path();
-            if path.extension()? != "obeats" {
+            let ext = path.extension()?;
+            let id = path.file_stem()?.to_str()?.to_string();
+            if ext == crate::files::LEGACY_PROJECT {
+                // Listed under its .synthra file when both are there.
+                if file(dir, &id).exists() {
+                    return None;
+                }
+            } else if ext != crate::files::PROJECT {
                 return None;
             }
-            let id = path.file_stem()?.to_str()?.to_string();
             let text = std::fs::read_to_string(&path).ok()?;
             let project = ProjectFile::parse(&text).ok()?.project;
             let updated_ms = e
@@ -126,7 +150,7 @@ pub fn load(dir: &Path, id: &str) -> Result<Project, String> {
     if !valid_id(id) {
         return Err("Not a project in the library".into());
     }
-    let text = std::fs::read_to_string(file(dir, id)).map_err(|e| e.to_string())?;
+    let text = std::fs::read_to_string(existing(dir, id)).map_err(|e| e.to_string())?;
     ProjectFile::parse(&text).map(|f| f.project)
 }
 
@@ -137,7 +161,11 @@ pub fn delete(dir: &Path, id: &str) -> Result<(), String> {
     if !valid_id(id) {
         return Err("Not a project in the library".into());
     }
-    std::fs::remove_file(file(dir, id)).map_err(|e| e.to_string())
+    let _ = std::fs::remove_file(legacy_file(dir, id));
+    match std::fs::remove_file(file(dir, id)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+        _ => Ok(()),
+    }
 }
 
 /// A named workspace (`WorkspaceLayout`): the view, the browser and the

@@ -15,6 +15,7 @@ pub mod clip_dsp;
 pub mod edit;
 pub mod effects;
 pub mod exchange;
+pub mod files;
 pub mod freeze;
 pub mod groove;
 pub mod history;

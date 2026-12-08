@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — JSON legible, con versiones",
+  ".synthra — readable JSON, versioned": ".synthra — JSON legible, con versiones",
   "1/16 note": "Nota de 1/16",
   "1/32 note": "Nota de 1/32",
   "1/64 note": "Nota de 1/64",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "Carga una canción terminada como **Referencia**, iguala su sonoridad y alterna **A / B** mientras suena para comparar tu mezcla con honestidad.",
   "Export, stems and interchange": "Exportación, stems e intercambio",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** renderiza WAV y FLAC en la app, o MP3, OGG y M4A con masterización opcional. **Exportar stems** guarda un WAV por canal del mezclador en un `.zip`.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "Archivo ▸ Importar / exportar mueve canciones vía MIDI e importa proyectos de Ableton Live y REAPER. **Guardar** escribe un proyecto `.obeats` legible.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "Archivo ▸ Importar / exportar mueve canciones vía MIDI e importa proyectos de Ableton Live y REAPER. **Guardar** escribe un proyecto `.synthra` legible.",
   "Settings and updates": "Ajustes y actualizaciones",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "Los Ajustes reúnen dispositivos de audio, entrada, MIDI, apariencia, temas, idioma, accesibilidad y todos los atajos de teclado.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "Las actualizaciones se instalan solas y nunca reinician en plena sesión. La pestaña **Changelog** muestra lo que trae esta versión.",

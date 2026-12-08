@@ -2,7 +2,7 @@ use openbeats_app::automation::{normalize, point, preset, value_at, Preset};
 use openbeats_app::model::{Project, ProjectFile};
 
 fn demo() -> Project {
-    ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .expect("demo loads")
         .project
 }

@@ -28,7 +28,7 @@ Synthra exchanges **musical data**, not plugin graphs. What travels: track names
 ### Import
 
 1. `File → Import / export song…` (or the command palette).
-2. The extension selects the parser: `.mid/.midi/.smf`, `.als`, `.rpp`; `.obeats/.json` opens natively.
+2. The extension selects the parser: `.mid/.midi/.smf`, `.als`, `.rpp`; `.synthra` (and the older `.obeats`, `.json`) opens natively.
 3. Each imported track becomes a channel with a preset guessed from its name and General MIDI program, a pattern holding its notes at absolute positions, a playlist clip and a mixer strip.
 4. Tempo is clamped to 20–300 BPM; notes are clamped to MIDI 0–127.
 
@@ -36,7 +36,7 @@ Synthra exchanges **musical data**, not plugin graphs. What travels: track names
 
 - **MIDI** writes one `MTrk` per channel with notes flattened to the arrangement timeline. If a channel has no clips, its current-pattern notes are written instead.
 - **REAPER** writes a text project with one track and one MIDI item per channel, plus the project's named arrangement markers.
-- **Synthra `.obeats`** is the only lossless round-trip (mixer, effects, theme, settings).
+- **Synthra `.synthra`** (formerly `.obeats`) is the only lossless round-trip (mixer, effects, theme, settings).
 - **WAV** is the audio path when devices matter.
 
 ## Fidelity limits

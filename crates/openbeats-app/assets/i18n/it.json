@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — JSON leggibile, con versione",
+  ".synthra — readable JSON, versioned": ".synthra — JSON leggibile, con versione",
   "1/16 note": "nota da 1/16",
   "1/32 note": "nota da 1/32",
   "1/64 note": "nota da 1/64",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "Carica un brano finito come **Riferimento**, allinea la sua loudness e alterna **A / B** durante la riproduzione per confrontare il mix in modo onesto.",
   "Export, stems and interchange": "Esportazione, stem e interscambio",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** esporta WAV e FLAC nell’app, oppure MP3, OGG e M4A con mastering opzionale. **Esporta stem** salva un WAV per canale del mixer in uno `.zip`.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "File ▸ Importa / esporta scambia brani via MIDI e importa progetti Ableton Live e REAPER. **Salva** scrive un progetto `.obeats` leggibile.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "File ▸ Importa / esporta scambia brani via MIDI e importa progetti Ableton Live e REAPER. **Salva** scrive un progetto `.synthra` leggibile.",
   "Settings and updates": "Impostazioni e aggiornamenti",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "Le Impostazioni raccolgono dispositivi audio, ingresso, MIDI, aspetto, temi, lingua, accessibilità e tutte le scorciatoie da tastiera.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "Gli aggiornamenti si installano da soli e non riavviano mai a sessione in corso. La scheda **Changelog** elenca le novità di questa build.",

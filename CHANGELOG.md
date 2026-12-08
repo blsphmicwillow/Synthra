@@ -8,9 +8,15 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 
 - The GPUI app is now the only Synthra. The Tauri shell, the React interface, the browser build and the whole npm toolchain are gone; 1.1.4 is the last release with Tauri installers.
 - Real installers for the GPUI app: a `.deb` and an AppImage on Linux, a per-user setup `.exe` and an `.msi` on Windows, and DMGs for Apple silicon and Intel Macs. The program is now called `synthra`. There is no RPM any more.
-- Coming from the Tauri app: songs saved as `.obeats` files, crash-recovery snapshots and imported media carry over. Songs that only lived in the old Projects list need **File → Save as** in the old app first.
+- Coming from the Tauri app: songs saved as `.obeats` files (they open as they are; saving writes `.synthra`), crash-recovery snapshots and imported media carry over. Songs that only lived in the old Projects list need **File → Save as** in the old app first.
 - The repository's tooling is Rust too: `cargo xtask` checks the docs and the plugin registry, signs update packages and builds the update feed, replacing the Node scripts. The whole project is one Cargo workspace under `crates/`.
 - Installs of the old Tauri app keep their last update feed; they move to the new app by installing it once.
+
+### .synthra project files
+
+- Projects are now saved as `.synthra` files, and Collect & save writes `.synthrapack` bundles. The old `.obeats` and `.obeatspack` names are retired but still open everywhere: File → Open, drag and drop, the Projects list and crash recovery.
+- Saving a song that was opened from an `.obeats` file writes a `.synthra` file next to it and leaves the old file as it was.
+- The installers register `.synthra`, `.synthrapack`, `.obeats` and `.obeatspack` with the system, so double-clicking a project opens it in Synthra.
 
 ### Piano roll tool windows
 

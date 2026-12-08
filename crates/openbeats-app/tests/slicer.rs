@@ -47,7 +47,7 @@ fn finds_hits_and_slices_clips() {
     );
     assert!(split(&clip, 960.0).is_none());
 
-    let mut p = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     p.audio_clips = vec![clip];
