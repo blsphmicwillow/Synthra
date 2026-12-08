@@ -522,5 +522,7 @@
   "Flat": "Plano",
   "Fade away": "Desvanecer",
   "Dip": "Queda",
-  "Pump": "Bombear"
+  "Pump": "Bombear",
+  "On": "Ligado",
+  "Update to build {build}": "Atualizar para a build {build}"
 }

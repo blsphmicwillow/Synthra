@@ -501,6 +501,8 @@ impl Studio {
             let _ = this.update(cx, |s, cx| {
                 s.offer = offer;
                 s.update_checking = false;
+                s.settings.last_update_check = Some(openbeats_app::snapshots::now_ms());
+                let _ = s.settings.save();
                 match &found {
                     Some((version, _)) => {
                         s.status = s.trf(

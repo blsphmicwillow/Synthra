@@ -19,7 +19,7 @@ pub enum Install {
 
 impl Studio {
     /// Downloads, checks and installs the offered build.
-    fn start_install(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn start_install(&mut self, cx: &mut Context<Self>) {
         let Some(offer) = self.offer.clone() else {
             return;
         };
@@ -50,7 +50,7 @@ impl Studio {
 
     /// Snapshots unsaved work (the new build offers to restore it), starts
     /// the new build and quits this one.
-    fn restart_into_update(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn restart_into_update(&mut self, cx: &mut Context<Self>) {
         if let (Some(path), Some(Some(text))) =
             (openbeats_app::recovery::default_path(), self.recovery_job())
         {
@@ -67,7 +67,9 @@ impl Studio {
 
     /// Launch checks: a silent release check and, on Linux, the ALSA bridge.
     pub fn launch_checks(&mut self, cx: &mut Context<Self>) {
-        self.check_updates(true, cx);
+        if self.settings.auto_check_updates {
+            self.check_updates(true, cx);
+        }
         if cfg!(target_os = "linux") && !self.settings.bridge_banner_dismissed {
             let task = cx
                 .background_executor()

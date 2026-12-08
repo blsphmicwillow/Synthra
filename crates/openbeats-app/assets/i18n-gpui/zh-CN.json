@@ -522,5 +522,7 @@
   "Flat": "平直",
   "Fade away": "渐弱",
   "Dip": "下沉",
-  "Pump": "泵感"
+  "Pump": "泵感",
+  "On": "开",
+  "Update to build {build}": "更新到构建 {build}"
 }

@@ -84,6 +84,9 @@ We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, 
 
 - Menus look the same everywhere again: the menu bar, right-click menus and dropdowns share one frame with a light border and a shadow, square corners, 24 px rows and a muted selection bar on hover, as in the old app. Before, some menus had rounded corners and a solid accent bar, and they blended into the panels behind them. Menus also stay inside the window near its edges.
 - The theme picker in Settings is the old grid again: equal-width cards with a full-width colour strip, instead of cards sized by their names.
+- The colour editor's swatches are the old rainbow wheels again, with the colour as a dot in the middle, instead of a plain circle with a white ring that made every colour look white. Clicking a wheel opens a colour wheel: click it for hue and saturation, and the strip below it for brightness.
+- Settings has its Updates page back: the installed version, when Synthra last checked, a switch for the automatic check at launch, and buttons to check now, install or restart into an update, and open the changelog. With the switch off, Synthra never contacts GitHub on its own.
+- In Settings ▸ Workflow, the Autosave and knob-dragging buttons no longer run off the right edge: long descriptions now wrap instead of pushing the buttons out.
 - The Changelog and History tabs scroll again: their page was stretched to the panel's height, so long release notes ran off the bottom with nothing to scroll.
 - Release builds on `main` stopped publishing installers and updates after the switch to GPUI: the Linux package check looked for paths in a form cargo-packager does not write, and a `grep -q` early exit broke its pipeline. Both are fixed, and the check was run against freshly built packages.
 - The piano roll opens on the channel's notes instead of the top of the keyboard, so a drum channel no longer looks empty.

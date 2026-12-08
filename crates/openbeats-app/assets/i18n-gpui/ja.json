@@ -522,5 +522,7 @@
   "Flat": "フラット",
   "Fade away": "フェードアウト",
   "Dip": "ディップ",
-  "Pump": "ポンプ"
+  "Pump": "ポンプ",
+  "On": "オン",
+  "Update to build {build}": "ビルド {build} に更新"
 }

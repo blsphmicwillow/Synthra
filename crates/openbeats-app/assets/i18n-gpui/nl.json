@@ -522,5 +522,7 @@
   "Flat": "Vlak",
   "Fade away": "Wegsterven",
   "Dip": "Dip",
-  "Pump": "Pompen"
+  "Pump": "Pompen",
+  "On": "Aan",
+  "Update to build {build}": "Bijwerken naar build {build}"
 }

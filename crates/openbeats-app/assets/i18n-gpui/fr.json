@@ -522,5 +522,7 @@
   "Flat": "Plat",
   "Fade away": "Disparaître",
   "Dip": "Creux",
-  "Pump": "Pompage"
+  "Pump": "Pompage",
+  "On": "Activé",
+  "Update to build {build}": "Mettre à jour vers le build {build}"
 }

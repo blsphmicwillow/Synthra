@@ -62,6 +62,8 @@ pub enum Menu {
     SessionQuantize,
     SessionFollow(usize, usize),
     Language,
+    /// Settings ▸ Appearance: the colour wheel for one "My theme" colour.
+    ThemeColour(usize),
 }
 
 impl Studio {

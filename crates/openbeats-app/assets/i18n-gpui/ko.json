@@ -522,5 +522,7 @@
   "Flat": "평탄",
   "Fade away": "사라짐",
   "Dip": "딥",
-  "Pump": "펌프"
+  "Pump": "펌프",
+  "On": "켬",
+  "Update to build {build}": "빌드 {build}(으)로 업데이트"
 }

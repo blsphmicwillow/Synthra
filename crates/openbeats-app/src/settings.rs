@@ -47,6 +47,11 @@ pub struct Settings {
     pub bridge_banner_dismissed: bool,
     /// Which side the Browser and Channel rack panels sit on.
     pub dock: Dock,
+    /// Check for a newer build at launch (Settings ▸ Updates). Off means the
+    /// app never contacts GitHub on its own.
+    pub auto_check_updates: bool,
+    /// When the last check finished, in milliseconds since the epoch.
+    pub last_update_check: Option<u64>,
 }
 
 /// Where the side panels are docked (View menu). Both default to the left,
@@ -82,6 +87,8 @@ impl Default for Settings {
             dismissed_update: None,
             bridge_banner_dismissed: false,
             dock: Dock::default(),
+            auto_check_updates: true,
+            last_update_check: None,
         }
     }
 }

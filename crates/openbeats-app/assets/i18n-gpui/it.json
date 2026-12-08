@@ -522,5 +522,7 @@
   "Flat": "Piatto",
   "Fade away": "Svanire",
   "Dip": "Avvallamento",
-  "Pump": "Pompaggio"
+  "Pump": "Pompaggio",
+  "On": "Attivo",
+  "Update to build {build}": "Aggiorna alla build {build}"
 }

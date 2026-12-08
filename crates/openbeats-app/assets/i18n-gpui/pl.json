@@ -522,5 +522,7 @@
   "Flat": "Płasko",
   "Fade away": "Wygaszenie",
   "Dip": "Spadek",
-  "Pump": "Pompowanie"
+  "Pump": "Pompowanie",
+  "On": "Wł.",
+  "Update to build {build}": "Zaktualizuj do kompilacji {build}"
 }
