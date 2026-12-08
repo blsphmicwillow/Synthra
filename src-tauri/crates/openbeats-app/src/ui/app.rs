@@ -94,6 +94,8 @@ pub enum ValueTarget {
     ClapParam(u32, String, u32),
     /// A tool setting that is not part of the project (no undo step).
     Ui(&'static str),
+    /// A control in the open piano roll tool window.
+    RollTool(&'static str),
 }
 
 /// A channel's tone/envelope/root field by name (`ValueTarget::ChannelParam`).
@@ -425,6 +427,8 @@ pub struct Studio {
     /// Strips still to freeze after the current one (folder freeze).
     pub freeze_queue: Vec<u32>,
     pub ui_values: std::collections::HashMap<&'static str, f64>,
+    /// The open piano roll tool window, if any.
+    pub tool_window: Option<super::tool_window::ToolWindow>,
     pub selected_audio: Option<String>,
     /// A clip process is rendering.
     pub processing: bool,
@@ -563,6 +567,7 @@ impl Studio {
             freezing: None,
             freeze_queue: Vec::new(),
             ui_values: Default::default(),
+            tool_window: None,
             selected_audio: None,
             processing: false,
             spectral: None,
@@ -1180,6 +1185,7 @@ impl Studio {
                 .unwrap_or(0.0),
             ValueTarget::MasterGain => p.master_gain,
             ValueTarget::Ui(k) => self.ui_value(k),
+            ValueTarget::RollTool(k) => self.tool_value(k),
             ValueTarget::Bpm => p.bpm,
             ValueTarget::Swing => p.swing,
             ValueTarget::EffectParam(strip, fx, key) => p
@@ -1223,6 +1229,10 @@ impl Studio {
             cx.notify();
             return;
         }
+        if let ValueTarget::RollTool(k) = target {
+            self.set_tool_value(k, v, cx);
+            return;
+        }
         let key = format!("{target:?}");
         let v = match &target {
             ValueTarget::ClapParam(strip, plugin, id) => {
@@ -1257,7 +1267,7 @@ impl Studio {
                 }
             }
             ValueTarget::MasterGain => p.master_gain = v,
-            ValueTarget::Ui(_) => {}
+            ValueTarget::Ui(_) | ValueTarget::RollTool(_) => {}
             ValueTarget::Bpm => p.bpm = v.round(),
             ValueTarget::Swing => p.swing = v,
             ValueTarget::EffectParam(strip, fx, key) => p.set_effect_param(strip, &fx, &key, v),

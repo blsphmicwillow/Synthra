@@ -1204,6 +1204,9 @@ impl Studio {
                 )
             })
             .when(self.show_help, |d| d.child(self.render_help(cx)))
+            .when(self.tool_window.is_some(), |d| {
+                d.child(self.render_tool_window(cx))
+            })
             .when(self.export_draft.is_some(), |d| {
                 d.child(self.render_export(cx))
             })

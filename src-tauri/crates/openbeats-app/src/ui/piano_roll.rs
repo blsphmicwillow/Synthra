@@ -19,7 +19,7 @@ use gpui::{
     SharedString, Window,
 };
 use openbeats_app::model::{Note, STEPS_PER_BAR};
-use openbeats_app::note_tools::{self as tools, ArpMode, Articulation, Ids, Thin, Wave, SCALES};
+use openbeats_app::note_tools::{self as tools, Ids, SCALES};
 
 /// Keyboard column width (`.pr-keys`).
 pub const KEY_W: f32 = 70.0;
@@ -465,7 +465,7 @@ impl Studio {
     // ---- Note tools ----
 
     /// The live selection, or every note of the channel when none is selected.
-    fn roll_targets(&self, channel: &str) -> Ids {
+    pub(crate) fn roll_targets(&self, channel: &str) -> Ids {
         let notes = self.project.notes(channel);
         let live: Ids = notes
             .iter()
@@ -660,14 +660,16 @@ impl Studio {
             }
         };
         let items: Vec<gpui::AnyElement> = vec![
-            head("Quantize"),
-            row("q100", "Quantize starts (100%)", true, |t, cx| {
+            head("Quick"),
+            row("q100", "Quick quantize", false, |t, cx| {
                 let g = t.last_note_len.max(0.25);
                 t.run_tool("Notes quantized", cx, |n, i| tools::quantize(n, i, g, 1.0))
             }),
-            row("q50", "Quantize starts (50%)", true, |t, cx| {
-                let g = t.last_note_len.max(0.25);
-                t.run_tool("Notes quantized", cx, |n, i| tools::quantize(n, i, g, 0.5))
+            row("legato", "Quick legato", false, |t, cx| {
+                t.run_tool("Legato applied", cx, tools::legato)
+            }),
+            row("glue", "Glue", false, |t, cx| {
+                t.run_tool("Notes glued", cx, tools::glue)
             }),
             row("humanize", "Humanize", false, |t, cx| {
                 t.run_tool("Notes humanized", cx, |n, i| {
@@ -684,67 +686,19 @@ impl Studio {
                     cx.notify();
                 },
             ),
-            sep(),
-            row("sel-all", "Select all", false, |t, cx| {
-                if let Some(ch) = t.selected_channel() {
-                    t.selection = t.project.notes(&ch).iter().map(|n| n.id.clone()).collect();
-                    cx.notify();
-                }
-            }),
-            row("legato", "Legato", false, |t, cx| {
-                t.run_tool("Legato applied", cx, tools::legato)
-            }),
-            row("chop", "Chop", false, |t, cx| {
-                let g = t.last_note_len.max(0.25);
-                t.run_tool("Notes chopped", cx, |n, i| tools::chop(n, i, g))
-            }),
-            row("glue", "Glue", false, |t, cx| {
-                t.run_tool("Notes glued", cx, tools::glue)
-            }),
-            sep(),
-            row("strum", "Strum", false, |t, cx| {
-                t.run_tool("Chords strummed", cx, |n, i| tools::strum(n, i, 0.25))
-            }),
-            head("Arpeggiate"),
-            row("arp-up", "Up", true, |t, cx| {
-                t.run_tool("Chords arpeggiated", cx, |n, i| {
-                    tools::arpeggiate(n, i, ArpMode::Up, 1.0)
-                })
-            }),
-            row("arp-down", "Down", true, |t, cx| {
-                t.run_tool("Chords arpeggiated", cx, |n, i| {
-                    tools::arpeggiate(n, i, ArpMode::Down, 1.0)
-                })
-            }),
-            row("arp-updown", "Up and down", true, |t, cx| {
-                t.run_tool("Chords arpeggiated", cx, |n, i| {
-                    tools::arpeggiate(n, i, ArpMode::UpDown, 1.0)
-                })
-            }),
-            sep(),
-            row("flip-h", "Flip horizontally", false, |t, cx| {
-                t.run_tool("Notes flipped", cx, tools::flip_time)
-            }),
-            row("flip-v", "Flip vertically", false, |t, cx| {
-                t.run_tool("Notes flipped", cx, tools::flip_pitch)
-            }),
-            head("Velocity ramp"),
-            row("ramp-up", "Soft to loud", true, |t, cx| {
-                t.run_tool("Velocity ramp applied", cx, |n, i| {
-                    tools::velocity_ramp(n, i, 0.3, 1.0)
-                })
-            }),
-            row("ramp-down", "Loud to soft", true, |t, cx| {
-                t.run_tool("Velocity ramp applied", cx, |n, i| {
-                    tools::velocity_ramp(n, i, 1.0, 0.3)
-                })
-            }),
             row("snap-scale", "Snap to scale", false, |t, cx| {
                 let (root, iv) = (t.scale_root, SCALES[t.scale].1);
                 if !iv.is_empty() {
                     t.run_tool("Notes moved into the scale", cx, |n, i| {
                         tools::snap_to_scale(n, i, root, iv)
                     })
+                }
+            }),
+            sep(),
+            row("sel-all", "Select all", false, |t, cx| {
+                if let Some(ch) = t.selected_channel() {
+                    t.selection = t.project.notes(&ch).iter().map(|n| n.id.clone()).collect();
+                    cx.notify();
                 }
             }),
             row("dup", "Duplicate", false, |t, cx| {
@@ -766,70 +720,16 @@ impl Studio {
                 },
             ),
         ];
-        let more: Vec<gpui::AnyElement> = vec![
-            row("flam", "Flam", false, |t, cx| {
-                t.run_tool("Flams added", cx, |n, i| tools::flam(n, i, 0.25, 0.55))
-            }),
-            row("fold", "Fold into two octaves", false, |t, cx| {
-                let lo = 48 + t.scale_root.rem_euclid(12);
-                t.run_tool("Notes folded into range", cx, |n, i| {
-                    tools::fold_to_range(n, i, lo, lo + 23)
-                })
-            }),
-            head("Shape velocity"),
-            row("wv-sine", "Sine wave", true, |t, cx| {
-                t.run_tool("Velocity shaped", cx, |n, i| {
-                    tools::shape_velocity(n, i, Wave::Sine, 2.0, 0.35, 1.0)
-                })
-            }),
-            row("wv-tri", "Triangle wave", true, |t, cx| {
-                t.run_tool("Velocity shaped", cx, |n, i| {
-                    tools::shape_velocity(n, i, Wave::Triangle, 2.0, 0.35, 1.0)
-                })
-            }),
-            row("wv-saw", "Rising saw", true, |t, cx| {
-                t.run_tool("Velocity shaped", cx, |n, i| {
-                    tools::shape_velocity(n, i, Wave::Saw, 1.0, 0.3, 1.0)
-                })
-            }),
-            row("wv-sq", "Square (loud, soft)", true, |t, cx| {
-                t.run_tool("Velocity shaped", cx, |n, i| {
-                    tools::shape_velocity(n, i, Wave::Square, 4.0, 0.45, 1.0)
-                })
-            }),
-            head("Thin out"),
-            row("th-half", "Keep every other note", true, |t, cx| {
-                t.run_tool("Notes thinned out", cx, |n, i| {
-                    tools::thin_out(n, i, Thin::Half)
-                })
-            }),
-            row("th-third", "Drop every third note", true, |t, cx| {
-                t.run_tool("Notes thinned out", cx, |n, i| {
-                    tools::thin_out(n, i, Thin::DropThird)
-                })
-            }),
-            row("th-double", "Double each note", true, |t, cx| {
-                t.run_tool("Notes doubled", cx, |n, i| {
-                    tools::thin_out(n, i, Thin::Double)
-                })
-            }),
-            head("Articulate"),
-            row("ar-stac", "Staccato", true, |t, cx| {
-                t.run_tool("Articulation applied", cx, |n, i| {
-                    tools::articulate(n, i, Articulation::Staccato)
-                })
-            }),
-            row("ar-ten", "Tenuto", true, |t, cx| {
-                t.run_tool("Articulation applied", cx, |n, i| {
-                    tools::articulate(n, i, Articulation::Tenuto)
-                })
-            }),
-            row("ar-acc", "Accent the beats", true, |t, cx| {
-                t.run_tool("Articulation applied", cx, |n, i| {
-                    tools::articulate(n, i, Articulation::Accents)
-                })
-            }),
-        ];
+        let mut more: Vec<gpui::AnyElement> = vec![head("Tool windows")];
+        for (id, label, tool) in openbeats_app::roll_tools::MENU {
+            more.push(Self::menu_row(
+                id,
+                self.tr(label),
+                false,
+                cx,
+                move |this, cx| this.open_tool_window(tool, cx),
+            ));
+        }
         let both = div()
             .flex()
             .child(div().flex().flex_col().min_w(px(180.)).children(items))
@@ -852,10 +752,6 @@ impl Studio {
         all.extend(notes);
         self.edit(None, cx, |p| p.set_notes(&channel, all));
         self.status = self.tr(done);
-    }
-
-    fn seed() -> u64 {
-        (jitter()() * u32::MAX as f64) as u64
     }
 
     /// Generate ▾: notes made for you in the current key.
@@ -889,55 +785,18 @@ impl Studio {
         fn steps(t: &Studio) -> f64 {
             t.project.pattern_steps(&t.project.current_pattern).max(16) as f64
         }
-        fn riff(t: &mut Studio, cx: &mut Context<Studio>, rhythm: u8) {
-            let bars = (steps(t) / 16.0).clamp(1.0, 8.0) as u8;
-            let n = tools::riff(
-                t.scale_root,
-                SCALES[t.scale].1,
-                bars,
-                rhythm,
-                4,
-                Studio::seed() as u32,
-            );
-            t.add_generated(n, "Riff added", cx);
-        }
         fn chords(t: &mut Studio, cx: &mut Context<Studio>, style: &str) {
             let bars = (steps(t) / 16.0).clamp(1.0, 8.0) as usize;
             let n = tools::progression(t.scale_root, SCALES[t.scale].1, style, bars, 3);
             t.add_generated(n, "Chord progression added", cx);
         }
         let items: Vec<gpui::AnyElement> = vec![
-            head("Dice"),
-            row("dice-sparse", "Sparse random notes", |t, cx| {
-                let n = tools::dice(&tools::DiceOptions {
-                    steps: steps(t),
-                    grid: t.last_note_len.max(1.0),
-                    density: 0.3,
-                    low: 57,
-                    range: 14,
-                    root: t.scale_root,
-                    scale: SCALES[t.scale].1,
-                    seed: Studio::seed(),
-                });
-                t.add_generated(n, "Random notes added", cx)
+            row("dice", "Randomizer…", |t, cx| {
+                t.open_tool_window(openbeats_app::roll_tools::Tool::Dice, cx)
             }),
-            row("dice-busy", "Busy random notes", |t, cx| {
-                let n = tools::dice(&tools::DiceOptions {
-                    steps: steps(t),
-                    grid: t.last_note_len.max(0.5),
-                    density: 0.7,
-                    low: 57,
-                    range: 14,
-                    root: t.scale_root,
-                    scale: SCALES[t.scale].1,
-                    seed: Studio::seed(),
-                });
-                t.add_generated(n, "Random notes added", cx)
+            row("riff", "Riff maker…", |t, cx| {
+                t.open_tool_window(openbeats_app::roll_tools::Tool::Riff, cx)
             }),
-            head("Riff maker"),
-            row("riff-straight", "Straight eighths", |t, cx| riff(t, cx, 0)),
-            row("riff-sync", "Syncopated", |t, cx| riff(t, cx, 1)),
-            row("riff-long", "Long notes", |t, cx| riff(t, cx, 2)),
             head("Chord progression"),
             row("prog-pop", "Pop", |t, cx| chords(t, cx, "pop")),
             row("prog-jazz", "Jazz", |t, cx| chords(t, cx, "jazz")),

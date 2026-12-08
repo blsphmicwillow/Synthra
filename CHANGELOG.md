@@ -5,6 +5,12 @@ Released versions are mirrored by hand in `src/lib/changelog.ts` (bump `APP_VERS
 
 ## Unreleased
 
+### Piano roll tool windows
+
+- Every piano roll tool now opens its own small window, laid out like a hardware panel: knobs, switches and pickers in titled sections, presets in the title bar, and Reset and Accept at the bottom. The roll previews every turn of a knob; Accept keeps the result as one undo step and ✕ puts the notes back.
+- Thirteen windows: Quantizer (start, sensitivity, duration and how ends move), Chopper (five chop patterns, absolute or per note, decay), Arpeggiator (four directions, up to four octaves, range pattern, gate), Strum (time, velocity and end with tension curves, alternating direction), Flam (time, velocity, up to four strokes, before or after), Articulate, Thin out (period, remove every, time distortion, stretch to compensate), Fit to range (key, scale, snap direction and a keyboard to pick the range), Mirror, Scale levels, LFO (start and end settings, four shapes, phase), Randomizer and Riff maker (melody, chords, arpeggio, mirror, levels, articulation and key in one window, with Throw dice).
+- Tools ▾ now lists quick one-click actions on the left and the tool windows on the right; Generate ▾ opens the Randomizer and Riff maker windows.
+
 ### Fixes
 
 - The piano roll opens on the channel's notes instead of the top of the keyboard, so a drum channel no longer looks empty.
