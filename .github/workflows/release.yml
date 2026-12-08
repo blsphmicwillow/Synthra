@@ -8,6 +8,14 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: >-
+          Refresh an existing release (for example v1.1.4) with installers
+          built from this run's commit: its files are replaced and its notes
+          rewritten from CHANGELOG.md. Leave empty for a plain build.
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -336,6 +344,7 @@ jobs:
             . "$HOME/.cargo/env"
             OPENBEATS_BUILD=${{ github.run_number }} \
               cargo build --release --locked -p openbeats-app
+            file target/release/synthra | tee /dev/stderr | grep -q "FreeBSD"
             version="$(cargo run -q -p xtask -- version)"
             name="synthra_${version}_freebsd-x86_64"
             mkdir -p "dist/$name"
@@ -428,9 +437,13 @@ jobs:
     name: Attach installers to GitHub Release
     # FreeBSD is attached when it built; a failure there does not hold back
     # the Linux, Windows and macOS installers.
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' }}
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success' &&
+      (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '') }}
     needs: [build, freebsd]
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
       - name: Download all platform installers
         uses: actions/download-artifact@v4
@@ -460,7 +473,9 @@ jobs:
 
       - name: Write release notes
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ env.RELEASE_TAG }}
+          # A refresh links to the commit it was built from, not the tag's.
+          REF: ${{ inputs.release_tag != '' && github.sha || env.RELEASE_TAG }}
         run: |
           set -euo pipefail
           version="${TAG#v}"
@@ -517,13 +532,13 @@ jobs:
             reports `InvalidExe`, install FUSE 3 or run with
             `--appimage-extract-and-run`.
 
-          Full notes: [CHANGELOG.md](https://github.com/blsphmicwillow/Synthra/blob/$TAG/CHANGELOG.md).
-          Install help: [docs/INSTALL.md](https://github.com/blsphmicwillow/Synthra/blob/$TAG/docs/INSTALL.md).
+          Full notes: [CHANGELOG.md](https://github.com/blsphmicwillow/Synthra/blob/$REF/CHANGELOG.md).
+          Install help: [docs/INSTALL.md](https://github.com/blsphmicwillow/Synthra/blob/$REF/docs/INSTALL.md).
           NOTES
           # Fill in the tag and splice the changelog section into the template.
           {
             while IFS= read -r line; do
-              if [ "$line" = "__CHANGES__" ]; then cat intro.md; else printf '%s\n' "${line//\$TAG/$TAG}"; fi
+              if [ "$line" = "__CHANGES__" ]; then cat intro.md; else line="${line//\$REF/$REF}"; printf '%s\n' "${line//\$TAG/$TAG}"; fi
             done < template.md
           } > release-notes.md
           cat release-notes.md
@@ -531,14 +546,33 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Synthra ${{ github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Synthra ${{ env.RELEASE_TAG }}
           body_path: release-notes.md
           files: release-files/*
           fail_on_unmatched_files: true
           # A tag with a dash (v1.1.0-rc1) must never publish as a stable
           # release: /releases/latest would start offering it to everyone.
           draft: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # A refresh replaces the release's files: anything the new build did
+      # not produce (an earlier build's installers, the retired Tauri app's)
+      # is removed once the new files are up, so it cannot be downloaded by
+      # mistake.
+      - name: Remove files the new build did not produce (refresh only)
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | while read -r asset; do
+            if [ ! -e "release-files/$asset" ]; then
+              echo "Removing $asset"
+              gh release delete-asset "$RELEASE_TAG" "$asset" --yes
+            fi
+          done
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name'

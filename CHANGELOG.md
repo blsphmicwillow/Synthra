@@ -14,6 +14,10 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - The repository's tooling is Rust too: `cargo xtask` checks the docs and the plugin registry, signs update packages and builds the update feed, replacing the Node scripts. The whole project is one Cargo workspace under `crates/`.
 - Installs of the old Tauri app (the first 1.1.4 builds) update to the new app by themselves through the update they already check for: the Windows setup or MSI, the macOS app, the AppImage or the deb, whichever they were installed with. RPM installs are the exception and need the AppImage or deb installed by hand.
 
+### FreeBSD
+
+- A FreeBSD build for x86_64: a tarball you unpack and run, for FreeBSD 14 or newer with a Vulkan-capable GPU driver. It has no automatic updates, no MIDI keyboard input and no CLAP plugin hosting yet. See docs/INSTALL.md.
+
 ### .synthra project files
 
 - Projects are now saved as `.synthra` files, and Collect & save writes `.synthrapack` bundles. The old `.obeats` and `.obeatspack` names are retired but still open everywhere: File → Open, drag and drop, the Projects list and crash recovery.
