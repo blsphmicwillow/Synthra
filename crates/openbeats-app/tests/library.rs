@@ -102,3 +102,23 @@ fn release_check_compares_versions_like_the_web() {
 fn a_too_short_suggestion_is_refused_before_anything_is_sent() {
     assert!(openbeats_app::library::send_suggestion("  ok ").is_err());
 }
+
+#[test]
+fn panel_docking_is_kept_in_settings_and_layouts_and_old_files_still_load() {
+    use openbeats_app::settings::{Dock, Settings};
+    // A settings file from before docking existed: panels stay on the left.
+    let old: Settings = serde_json::from_str(r#"{"language": "en", "theme": "slate"}"#).unwrap();
+    assert_eq!(old.dock, Dock::default());
+    assert!(!old.dock.browser_right && !old.dock.rack_right && !old.dock.rack_hidden);
+
+    let mut s = Settings::default();
+    s.dock.browser_right = true;
+    s.dock.rack_hidden = true;
+    let back: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+    assert_eq!(back.dock, s.dock);
+
+    // Layouts saved before docking have none and leave the current one alone.
+    let layout: openbeats_app::library::WorkspaceLayout =
+        serde_json::from_str(r#"{"id": "lay_1", "name": "Mix", "tab": "mixer"}"#).unwrap();
+    assert_eq!(layout.dock, None);
+}
