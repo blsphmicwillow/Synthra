@@ -487,5 +487,7 @@
   "Standard tuning (now {name})": "Accordatura standard (ora {name})",
   "Channel back to standard tuning": "Il canale torna all'accordatura standard",
   "Channel tuned to {name}": "Canale accordato su {name}",
-  "Could not read that tuning: {error}": "Impossibile leggere questa accordatura: {error}"
+  "Could not read that tuning: {error}": "Impossibile leggere questa accordatura: {error}",
+  "Brought {count} songs over from the old Synthra's Projects list": "{count} brani recuperati dall'elenco progetti del vecchio Synthra",
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} brani recuperati dal vecchio Synthra; questi non sono leggibili: {names}"
 }

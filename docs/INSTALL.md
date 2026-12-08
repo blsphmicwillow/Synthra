@@ -30,10 +30,11 @@ No account or internet connection is required.
 > GPUI app: `synthra_<version>_amd64.deb` (installs `/usr/bin/synthra`),
 > `synthra_<version>_x86_64.AppImage`, a per-user Windows setup `.exe` and an
 > `.msi`, and macOS DMGs. There is no RPM after 1.1.4. Coming from the Tauri
-> app: songs saved as `.obeats` files (they open as they are; saving writes
-> the new `.synthra` format), crash-recovery snapshots and imported media
-> carry over; songs that lived only in the old Projects list need
-> **File → Save as** in the old app first.
+> app: installs of it update to the new app by themselves (RPM installs
+> excepted: install the AppImage or deb by hand). The old Projects list is
+> copied into the new one on first launch, and `.obeats` files (they open as
+> they are; saving writes the new `.synthra` format), crash-recovery snapshots
+> and imported media carry over.
 
 ## Verify downloads
 

@@ -81,5 +81,10 @@ files = { "../target/stage/openbeats-clap-helper" = "usr/lib/openbeats/openbeats
 # administrator rights.
 installer-mode = "currentUser"
 
+[wix]
+# cargo-packager's template with the retired Tauri app's upgrade code, so this
+# MSI replaces an MSI install of that app; see the comment in the file.
+template = "windows/main.wxs"
+
 [macos]
 minimum-system-version = "11.0"

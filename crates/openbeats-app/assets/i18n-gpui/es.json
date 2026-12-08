@@ -487,5 +487,7 @@
   "Standard tuning (now {name})": "Afinación estándar (ahora {name})",
   "Channel back to standard tuning": "El canal vuelve a la afinación estándar",
   "Channel tuned to {name}": "Canal afinado en {name}",
-  "Could not read that tuning: {error}": "No se pudo leer esa afinación: {error}"
+  "Could not read that tuning: {error}": "No se pudo leer esa afinación: {error}",
+  "Brought {count} songs over from the old Synthra's Projects list": "Se trajeron {count} canciones de la lista de proyectos del Synthra anterior",
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "Se trajeron {count} canciones del Synthra anterior; estas no se pudieron leer: {names}"
 }

@@ -487,5 +487,7 @@
   "Standard tuning (now {name})": "Strój standardowy (teraz {name})",
   "Channel back to standard tuning": "Kanał wrócił do stroju standardowego",
   "Channel tuned to {name}": "Kanał nastrojony na {name}",
-  "Could not read that tuning: {error}": "Nie udało się odczytać tego stroju: {error}"
+  "Could not read that tuning: {error}": "Nie udało się odczytać tego stroju: {error}",
+  "Brought {count} songs over from the old Synthra's Projects list": "Przeniesiono {count} utworów z listy projektów starego Synthra",
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "Przeniesiono {count} utworów ze starego Synthra; tych nie udało się odczytać: {names}"
 }

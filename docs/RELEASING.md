@@ -112,10 +112,35 @@ The feed's version comes from `crates/openbeats-app/Cargo.toml` (`cargo xtask
 version`). Each publish keeps the two previous builds' packages, so a download
 that started against an older feed still completes.
 
-The retired Tauri app read `latest.json` from the same release. It is no longer
-written: it stays at the last Tauri build, together with the packages it names,
-so those installs keep a working (final) update check and their users install
-the new app by hand.
+### Moving installs of the retired Tauri app
+
+The retired Tauri app reads `latest.json` from the same release, and its
+updater can only install its own formats. So each build also publishes this
+app's installers in those formats, as `synthra-bridge-<target>.<ext>`, and
+`cargo xtask feed` writes `latest.json` naming them:
+
+| Old app's target | Gets |
+| --- | --- |
+| `windows-x86_64-nsis` (and bare `windows-x86_64`) | the per-user setup `.exe`, run with `/P /UPDATE /R`, which cargo-packager's installer understands |
+| `windows-x86_64-msi` | the `.msi`; `packaging/windows/main.wxs` gives it the old MSI's upgrade code, so it replaces the old install |
+| `darwin-aarch64-app`, `darwin-x86_64-app` (and bare keys) | a `.tar.gz` of `Synthra.app`, swapped in for the old bundle |
+| `linux-x86_64-appimage` | the AppImage, written over the old one |
+| `linux-x86_64-deb` | the `.deb` (same package name, `synthra`), installed with `pkexec dpkg -i` |
+
+There is no entry for RPM installs (or a bare `linux-x86_64`): there is no RPM
+of this app, and the old updater would fail to install anything else on every
+launch. Those users install the AppImage or deb by hand.
+
+The feed is `<version>+build.<run number>`, the same as `latest-gpui.json`.
+The old app takes a higher build of the same version as newer, and the bridge
+signatures carry that version in their trusted comment (`cargo xtask sign
+--app-version`), which the old app checks.
+
+The old app kept its Projects list inside its web view. On first launch this
+app copies it into its own library (`crates/openbeats-app/src/old_app`): it
+reads WebKit's SQLite localStorage on Linux and macOS and WebView2's LevelDB
+on Windows, read-only, once. On Windows it also removes the old
+`openbeats.exe` the update leaves beside `synthra.exe`.
 
 Packages are signed with `cargo xtask sign`, a Rust port of the Tauri signer
 that reads the same secrets and writes the same `.sig` format. It refuses to

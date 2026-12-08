@@ -223,10 +223,13 @@ jobs:
           test -n "$deb" || { echo '::error::No deb was produced'; exit 1; }
           test "$(dpkg-deb -f "$deb" Version)" = "$version"
           test "$(dpkg-deb -f "$deb" Package)" = synthra
-          dpkg-deb -f "$deb" Depends | grep -Fq 'pipewire-alsa | libasound2-plugins'
-          dpkg-deb -c "$deb" | grep -q './usr/bin/synthra$'
-          dpkg-deb -c "$deb" | grep -q './usr/lib/openbeats/openbeats-clap-helper$'
-          dpkg-deb -c "$deb" | grep -q './usr/share/mime/packages/synthra.xml$'
+          grep -Fq 'pipewire-alsa | libasound2-plugins' <<<"$(dpkg-deb -f "$deb" Depends)"
+          # List once: grep -q stops reading early, and with pipefail the
+          # broken pipe it leaves dpkg-deb with fails the step.
+          files="$(dpkg-deb -c "$deb")"
+          grep -Eq ' (\./)?usr/bin/synthra$' <<<"$files"
+          grep -Eq ' (\./)?usr/lib/openbeats/openbeats-clap-helper$' <<<"$files"
+          grep -Eq ' (\./)?usr/share/mime/packages/synthra.xml$' <<<"$files"
           dpkg-deb -x "$deb" "$RUNNER_TEMP/debx" && grep -q '^MimeType=application/x-synthra-project' "$RUNNER_TEMP"/debx/usr/share/applications/*.desktop
           appimage="$(find dist -name '*.AppImage' -print -quit)"
           test -n "$appimage" && chmod +x "$appimage"
@@ -234,7 +237,7 @@ jobs:
           (cd "$work" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
           test -x "$work/squashfs-root/usr/bin/synthra"
           test -x "$work/squashfs-root/usr/lib/openbeats/openbeats-clap-helper"
-          if find "$work/squashfs-root" -iname 'libfuse*' -print -quit | grep -q .; then
+          if [ -n "$(find "$work/squashfs-root" -iname 'libfuse*' -print -quit)" ]; then
             echo '::error::The AppImage must not bundle FUSE; it uses the host runtime'
             exit 1
           fi
@@ -261,9 +264,40 @@ jobs:
           mkdir -p update
           pkg="update/synthra-gpui-${{ matrix.key }}.gz"
           gzip -9 -c "$exe" > "$pkg"
+          # Installs of the retired Tauri app update from latest.json, and its
+          # updater installs only its own formats: the NSIS or MSI installer,
+          # a tar.gz of the .app, the AppImage or the deb. These are this
+          # app's installers in those formats, so those installs move here by
+          # themselves (cargo xtask feed; docs/RELEASING.md).
+          bridge=()
+          case "${{ runner.os }}" in
+            Windows)
+              setup="$(find target/packages -maxdepth 1 -name '*-setup.exe' -print -quit)"
+              msi="$(find target/packages -maxdepth 1 -name '*.msi' -print -quit)"
+              cp "$setup" update/synthra-bridge-windows-x86_64-nsis.exe
+              cp "$msi" update/synthra-bridge-windows-x86_64-msi.msi
+              bridge+=(update/synthra-bridge-windows-x86_64-nsis.exe update/synthra-bridge-windows-x86_64-msi.msi)
+              ;;
+            macOS)
+              app="$(find target/packages -maxdepth 1 -name '*.app' -print -quit)"
+              # The updater swaps in the archive's top folder as the new bundle.
+              COPYFILE_DISABLE=1 tar -czf "update/synthra-bridge-${{ matrix.key }}-app.tar.gz" \
+                -C "$(dirname "$app")" "$(basename "$app")"
+              bridge+=("update/synthra-bridge-${{ matrix.key }}-app.tar.gz")
+              ;;
+            Linux)
+              cp "$(find target/packages -maxdepth 1 -name '*.AppImage' -print -quit)" update/synthra-bridge-linux-x86_64-appimage.AppImage
+              cp "$(find target/packages -maxdepth 1 -name '*.deb' -print -quit)" update/synthra-bridge-linux-x86_64-deb.deb
+              bridge+=(update/synthra-bridge-linux-x86_64-appimage.AppImage update/synthra-bridge-linux-x86_64-deb.deb)
+              ;;
+          esac
           if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
             cargo xtask sign "$pkg"
             test -s "$pkg.sig"
+            # The old app reads the version from the signature and refuses
+            # one older than itself.
+            cargo xtask sign "${bridge[@]}" --app-version "$(cargo xtask version)+build.${{ github.run_number }}"
+            for f in "${bridge[@]}"; do test -s "$f.sig"; done
           else
             echo "::notice title=Unsigned update::Set the TAURI_SIGNING_PRIVATE_KEY secret to publish signed updates (docs/RELEASING.md)."
           fi
@@ -306,8 +340,8 @@ jobs:
           path: update
           merge-multiple: true
 
-      # All four platforms or none: the feed never names a missing package.
-      - name: Build latest-gpui.json
+      # All platforms or none: a feed never names a missing package.
+      - name: Build latest-gpui.json and latest.json
         if: steps.gate.outputs.publish == 'true'
         run: |
           set -euo pipefail
@@ -316,12 +350,13 @@ jobs:
             --build "${{ github.run_number }}" --out feed \
             --notes "Synthra $version, build ${{ github.run_number }} (${GITHUB_SHA::7})"
           cat feed/latest-gpui.json
+          test -s feed/latest.json
+          cat feed/latest.json
 
-      # Packages first, the feed last, so it never names a missing file. Older
-      # packages are pruned two builds later: a client that fetched the
-      # previous feed may still be downloading one of them. latest.json (the
-      # retired Tauri app's feed) and the packages it names are left as they
-      # are, so those installs keep a working, if final, update check.
+      # Packages first, the feeds last, so they never name a missing file.
+      # Older packages are pruned two builds later: a client that fetched the
+      # previous feed may still be downloading one of them. latest.json is
+      # the retired Tauri app's feed; it now offers this app's installers.
       - name: Publish to the updates release
         if: steps.gate.outputs.publish == 'true'
         env:
@@ -334,10 +369,8 @@ jobs:
           fi
           gh release upload updates feed/b*-* --clobber
           gh release upload updates feed/latest-gpui.json --clobber
+          gh release upload updates feed/latest.json --clobber
           keep="$(cd feed && ls)"
-          if gh release download updates -p latest.json -O tauri-feed.json 2>/dev/null; then
-            keep="$keep"$'\n'"latest.json"$'\n'"$(jq -r '.platforms[].url | split("/") | last' tauri-feed.json | sort -u)"
-          fi
           current="${{ github.run_number }}"
           oldest=$((current - 2))
           gh release view updates --json assets --jq '.assets[].name' | while read -r asset; do

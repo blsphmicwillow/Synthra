@@ -189,7 +189,23 @@ pub fn install(bytes: &[u8]) -> Result<(), String> {
 pub fn clean_up() {
     if let Ok(exe) = exe() {
         let _ = std::fs::remove_file(old_path(&exe));
+        if let Some(old) = retired_tauri_exe(&exe) {
+            let _ = std::fs::remove_file(old);
+        }
     }
+}
+
+/// On Windows the per-user installer puts this app in the folder the retired
+/// Tauri app used, and an update from that app leaves its `openbeats.exe`
+/// beside `synthra.exe`. A pinned shortcut to it would start the old app
+/// again, so it goes. Only that one file, and only from this app's own
+/// folder.
+pub fn retired_tauri_exe(exe: &std::path::Path) -> Option<std::path::PathBuf> {
+    if !cfg!(target_os = "windows") {
+        return None;
+    }
+    let old = exe.parent()?.join("openbeats.exe");
+    (old != exe && old.is_file()).then_some(old)
 }
 
 /// Starts the (updated) executable; the caller then quits.
