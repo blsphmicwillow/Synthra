@@ -513,5 +513,14 @@
   "Now": "現在",
   "Patterns": "パターン",
   "Tempo": "テンポ",
-  "Arrangement": "アレンジ"
+  "Arrangement": "アレンジ",
+  "Live": "ライブ",
+  "Mono": "モノ",
+  "Wide": "ワイド",
+  "Invert": "反転",
+  "Volume": "音量",
+  "Flat": "フラット",
+  "Fade away": "フェードアウト",
+  "Dip": "ディップ",
+  "Pump": "ポンプ"
 }

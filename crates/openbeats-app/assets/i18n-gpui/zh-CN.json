@@ -513,5 +513,14 @@
   "Now": "现在",
   "Patterns": "样式",
   "Tempo": "速度",
-  "Arrangement": "编排"
+  "Arrangement": "编排",
+  "Live": "实时",
+  "Mono": "单声道",
+  "Wide": "宽",
+  "Invert": "反相",
+  "Volume": "音量",
+  "Flat": "平直",
+  "Fade away": "渐弱",
+  "Dip": "下沉",
+  "Pump": "泵感"
 }

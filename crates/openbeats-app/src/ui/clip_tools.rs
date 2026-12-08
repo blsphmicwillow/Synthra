@@ -4,7 +4,7 @@
 use super::app::{Studio, ValueTarget};
 use super::rack::drag_value;
 use super::widgets::{button, panel, theme};
-use gpui::{div, prelude::*, rgb, Context};
+use gpui::{div, prelude::*, rgb, Context, SharedString};
 use openbeats_app::clip_dsp::{render_process, ClipProcess};
 use openbeats_app::slicer::{detect_transients, grid_slice_ticks, transient_slice_ticks};
 
@@ -203,6 +203,71 @@ impl Studio {
                 .border_color(rgb(theme::BORDER()))
         };
         let dim = |t| div().text_xs().text_color(rgb(theme::MUTED())).child(t);
+        // Non-destructive: these change how the clip plays, not its media.
+        let transpose = clip["transpose"].as_f64().unwrap_or(0.0);
+        let width = clip["width"].as_f64().unwrap_or(1.0);
+        let inverted = clip["invert"].as_bool() == Some(true);
+        let set = |key: &'static str, label: SharedString, on: bool, value: serde_json::Value| {
+            let id = id.clone();
+            button(SharedString::from(format!("live-{key}-{label}")), label, on).on_click(
+                cx.listener(move |s, _, _, cx| {
+                    let (id, value) = (id.clone(), value.clone());
+                    s.edit(None, cx, move |p| p.set_audio_clip(&id, key, value));
+                }),
+            )
+        };
+        let shape = |name: &'static str, pts: &[(f64, f64)]| {
+            let value = if pts.is_empty() {
+                serde_json::Value::Null
+            } else {
+                serde_json::json!(pts.iter().map(|(t, g)| [t, g]).collect::<Vec<_>>())
+            };
+            let on = clip["envelope"] == value || (pts.is_empty() && clip["envelope"].is_null());
+            set("envelope", self.tr(name), on, value)
+        };
+        let live = group()
+            .child(dim(self.tr("Live")))
+            .child(set(
+                "transpose",
+                "−".into(),
+                false,
+                (transpose - 1.0).into(),
+            ))
+            .child(dim(format!("{transpose:+.0} st").into()))
+            .child(set(
+                "transpose",
+                "+".into(),
+                false,
+                (transpose + 1.0).into(),
+            ))
+            .child(set("width", self.tr("Mono"), width == 0.0, 0.0.into()))
+            .child(set("width", self.tr("Stereo"), width == 1.0, 1.0.into()))
+            .child(set("width", self.tr("Wide"), width > 1.0, 1.6.into()))
+            .child(set(
+                "invert",
+                self.tr("Invert"),
+                inverted,
+                (!inverted).into(),
+            ))
+            .child(dim(self.tr("Volume")))
+            .child(shape("Flat", &[]))
+            .child(shape("Swell", &[(0.0, 0.0), (1.0, 1.0)]))
+            .child(shape("Fade away", &[(0.0, 1.0), (1.0, 0.0)]))
+            .child(shape("Dip", &[(0.0, 1.0), (0.5, 0.2), (1.0, 1.0)]))
+            .child(shape(
+                "Pump",
+                &[
+                    (0.0, 0.2),
+                    (0.12, 1.0),
+                    (0.25, 0.2),
+                    (0.37, 1.0),
+                    (0.5, 0.2),
+                    (0.62, 1.0),
+                    (0.75, 0.2),
+                    (0.87, 1.0),
+                    (1.0, 1.0),
+                ],
+            ));
         Some(
             panel()
                 .p_2()
@@ -211,6 +276,7 @@ impl Studio {
                 .items_center()
                 .gap_2()
                 .child(div().child(name))
+                .child(live)
                 .child(
                     group()
                         .child(dim(self.tr("Stretch")))

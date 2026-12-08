@@ -6,6 +6,7 @@ Ordered by impact, not by promise. Nothing here has a date.
 - **Plugin windows on macOS** — CLAP inserts play on macOS, but their own windows need the helper to run AppKit on its main thread; until then their parameters are edited in Synthra's editor.
 - **Model-based stem separation** — 1.1.1 ships on-device DSP separation (drums/bass/vocals/other); a small bundled source-separation model would separate dense acoustic mixes more cleanly.
 ## Done
+- **Non-destructive per-clip effects and clip automation** — audio clips take transpose, stereo width, polarity and a volume curve (flat, swell, fade away, dip, pump) on top of gain, pan, fades, reverse and normalize, all applied while playing and exporting without touching the media.
 - **Side-by-side project comparison** — History's Compare shows a snapshot and the current song in two columns (song settings, channels, patterns, playlist, mixer), with changes highlighted.
 - **MPE input** — per-note pitch bend and pressure from MPE controllers (member channels, ±48 semitones, master-channel bend on top), and the ordinary pitch wheel, channel and polyphonic aftertouch on any keyboard.
 - **Dockable panels and a second window for the mixer** — View docks the Browser and the Channel rack to either side of the main view or hides the rack, workspace layouts remember it, and the Mixer and Piano roll open in windows of their own.
@@ -21,6 +22,7 @@ Ordered by impact, not by promise. Nothing here has a date.
 - **Mixer folders and strip freeze** — group strips under collapsible folders; freeze a channel-fed strip in Song mode so its instruments and inserts stop running while its fader, pan, mute, solo, sends, routing and automation stay live.
 
 ## Later
+- Drawing clip volume curves point by point on the clip itself, and per-clip filters and EQ (they need per-clip state in the playback engine).
 - Non-destructive per-clip effects and clip automation (1.1.1 has destructive clip processing with undo: stretch, pitch, noise reduction, spectral edits).
 - Dockable panels and a second window for the mixer.
 - Side-by-side project comparison (1.1.1 lists the changes between a snapshot and the current project).

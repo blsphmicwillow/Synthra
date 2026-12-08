@@ -513,5 +513,14 @@
   "Now": "Ahora",
   "Patterns": "Patrones",
   "Tempo": "Tempo",
-  "Arrangement": "Arreglo"
+  "Arrangement": "Arreglo",
+  "Live": "En vivo",
+  "Mono": "Mono",
+  "Wide": "Amplio",
+  "Invert": "Invertir",
+  "Volume": "Volumen",
+  "Flat": "Plano",
+  "Fade away": "Desvanecer",
+  "Dip": "Caída",
+  "Pump": "Bombeo"
 }

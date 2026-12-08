@@ -366,6 +366,12 @@ fn audio_clips_json(project: &Project) -> Vec<Value> {
                 "loop_mode": c["loop_mode"].as_str().unwrap_or("off"),
                 "reversed": c["reversed"].as_bool() == Some(true),
                 "normalized": c["normalized"].as_bool() == Some(true),
+                "transpose": c["transpose"].as_f64().unwrap_or(0.0),
+                "width": c["width"].as_f64().unwrap_or(1.0),
+                "invert": c["invert"].as_bool() == Some(true),
+                "envelope": c["envelope"].as_array().map(|pts| pts.iter().filter_map(|p| {
+                    Some(json!([p[0].as_f64()?.clamp(0.0, 1.0), p[1].as_f64()?.clamp(0.0, 2.0)]))
+                }).collect::<Vec<_>>()).unwrap_or_default(),
                 "muted": t.is_some_and(|t| t.mute) || (any_solo && !t.is_some_and(|t| t.solo)),
             }))
         })

@@ -513,5 +513,14 @@
   "Now": "Şimdi",
   "Patterns": "Kalıplar",
   "Tempo": "Tempo",
-  "Arrangement": "Düzenleme"
+  "Arrangement": "Düzenleme",
+  "Live": "Canlı",
+  "Mono": "Mono",
+  "Wide": "Geniş",
+  "Invert": "Ters çevir",
+  "Volume": "Ses",
+  "Flat": "Düz",
+  "Fade away": "Sönme",
+  "Dip": "Düşüş",
+  "Pump": "Pompalama"
 }

@@ -513,5 +513,14 @@
   "Now": "지금",
   "Patterns": "패턴",
   "Tempo": "템포",
-  "Arrangement": "편곡"
+  "Arrangement": "편곡",
+  "Live": "라이브",
+  "Mono": "모노",
+  "Wide": "와이드",
+  "Invert": "반전",
+  "Volume": "볼륨",
+  "Flat": "평탄",
+  "Fade away": "사라짐",
+  "Dip": "딥",
+  "Pump": "펌프"
 }

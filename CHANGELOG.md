@@ -57,6 +57,11 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Playlist audio clips are held back by the same amount, live and in exports, so they stay on the beat with plugin-processed strips.
 - Audio settings shows the latency budget: output latency plus the plugins' delay, and the total. Without plugins that report latency nothing is delayed and nothing extra is allocated.
 
+### Live clip effects and clip volume automation
+
+- Select an audio clip and the clip tools under the Playlist gain a **Live** group that changes how the clip plays without touching its audio: transpose up or down in semitones (pitch and speed together, the clip keeps its length), **Mono / Stereo / Wide**, **Invert** polarity, and a **Volume** curve over the clip: Flat, Swell, Fade away, Dip or Pump.
+- Everything is one undo step, plays live and renders into exports, and is saved with the song. A clip without them plays exactly as before.
+
 ### Side-by-side comparison
 
 - History → Compare → **Side by side** puts a snapshot and the current song in two columns: tempo, swing, time signature and master level, then every channel (instrument, level, pan, notes), pattern, the arrangement and every mixer strip (level, pan, effects). Rows that differ are highlighted; **Show everything** lists the unchanged ones too, and things that exist on one side only say so.

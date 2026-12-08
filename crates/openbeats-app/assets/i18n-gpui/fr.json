@@ -513,5 +513,14 @@
   "Now": "Maintenant",
   "Patterns": "Motifs",
   "Tempo": "Tempo",
-  "Arrangement": "Arrangement"
+  "Arrangement": "Arrangement",
+  "Live": "Direct",
+  "Mono": "Mono",
+  "Wide": "Large",
+  "Invert": "Inverser",
+  "Volume": "Volume",
+  "Flat": "Plat",
+  "Fade away": "Disparaître",
+  "Dip": "Creux",
+  "Pump": "Pompage"
 }
