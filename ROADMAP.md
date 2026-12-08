@@ -4,7 +4,6 @@ Ordered by impact, not by promise. Nothing here has a date.
 
 ## Next
 - **Plugin windows on macOS** — CLAP inserts play on macOS, but their own windows need the helper to run AppKit on its main thread; until then their parameters are edited in Synthra's editor.
-- **Model-based stem separation** — 1.1.1 ships on-device DSP separation (drums/bass/vocals/other); a small bundled source-separation model would separate dense acoustic mixes more cleanly.
 ## Done
 - **Non-destructive per-clip effects and clip automation** — audio clips take transpose, stereo width, polarity and a volume curve (flat, swell, fade away, dip, pump) on top of gain, pan, fades, reverse and normalize, all applied while playing and exporting without touching the media.
 - **Side-by-side project comparison** — History's Compare shows a snapshot and the current song in two columns (song settings, channels, patterns, playlist, mixer), with changes highlighted.
@@ -31,6 +30,7 @@ Ordered by impact, not by promise. Nothing here has a date.
 - Recording MPE expression into notes (per-note bend and pressure curves); today it plays live.
 - MIDI 2.0 input and MPE.
 - ARA-style integration is **not** planned: it depends on closed host APIs.
+- Model-based stem separation is **not** planned: a separation model and its runtime would add tens of megabytes to a deliberately small app. The built-in on-device separation (drums, bass, vocals, other) stays.
 - Native-speaker review of the translations (Spanish, French, German, Italian, Brazilian Portuguese, Dutch, Polish, Japanese, Simplified Chinese).
 
 ## Known gaps
