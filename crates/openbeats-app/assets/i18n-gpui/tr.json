@@ -491,5 +491,10 @@
   "Brought {count} songs over from the old Synthra's Projects list": "Eski Synthra'nın proje listesinden {count} şarkı aktarıldı",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "Eski Synthra'dan {count} şarkı aktarıldı; şunlar okunamadı: {names}",
   "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Eklenti pencereleri macOS'ta henüz kullanılamıyor; eklentinin parametreleri aşağıda.",
+  "Load wavetable (.wav)…": "Dalga tablosu yükle (.wav)…",
+  "Built-in wavetable (now {name})": "Yerleşik dalga tablosu (şu an {name})",
+  "Channel back to the built-in wavetable": "Kanal yerleşik dalga tablosuna döndü",
+  "Channel plays the wavetable {name}": "Kanal {name} dalga tablosunu çalıyor",
+  "Could not use that wavetable: {error}": "Bu dalga tablosu kullanılamadı: {error}",
   "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms çıkış + {plugins} ms eklenti = {total} ms"
 }

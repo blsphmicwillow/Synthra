@@ -521,6 +521,9 @@ pub fn attach_samples(
         if ch.sample.is_none() && ch.preset == "sample" {
             ch.preset = "pluck".into();
         }
+        if ch.preset == crate::wavetables::PRESET {
+            ch.wavetable = Some(crate::wavetables::table_for(model));
+        }
     }
 }
 

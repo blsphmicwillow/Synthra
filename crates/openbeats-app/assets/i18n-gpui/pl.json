@@ -491,5 +491,10 @@
   "Brought {count} songs over from the old Synthra's Projects list": "Przeniesiono {count} utworów z listy projektów starego Synthra",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "Przeniesiono {count} utworów ze starego Synthra; tych nie udało się odczytać: {names}",
   "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Okna wtyczek nie są jeszcze dostępne w macOS; parametry wtyczki są poniżej.",
+  "Load wavetable (.wav)…": "Wczytaj tablicę falową (.wav)…",
+  "Built-in wavetable (now {name})": "Wbudowana tablica falowa (teraz {name})",
+  "Channel back to the built-in wavetable": "Kanał wrócił do wbudowanej tablicy falowej",
+  "Channel plays the wavetable {name}": "Kanał gra tablicę falową {name}",
+  "Could not use that wavetable: {error}": "Nie można użyć tej tablicy falowej: {error}",
   "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms wyjścia + {plugins} ms wtyczek = {total} ms"
 }

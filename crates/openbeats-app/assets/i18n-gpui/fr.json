@@ -491,5 +491,10 @@
   "Brought {count} songs over from the old Synthra's Projects list": "{count} morceaux récupérés de la liste de projets de l'ancien Synthra",
   "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} morceaux récupérés de l'ancien Synthra ; ceux-ci n'ont pas pu être lus : {names}",
   "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Les fenêtres de plugin ne sont pas encore disponibles sur macOS ; les paramètres du plugin sont ci-dessous.",
+  "Load wavetable (.wav)…": "Charger une table d'ondes (.wav)…",
+  "Built-in wavetable (now {name})": "Table d'ondes intégrée (actuellement {name})",
+  "Channel back to the built-in wavetable": "Le canal revient à la table d'ondes intégrée",
+  "Channel plays the wavetable {name}": "Le canal joue la table d'ondes {name}",
+  "Could not use that wavetable: {error}": "Impossible d'utiliser cette table d'ondes : {error}",
   "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms de sortie + {plugins} ms de plugins = {total} ms"
 }

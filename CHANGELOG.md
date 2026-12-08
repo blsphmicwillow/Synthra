@@ -27,6 +27,12 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - The program is about 2 MB (7.5%) smaller: the release build now links the whole program as one unit, which also makes the demo song render in about 7% less CPU time with byte-for-byte the same output, and code that runs only now and then (desktop portals and the keyring, shader translation at start-up, SVG icons, log filters, the FLAC encoder) is compiled for size. The audio engine and the interface keep full optimisation.
 - Translations load only for the language in use (none for English), and the interface no longer copies each translated label on every frame.
 
+### Wavetable synth
+
+- A new **Wavetable** instrument (Synth group). Its Tone knob moves through a table of eight shapes, from sine through triangle, saw, square and pulse to an organ, a hollow formant and a bright buzz, morphing smoothly between neighbours.
+- Right-click a channel → **Load wavetable (.wav)…** to play your own table: a file of 2048-sample frames (the common wavetable format, up to 64 frames) or any single cycle. The file travels with Collect & save and is found again by Relink. **Built-in wavetable** in the same menu goes back.
+- Every table is band-limited per octave, so high notes stay clean instead of aliasing. Tables are built only when a Wavetable channel plays: songs without one use no extra memory or CPU, and render exactly as before.
+
 ### CLAP plugins on Windows and macOS
 
 - CLAP plugin inserts now work on Windows and macOS as well as Linux: the plugin helper ships in every installer, scans the standard CLAP folders for the system (and vendor sub-folders), and its inserts play in the mixer and render into exports, with the same crash protection as on Linux.

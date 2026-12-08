@@ -46,3 +46,4 @@ pub mod themes;
 pub mod track_folders;
 pub mod tuning;
 pub mod updater;
+pub mod wavetables;
