@@ -327,18 +327,10 @@ impl Studio {
     fn menu_popup(&self, menu: Menu, cx: &Context<Self>) -> AnyElement {
         let items = self.menu_items(menu);
         deferred(
-            anchored().child(
-                div()
-                    .id(SharedString::from(format!("menu-{menu:?}")))
-                    .occlude()
+            anchored().snap_to_window_with_margin(px(8.)).child(
+                style::menu_panel(SharedString::from(format!("menu-{menu:?}")))
                     .mt(px(30.))
-                    .min_w(px(200.))
-                    .py(px(4.))
-                    .rounded(px(5.))
-                    .border_1()
-                    .border_color(rgb(tok::BORDER()))
-                    .bg(rgb(tok::PANEL2()))
-                    .shadow_lg()
+                    .min_w(px(210.))
                     .on_mouse_down_out(cx.listener(|this, _, _, cx| {
                         this.open_menu = None;
                         cx.notify();
@@ -349,39 +341,14 @@ impl Studio {
                             .enumerate()
                             .map(|(i, (label, key, action))| {
                                 if action == MenuAction::Sep {
-                                    return div().id(i).my(px(3.)).h(px(1.)).bg(rgb(tok::BORDER()));
+                                    return style::menu_sep().id(i);
                                 }
                                 if action == MenuAction::Header {
-                                    return div()
-                                        .id(i)
-                                        .px(px(10.))
-                                        .py(px(5.))
-                                        .text_size(px(11.5))
-                                        .text_color(rgb(tok::DIM()))
-                                        .child(label);
+                                    return style::menu_label(label).id(i);
                                 }
-                                div()
-                                    .id(i)
-                                    .when(action == MenuAction::ResetAll, |d| {
-                                        d.text_color(rgb(0xff6b6b))
-                                    })
-                                    .flex()
-                                    .justify_between()
-                                    .gap(px(18.))
-                                    .px(px(10.))
-                                    .py(px(5.))
-                                    .text_size(px(11.5))
-                                    .cursor_pointer()
-                                    .hover(|s| {
-                                        s.bg(rgb(tok::ACCENT())).text_color(rgb(tok::ACCENT_TEXT()))
-                                    })
+                                style::menu_item(i, action == MenuAction::ResetAll)
                                     .child(label)
-                                    .children(key.map(|k| {
-                                        div()
-                                            .text_size(px(10.))
-                                            .text_color(rgb(tok::DIM()))
-                                            .child(k)
-                                    }))
+                                    .children(key.map(style::menu_key))
                                     .on_click(cx.listener(move |this, _, w, cx| {
                                         this.run_menu(action, w, cx)
                                     }))
@@ -937,17 +904,10 @@ impl Studio {
 
     pub(crate) fn pattern_popup(&self, cx: &Context<Self>) -> AnyElement {
         deferred(
-            anchored().child(
-                div()
-                    .id("pattern-popup")
+            anchored().snap_to_window_with_margin(px(8.)).child(
+                style::menu_panel("pattern-popup")
                     .mt(px(28.))
-                    .min_w(px(170.))
-                    .py(px(4.))
-                    .rounded(px(5.))
-                    .border_1()
-                    .border_color(rgb(tok::BORDER()))
-                    .bg(rgb(tok::PANEL2()))
-                    .shadow_lg()
+                    .min_w(px(190.))
                     .on_mouse_down_out(cx.listener(|this, _, _, cx| {
                         this.open_menu = None;
                         cx.notify();
@@ -955,14 +915,13 @@ impl Studio {
                     .children(self.project.patterns.iter().enumerate().map(|(i, p)| {
                         let id = p.id.clone();
                         let on = p.id == self.project.current_pattern;
-                        div()
-                            .id(SharedString::from(format!("pick-{}", p.id)))
-                            .px(px(10.))
-                            .py(px(4.))
-                            .text_size(px(11.))
-                            .cursor_pointer()
-                            .when(on, |d| d.text_color(rgb(tok::ACCENT())))
-                            .hover(|s| s.bg(rgb(tok::ACCENT())).text_color(rgb(tok::ACCENT_TEXT())))
+                        // `.ctx-check` marks the current pattern.
+                        style::menu_item(SharedString::from(format!("pick-{}", p.id)), false)
+                            .child(div().w(px(12.)).text_size(px(9.)).child(if on {
+                                "✓"
+                            } else {
+                                ""
+                            }))
                             .child(format!("{}. {}", i + 1, p.name))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.project.current_pattern = id.clone();
@@ -970,18 +929,10 @@ impl Studio {
                                 cx.notify();
                             }))
                     }))
-                    .child(div().my(px(3.)).h(px(1.)).bg(rgb(tok::BORDER())))
+                    .child(style::menu_sep())
                     .children(self.menu_items(Menu::Pattern).into_iter().map(
                         |(label, _, action)| {
-                            div()
-                                .id(label.clone())
-                                .px(px(10.))
-                                .py(px(4.))
-                                .text_size(px(11.))
-                                .cursor_pointer()
-                                .hover(|s| {
-                                    s.bg(rgb(tok::ACCENT())).text_color(rgb(tok::ACCENT_TEXT()))
-                                })
+                            style::menu_item(label.clone(), false)
                                 .child(label)
                                 .on_click(
                                     cx.listener(move |this, _, w, cx| this.run_menu(action, w, cx)),

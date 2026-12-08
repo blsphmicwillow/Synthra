@@ -605,3 +605,86 @@ pub fn kultura_lockup(size: f32) -> Div {
                 ),
         )
 }
+
+// ---- Menus (`.ctxmenu` / `.ctx-item`, the old app's final desktop look) ----
+//
+// One look for every menu: the menu bar, right-click menus and dropdowns.
+// Square corners, a thin lighter border and a small shadow; rows 24 px tall
+// with a muted selection bar on hover, as in Xfce or KDE.
+
+/// The hover bar: the accent greyed and laid over the background.
+pub fn menu_hover() -> u32 {
+    mix(mix(ACCENT(), 0x808080, 0.55), BG(), 0.32)
+}
+
+/// The menu's frame.
+pub fn menu_panel(id: impl Into<gpui::ElementId>) -> gpui::Stateful<gpui::Div> {
+    div()
+        .id(id)
+        .occlude()
+        .flex()
+        .flex_col()
+        .py(px(3.))
+        .bg(rgb(PANEL2()))
+        .border_1()
+        .border_color(rgb(mix(TEXT(), BORDER(), 0.18)))
+        .shadow(vec![gpui::BoxShadow {
+            color: alpha(BLACK, 0.53),
+            offset: gpui::point(px(2.), px(3.)),
+            blur_radius: px(8.),
+            spread_radius: px(0.),
+        }])
+}
+
+/// One clickable row; `danger` rows are red and turn red on hover.
+pub fn menu_item(id: impl Into<gpui::ElementId>, danger: bool) -> gpui::Stateful<gpui::Div> {
+    let hover = if danger {
+        mix(0xef4444, BG(), 0.26)
+    } else {
+        menu_hover()
+    };
+    let hover_text = if danger { 0xffb3b3 } else { TEXT() };
+    div()
+        .id(id)
+        .flex()
+        .items_center()
+        .gap(px(8.))
+        .min_h(px(24.))
+        .pl(px(8.))
+        .pr(px(14.))
+        .py(px(3.))
+        .text_size(px(11.5))
+        .text_color(rgb(if danger { 0xff8f8f } else { TEXT() }))
+        .cursor_pointer()
+        .hover(move |s| s.bg(rgb(hover)).text_color(rgb(hover_text)))
+}
+
+/// The keyboard shortcut at the end of a row.
+pub fn menu_key(text: impl Into<SharedString>) -> gpui::Div {
+    div()
+        .ml_auto()
+        .pl(px(18.))
+        .text_size(px(9.5))
+        .text_color(rgb(DIM()))
+        .child(text.into())
+}
+
+/// A line between groups of rows.
+pub fn menu_sep() -> gpui::Div {
+    div()
+        .my(px(3.))
+        .h(px(1.))
+        .flex_none()
+        .bg(rgb(mix(TEXT(), BORDER(), 0.14)))
+}
+
+/// A small heading over a group of rows (`.ctx-label`).
+pub fn menu_label(text: impl Into<SharedString>) -> gpui::Div {
+    div()
+        .px(px(8.))
+        .pt(px(5.))
+        .pb(px(2.))
+        .text_size(px(9.))
+        .text_color(rgb(DIM()))
+        .child(text.into().to_uppercase())
+}

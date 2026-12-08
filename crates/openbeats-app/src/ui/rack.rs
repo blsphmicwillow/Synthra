@@ -95,21 +95,14 @@ impl Studio {
         cx: &Context<Self>,
     ) -> gpui::AnyElement {
         deferred(
-            anchored().child(
-                div()
-                    .id(id)
-                    // Clicks on a row must not reach the grid underneath.
-                    .occlude()
+            anchored().snap_to_window_with_margin(px(8.)).child(
+                // Clicks on a row must not reach the grid underneath
+                // (`menu_panel` occludes).
+                style::menu_panel(id)
                     .mt(px(24.))
-                    .min_w(px(180.))
+                    .min_w(px(190.))
                     .max_h(px(420.))
                     .overflow_y_scroll()
-                    .py(px(4.))
-                    .rounded(px(5.))
-                    .border_1()
-                    .border_color(rgb(tok::BORDER()))
-                    .bg(rgb(tok::PANEL2()))
-                    .shadow_lg()
                     .on_mouse_down_out(cx.listener(|this, _, _, cx| {
                         this.open_menu = None;
                         this.sample_menu = None;
@@ -312,14 +305,7 @@ impl Studio {
         cx: &Context<Self>,
         run: impl Fn(&mut Studio, &mut Context<Studio>) + 'static,
     ) -> gpui::AnyElement {
-        div()
-            .id(id)
-            .px(px(10.))
-            .py(px(4.))
-            .text_size(px(11.5))
-            .cursor_pointer()
-            .when(danger, |d| d.text_color(rgb(0xff8080)))
-            .hover(|s| s.bg(rgb(tok::ACCENT())).text_color(rgb(tok::ACCENT_TEXT())))
+        style::menu_item(id, danger)
             .child(label.into())
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.open_menu = None;
@@ -331,11 +317,7 @@ impl Studio {
     }
 
     fn menu_sep() -> gpui::AnyElement {
-        div()
-            .my(px(3.))
-            .h(px(1.))
-            .bg(rgb(tok::BORDER()))
-            .into_any_element()
+        style::menu_sep().into_any_element()
     }
 
     /// The preset list behind "+ Ch" and "Linked".

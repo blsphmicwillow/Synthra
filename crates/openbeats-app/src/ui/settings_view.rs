@@ -128,25 +128,29 @@ impl Studio {
         cx: &Context<Self>,
     ) -> impl IntoElement {
         let on = self.settings.theme == id;
+        // `.theme-card`: fills its grid column, name over a full-width swatch.
         div()
             .id(SharedString::from(format!("theme-{id}")))
+            .w_full()
+            .min_w_0()
             .flex()
             .flex_col()
-            .gap(px(6.))
+            .gap(px(5.))
             .p(px(7.))
-            .rounded(px(5.))
+            .rounded(px(6.))
             .border_1()
             .border_color(rgb(if on { tok::ACCENT() } else { tok::BORDER() }))
-            .when(on, |d| d.border_2())
+            .when(on, |d| d.border_2().p(px(6.)))
             .bg(rgb(tok::PANEL2()))
             .cursor_pointer()
-            .hover(|s| s.border_color(rgb(tok::ACCENT())))
-            .child(div().text_size(px(11.)).child(name))
+            .hover(|s| s.border_color(rgb(style::mix(tok::ACCENT(), tok::BORDER(), 0.5))))
+            .child(div().text_size(px(10.5)).truncate().child(name))
             .child(
                 div()
+                    .w_full()
                     .flex()
                     .h(px(30.))
-                    .rounded(px(3.))
+                    .rounded(px(4.))
                     .overflow_hidden()
                     .border_1()
                     .border_color(rgb(tok::BORDER()))
@@ -232,8 +236,11 @@ impl Studio {
                 div()
                     .flex()
                     .gap(px(8.))
-                    .children(row.into_iter().map(|c| div().flex_1().child(c)))
-                    .children((n..4).map(|_| div().flex_1())),
+                    .children(
+                        row.into_iter()
+                            .map(|c| div().flex_1().min_w_0().flex().child(c)),
+                    )
+                    .children((n..4).map(|_| div().flex_1().min_w_0())),
             );
         }
         let editor = EDITABLE.iter().enumerate().map(|(i, (label, get, _))| {
@@ -347,7 +354,7 @@ impl Studio {
                     .gap(px(2.))
                     .child(div().text_size(px(13.)).font_weight(gpui::FontWeight::SEMIBOLD).child(self.tr("Theme")))
                     .child(div().text_size(px(10.)).text_color(rgb(tok::DIM())).child(self.tr(
-                        "Themes restyle every panel, knob and meter instantly. Duplicate one, tweak the colours, then export it as JSON to share.",
+                        "Themes restyle every panel, knob, meter and native effect instantly. Duplicate one, tweak the colours, then export it as JSON to share.",
                     ))),
             )
             .child(grid)
