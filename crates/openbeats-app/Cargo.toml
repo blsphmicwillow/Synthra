@@ -39,7 +39,7 @@ env_logger = { version = "0.11", optional = true }
 # Files the desktop asks the running app to open (macOS Finder).
 futures = { version = "0.3", optional = true, default-features = false, features = ["std"] }
 minisign-verify = "0.2"
-base64 = "0.22"
+base64 = "0.23"
 
 # MIDI keyboard input. midir has no backend on the BSDs, where MIDI input is
 # simply unavailable.
