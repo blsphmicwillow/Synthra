@@ -39,6 +39,13 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Plugin windows open on Windows. On macOS the plugin's parameters are edited in Synthra's editor for now; the plugin's own window comes later.
 - On Linux the helper moved from `/usr/lib/openbeats` to `/usr/bin`, beside `synthra`.
 
+### MPE and pitch bend
+
+- MPE controllers now play expressively: each note's own pitch bend (±48 semitones on its member channel, with the master channel's ±2 on top) and pressure reach that note alone, on every instrument and on sample channels.
+- Ordinary keyboards get the pitch wheel (±2 semitones on all held notes), channel aftertouch and polyphonic aftertouch.
+- Pressure makes a note louder (up to half again), never quieter, so a controller that sends no pressure sounds as before. Expression plays live; recorded notes keep their pitch and velocity.
+- MIDI 2.0 keyboards work through their MIDI 1.0 fallback; native MIDI 2.0 is on the roadmap.
+
 ### Dockable panels
 
 - View → **Browser on the right / left** and **Channel rack on the right / left** dock either panel on either side of the main view, and **Hide channel rack** gives the Playlist, Piano roll or Mixer the whole width. The choice is remembered, and saved workspace layouts restore it.
@@ -54,6 +61,10 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 
 - Select an audio clip and the clip tools under the Playlist gain a **Live** group that changes how the clip plays without touching its audio: transpose up or down in semitones (pitch and speed together, the clip keeps its length), **Mono / Stereo / Wide**, **Invert** polarity, and a **Volume** curve over the clip: Flat, Swell, Fade away, Dip or Pump.
 - Everything is one undo step, plays live and renders into exports, and is saved with the song. A clip without them plays exactly as before.
+
+### Side-by-side comparison
+
+- History → Compare → **Side by side** puts a snapshot and the current song in two columns: tempo, swing, time signature and master level, then every channel (instrument, level, pan, notes), pattern, the arrangement and every mixer strip (level, pan, effects). Rows that differ are highlighted; **Show everything** lists the unchanged ones too, and things that exist on one side only say so.
 
 ### Ideas from other open-source studios
 

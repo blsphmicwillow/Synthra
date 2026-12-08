@@ -289,6 +289,8 @@ pub struct Studio {
     pub focus: FocusHandle,
     pub tab: Tab,
     pub show_browser: bool,
+    /// Live pitch bend and pressure per played note (MPE or a plain wheel).
+    pub midi_expression: openbeats_app::midi::Expression,
     pub browser_tab: super::browser::BrowserTab,
     pub sample_menu: Option<usize>,
     pub step_graph: bool,
@@ -376,6 +378,10 @@ pub struct Studio {
     /// History tab: snapshots and the one being compared.
     pub snapshots: openbeats_app::snapshots::Snapshots,
     pub comparing: Option<String>,
+    /// History's Compare shows two columns instead of a list of changes.
+    pub compare_side: bool,
+    /// The two columns show every row, not only those that differ.
+    pub compare_all: bool,
     /// Session view: what plays, whether it drives the transport, and the
     /// session clock in steps since it started.
     pub live: openbeats_app::session::Live,
@@ -468,6 +474,7 @@ impl Studio {
             focus: cx.focus_handle(),
             tab: Tab::Playlist,
             show_browser: true,
+            midi_expression: Default::default(),
             browser_tab: super::browser::BrowserTab::Packs,
             sample_menu: None,
             step_graph: false,
@@ -531,6 +538,8 @@ impl Studio {
             selected_strip: project_strip,
             snapshots: Default::default(),
             comparing: None,
+            compare_side: false,
+            compare_all: false,
             live: Default::default(),
             session_on: false,
             session_clock: 0,

@@ -101,6 +101,170 @@ fn json<T: serde::Serialize>(v: &T) -> Value {
     serde_json::to_value(v).unwrap_or(Value::Null)
 }
 
+/// One row of a side-by-side comparison: a thing in the song, how it was in
+/// the snapshot, how it is now (`None` where it does not exist).
+#[derive(Clone, Debug, PartialEq)]
+pub struct SideRow {
+    /// `Song`, `Channels`, `Patterns`, `Playlist` or `Mixer`.
+    pub section: &'static str,
+    pub label: String,
+    pub before: Option<String>,
+    pub after: Option<String>,
+}
+
+impl SideRow {
+    pub fn changed(&self) -> bool {
+        self.before != self.after
+    }
+}
+
+fn pan_text(p: f64) -> String {
+    if p.abs() < 0.005 {
+        "C".into()
+    } else if p < 0.0 {
+        format!("{}L", r(-p * 100.0, 0))
+    } else {
+        format!("{}R", r(p * 100.0, 0))
+    }
+}
+
+/// Both versions of the song, thing by thing, for a two-column view: song
+/// settings, then each channel, pattern, the playlist and each mixer strip.
+/// Things that exist on one side only show as missing on the other.
+pub fn side_by_side(before: &Project, after: &Project) -> Vec<SideRow> {
+    let mut rows = Vec::new();
+    let song = |p: &Project| {
+        vec![
+            ("Tempo", format!("{} BPM", r(p.bpm, 2))),
+            ("Swing", format!("{}%", r(p.swing * 100.0, 0))),
+            (
+                "Time signature",
+                format!("{}/{}", p.beats_per_bar, p.beat_unit),
+            ),
+            ("Master", format!("{} dB", db(p.master_gain))),
+        ]
+    };
+    for ((label, b), (_, a)) in song(before).into_iter().zip(song(after)) {
+        rows.push(SideRow {
+            section: "Song",
+            label: label.into(),
+            before: Some(b),
+            after: Some(a),
+        });
+    }
+
+    let channel = |p: &Project, id: &str| {
+        let c = p.channels.iter().find(|c| c.id == id)?;
+        let notes: usize = p
+            .patterns
+            .iter()
+            .map(|pat| pat.notes.get(id).map_or(0, Vec::len))
+            .sum();
+        let mut text = format!(
+            "{} · {} dB · {} · {} notes",
+            c.preset,
+            db(c.gain),
+            pan_text(c.pan),
+            notes
+        );
+        if c.mute {
+            text.push_str(" · muted");
+        }
+        Some((c.name.clone(), text))
+    };
+    let pattern = |p: &Project, id: &str| {
+        let pat = p.patterns.iter().find(|x| x.id == id)?;
+        let notes: usize = pat.notes.values().map(Vec::len).sum();
+        Some((
+            pat.name.clone(),
+            format!("{} bars · {} notes", pat.bars, notes),
+        ))
+    };
+    let strip = |p: &Project, id: u32| {
+        let s = p.strips.iter().find(|x| x.id == id)?;
+        let fx: Vec<&str> = s.effects.iter().map(|e| e.kind.as_str()).collect();
+        let mut text = format!("{} dB · {}", db(s.gain), pan_text(s.pan));
+        if !fx.is_empty() {
+            text.push_str(&format!(" · {}", fx.join(", ")));
+        }
+        if s.mute {
+            text.push_str(" · muted");
+        }
+        Some((s.name.clone(), text))
+    };
+
+    // Ids from both sides, in the current order, then the removed ones.
+    fn ids<T: Clone + PartialEq>(a: impl Iterator<Item = T>, b: impl Iterator<Item = T>) -> Vec<T> {
+        let mut out: Vec<T> = a.collect();
+        for id in b {
+            if !out.contains(&id) {
+                out.push(id);
+            }
+        }
+        out
+    }
+    let pair = |b: Option<(String, String)>, a: Option<(String, String)>| {
+        let label = a
+            .as_ref()
+            .or(b.as_ref())
+            .map(|x| x.0.clone())
+            .unwrap_or_default();
+        (label, b.map(|x| x.1), a.map(|x| x.1))
+    };
+    for id in ids(
+        after.channels.iter().map(|c| c.id.clone()),
+        before.channels.iter().map(|c| c.id.clone()),
+    ) {
+        let (label, b, a) = pair(channel(before, &id), channel(after, &id));
+        rows.push(SideRow {
+            section: "Channels",
+            label,
+            before: b,
+            after: a,
+        });
+    }
+    for id in ids(
+        after.patterns.iter().map(|p| p.id.clone()),
+        before.patterns.iter().map(|p| p.id.clone()),
+    ) {
+        let (label, b, a) = pair(pattern(before, &id), pattern(after, &id));
+        rows.push(SideRow {
+            section: "Patterns",
+            label,
+            before: b,
+            after: a,
+        });
+    }
+    let playlist = |p: &Project| {
+        let end = p.clips.iter().map(|c| c.start + c.len).fold(0.0, f64::max);
+        format!(
+            "{} clips · {} audio clips · {} bars",
+            p.clips.len(),
+            p.audio_clips.len(),
+            r(end / crate::model::STEPS_PER_BAR as f64, 1)
+        )
+    };
+    rows.push(SideRow {
+        section: "Playlist",
+        label: "Arrangement".into(),
+        before: Some(playlist(before)),
+        after: Some(playlist(after)),
+    });
+    for id in ids(
+        after.strips.iter().map(|s| s.id),
+        before.strips.iter().map(|s| s.id),
+    ) {
+        let (label, b, a) = pair(strip(before, id), strip(after, id));
+        rows.push(SideRow {
+            section: "Mixer",
+            label,
+            before: b,
+            after: a,
+        });
+    }
+    rows
+}
+
 /// `diffProjects`: what changed from `before` to `after`, in the web's order.
 pub fn diff(before: &Project, after: &Project) -> Vec<Change> {
     let mut out = Vec::new();

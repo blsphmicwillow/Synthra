@@ -236,6 +236,10 @@ pub struct Voice {
     /// The Wavetable instrument's table and the mip level for this note.
     wavetable: Option<std::sync::Arc<crate::wavetable::Wavetable>>,
     wavetable_level: usize,
+    /// Live pitch bend as a frequency factor (MPE or the pitch wheel).
+    bend: f32,
+    /// Live pressure as a level factor, 1.0 (none) to 1.5 (full).
+    press: f32,
 }
 
 impl Voice {
@@ -270,12 +274,14 @@ impl Voice {
             sample_step: 1.0,
             wavetable: None,
             wavetable_level: 0,
+            bend: 1.0,
+            press: 1.0,
         }
     }
 
     #[inline]
     fn osc(&mut self) -> f32 {
-        let dt = self.frequency / self.sample_rate;
+        let dt = self.frequency * self.bend / self.sample_rate;
         self.phase = (self.phase + dt).fract();
         self.phase2 = (self.phase2 + dt * 1.005).fract();
         let p = self.phase;
@@ -421,8 +427,8 @@ impl Voice {
                 self.active = false;
                 return None;
             };
-            self.sample_pos += self.sample_step;
-            let amp = env * self.velocity * self.gain * 0.95;
+            self.sample_pos += self.sample_step * self.bend as f64;
+            let amp = env * self.velocity * self.gain * self.press * 0.95;
             return Some((
                 l * amp * self.pan_left * 1.414,
                 r * amp * self.pan_right * 1.414,
@@ -445,7 +451,7 @@ impl Voice {
             self.frequency = (self.frequency * 0.9995).max(45.0);
         }
 
-        let amp = env * self.velocity * self.gain;
+        let amp = env * self.velocity * self.gain * self.press;
         Some((sample * amp * self.pan_left, sample * amp * self.pan_right))
     }
 }
@@ -506,6 +512,26 @@ impl VoicePool {
     }
 
     /// Starts a voice for a channel. `duration` is the note length in seconds.
+    /// Live expression for sounding voices of `pitch`: bend is a frequency
+    /// factor; pressure 0..1 raises the level by up to half, never lowers it.
+    pub fn express(&mut self, pitch: u8, bend: f32, pressure: Option<f32>) {
+        let bend = if bend.is_finite() {
+            bend.clamp(0.0625, 16.0)
+        } else {
+            1.0
+        };
+        for voice in self
+            .voices
+            .iter_mut()
+            .filter(|v| v.active && v.pitch == pitch)
+        {
+            voice.bend = bend;
+            if let Some(p) = pressure {
+                voice.press = 1.0 + 0.5 * p.clamp(0.0, 1.0);
+            }
+        }
+    }
+
     pub fn trigger(
         &mut self,
         channel: &PlaybackChannel,
@@ -830,6 +856,52 @@ mod tests {
         // The saw's harmonics make it differ from the sine.
         let diff: f32 = sine.iter().zip(&saw).map(|(a, b)| (a - b).abs()).sum();
         assert!(diff > 10.0, "{diff}");
+    }
+
+    #[test]
+    fn expression_bends_and_presses_only_the_named_pitch() {
+        let ch = channel("pad");
+        let mut pool = VoicePool::new(48_000.0, 4);
+        pool.trigger(&ch, 60, 1.0, 1.0, 1.0);
+        pool.trigger(&ch, 64, 1.0, 1.0, 1.0);
+        pool.express(60, 2.0, Some(1.0));
+        let v60 = pool
+            .voices
+            .iter()
+            .find(|v| v.active && v.pitch == 60)
+            .unwrap();
+        let v64 = pool
+            .voices
+            .iter()
+            .find(|v| v.active && v.pitch == 64)
+            .unwrap();
+        assert_eq!((v60.bend, v60.press), (2.0, 1.5));
+        assert_eq!((v64.bend, v64.press), (1.0, 1.0));
+        // A bend without pressure keeps the pressure; nonsense is ignored.
+        pool.express(60, f32::NAN, None);
+        let v60 = pool
+            .voices
+            .iter()
+            .find(|v| v.active && v.pitch == 60)
+            .unwrap();
+        assert_eq!((v60.bend, v60.press), (1.0, 1.5));
+    }
+
+    #[test]
+    fn a_bent_voice_plays_an_octave_up() {
+        let ch = channel("sub");
+        let crossings = |bend: f32| {
+            let mut pool = VoicePool::new(48_000.0, 2);
+            pool.trigger(&ch, 57, 1.0, 1.0, 1.0); // A3, 220 Hz
+            pool.express(57, bend, None);
+            let x: Vec<f32> = (0..48_000).map(|_| pool.next_frame().0).collect();
+            x.windows(2).filter(|w| w[0] <= 0.0 && w[1] > 0.0).count()
+        };
+        let (plain, bent) = (crossings(1.0), crossings(2.0));
+        assert!(
+            (bent as f32 / plain as f32 - 2.0).abs() < 0.05,
+            "{plain} {bent}"
+        );
     }
 
     #[test]
