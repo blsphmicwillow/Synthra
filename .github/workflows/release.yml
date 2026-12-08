@@ -64,7 +64,7 @@ jobs:
             artifact: synthra-macos-intel
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -326,7 +326,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build in a FreeBSD VM
         uses: vmactions/freebsd-vm@v1.6.0
@@ -370,7 +370,7 @@ jobs:
     env:
       HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -465,7 +465,7 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Check out the changelog
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           sparse-checkout: CHANGELOG.md
           sparse-checkout-cone-mode: false
