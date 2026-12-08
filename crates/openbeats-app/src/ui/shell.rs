@@ -1485,6 +1485,19 @@ impl Studio {
             .id("changelog")
             .size_full()
             .overflow_y_scroll()
+            .track_scroll(&self.changelog_scroll)
+            // Reaching the end loads the older releases, so the page scrolls
+            // on down to the very first one.
+            .when(shown < total, |d| {
+                d.on_scroll_wheel(cx.listener(|this, _: &gpui::ScrollWheelEvent, _, cx| {
+                    let h = &this.changelog_scroll;
+                    let left = f32::from(h.max_offset().height) + f32::from(h.offset().y);
+                    if left < 240.0 {
+                        this.changelog_all = true;
+                        cx.notify();
+                    }
+                }))
+            })
             .flex()
             .justify_center()
             // Without this the page is stretched to the panel's height, so
@@ -1559,7 +1572,26 @@ impl Studio {
                             .flex_col()
                             .gap(px(14.))
                             .children(cards),
-                    ),
+                    )
+                    .when(shown < total, |d| {
+                        d.child(
+                            div().mt(px(14.)).flex().justify_center().child(
+                                style::btn(
+                                    "cl-older",
+                                    self.trf(
+                                        "Show {count} older releases",
+                                        &[("count", (total - shown).to_string())],
+                                    ),
+                                )
+                                .on_click(cx.listener(
+                                    |this, _, _, cx| {
+                                        this.changelog_all = true;
+                                        cx.notify();
+                                    },
+                                )),
+                            ),
+                        )
+                    }),
             )
     }
 }

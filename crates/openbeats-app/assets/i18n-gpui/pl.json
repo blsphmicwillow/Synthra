@@ -526,5 +526,6 @@
   "On": "Wł.",
   "Update to build {build}": "Zaktualizuj do kompilacji {build}",
   "▶ Preview": "▶ Odsłuch",
-  "The clip's audio file is missing": "Brak pliku audio klipu"
+  "The clip's audio file is missing": "Brak pliku audio klipu",
+  "Show {count} older releases": "Pokaż starsze wydania ({count})"
 }
