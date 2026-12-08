@@ -45,6 +45,18 @@ pub struct Settings {
     pub dismissed_update: Option<String>,
     /// The Linux PipeWire bridge warning was acknowledged.
     pub bridge_banner_dismissed: bool,
+    /// Which side the Browser and Channel rack panels sit on.
+    pub dock: Dock,
+}
+
+/// Where the side panels are docked (View menu). Both default to the left,
+/// as the Browser first, then the Channel rack, then the main view.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Dock {
+    pub browser_right: bool,
+    pub rack_right: bool,
+    pub rack_hidden: bool,
 }
 
 impl Default for Settings {
@@ -69,6 +81,7 @@ impl Default for Settings {
             learn_done: Vec::new(),
             dismissed_update: None,
             bridge_banner_dismissed: false,
+            dock: Dock::default(),
         }
     }
 }
