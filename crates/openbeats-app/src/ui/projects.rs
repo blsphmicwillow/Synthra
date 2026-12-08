@@ -264,13 +264,14 @@ impl Studio {
             cx.notify();
             return;
         }
-        let layout = WorkspaceLayout::capture(
+        let mut layout = WorkspaceLayout::capture(
             name,
             tab_key(self.tab),
             self.show_browser,
             self.show_analyzer,
             &self.project,
         );
+        layout.dock = Some(self.settings.dock);
         self.active_layout = Some(layout.id.clone());
         library::upsert_layout(&mut self.settings.layouts, layout);
         let _ = self.settings.save();
@@ -285,6 +286,10 @@ impl Studio {
         self.tab = tab_from_key(&layout.tab);
         self.show_browser = layout.browser_open;
         self.show_analyzer = layout.analyzer_open;
+        if let Some(dock) = layout.dock {
+            self.settings.dock = dock;
+            let _ = self.settings.save();
+        }
         // Folder state is view state: no undo step, no dirty flag.
         layout.restore_folders(&mut self.project);
         self.active_layout = Some(layout.id.clone());

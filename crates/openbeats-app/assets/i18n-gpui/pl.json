@@ -495,5 +495,11 @@
   "Built-in wavetable (now {name})": "Wbudowana tablica falowa (teraz {name})",
   "Channel back to the built-in wavetable": "Kanał wrócił do wbudowanej tablicy falowej",
   "Channel plays the wavetable {name}": "Kanał gra tablicę falową {name}",
-  "Could not use that wavetable: {error}": "Nie można użyć tej tablicy falowej: {error}"
+  "Could not use that wavetable: {error}": "Nie można użyć tej tablicy falowej: {error}",
+  "Browser on the right": "Przeglądarka po prawej",
+  "Browser on the left": "Przeglądarka po lewej",
+  "Channel rack on the right": "Rack kanałów po prawej",
+  "Channel rack on the left": "Rack kanałów po lewej",
+  "Hide channel rack": "Ukryj rack kanałów",
+  "Show channel rack": "Pokaż rack kanałów"
 }

@@ -6,6 +6,7 @@ Ordered by impact, not by promise. Nothing here has a date.
 - **Plugin windows on macOS** — CLAP inserts play on macOS, but their own windows need the helper to run AppKit on its main thread; until then their parameters are edited in Synthra's editor.
 - **Model-based stem separation** — 1.1.1 ships on-device DSP separation (drums/bass/vocals/other); a small bundled source-separation model would separate dense acoustic mixes more cleanly.
 ## Done
+- **Dockable panels and a second window for the mixer** — View docks the Browser and the Channel rack to either side of the main view or hides the rack, workspace layouts remember it, and the Mixer and Piano roll open in windows of their own.
 - **Wavetable synth** — a native, band-limited Wavetable instrument with a built-in morphing table and user wavetable import (2048-sample frames or any single cycle). It sits beside the other voices rather than replacing them, and costs nothing in songs that do not use it.
 - **Plugin hosting on Windows and macOS** — the CLAP helper, its scanning and its mixer and export routing run on all three systems, tested in CI against a real plugin on each; plugin windows open on Linux and Windows.
 - **Signed updates** — live: every push to `main` publishes a signed feed, and installs of the retired Tauri app move to this one through the same feed ([docs/RELEASING.md](docs/RELEASING.md#automatic-updates-signed-feed)).
@@ -20,7 +21,6 @@ Ordered by impact, not by promise. Nothing here has a date.
 - Non-destructive per-clip effects and clip automation (1.1.1 has destructive clip processing with undo: stretch, pitch, noise reduction, spectral edits).
 - Plugin delay compensation and a latency budget readout.
 - Side-by-side project comparison (1.1.1 lists the changes between a snapshot and the current project).
-- Dockable panels and a second window for the mixer.
 - MIDI 2.0 input and MPE.
 - ARA-style integration is **not** planned: it depends on closed host APIs.
 - Native-speaker review of the translations (Spanish, French, German, Italian, Brazilian Portuguese, Dutch, Polish, Japanese, Simplified Chinese).

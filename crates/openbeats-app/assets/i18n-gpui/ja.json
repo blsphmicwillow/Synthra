@@ -495,5 +495,11 @@
   "Built-in wavetable (now {name})": "内蔵ウェーブテーブルに戻す（現在: {name}）",
   "Channel back to the built-in wavetable": "チャンネルを内蔵ウェーブテーブルに戻しました",
   "Channel plays the wavetable {name}": "チャンネルはウェーブテーブル {name} を再生します",
-  "Could not use that wavetable: {error}": "そのウェーブテーブルは使えません: {error}"
+  "Could not use that wavetable: {error}": "そのウェーブテーブルは使えません: {error}",
+  "Browser on the right": "ブラウザーを右に",
+  "Browser on the left": "ブラウザーを左に",
+  "Channel rack on the right": "チャンネルラックを右に",
+  "Channel rack on the left": "チャンネルラックを左に",
+  "Hide channel rack": "チャンネルラックを隠す",
+  "Show channel rack": "チャンネルラックを表示"
 }

@@ -495,5 +495,11 @@
   "Built-in wavetable (now {name})": "Tabla de ondas integrada (ahora {name})",
   "Channel back to the built-in wavetable": "El canal vuelve a la tabla de ondas integrada",
   "Channel plays the wavetable {name}": "El canal toca la tabla de ondas {name}",
-  "Could not use that wavetable: {error}": "No se pudo usar esa tabla de ondas: {error}"
+  "Could not use that wavetable: {error}": "No se pudo usar esa tabla de ondas: {error}",
+  "Browser on the right": "Navegador a la derecha",
+  "Browser on the left": "Navegador a la izquierda",
+  "Channel rack on the right": "Rack de canales a la derecha",
+  "Channel rack on the left": "Rack de canales a la izquierda",
+  "Hide channel rack": "Ocultar el rack de canales",
+  "Show channel rack": "Mostrar el rack de canales"
 }

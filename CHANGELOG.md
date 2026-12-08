@@ -39,6 +39,11 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Plugin windows open on Windows. On macOS the plugin's parameters are edited in Synthra's editor for now; the plugin's own window comes later.
 - On Linux the helper moved from `/usr/lib/openbeats` to `/usr/bin`, beside `synthra`.
 
+### Dockable panels
+
+- View → **Browser on the right / left** and **Channel rack on the right / left** dock either panel on either side of the main view, and **Hide channel rack** gives the Playlist, Piano roll or Mixer the whole width. The choice is remembered, and saved workspace layouts restore it.
+- The Mixer and Piano roll still open in windows of their own from the same menu, for a second screen.
+
 ### Ideas from other open-source studios
 
 We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.

@@ -179,6 +179,34 @@ impl Studio {
                 items.extend([
                     (t("Save current layout…"), None, SaveLayout),
                     (SharedString::default(), None, Sep),
+                    (
+                        t(if self.settings.dock.browser_right {
+                            "Browser on the left"
+                        } else {
+                            "Browser on the right"
+                        }),
+                        None,
+                        DockBrowser,
+                    ),
+                    (
+                        t(if self.settings.dock.rack_right {
+                            "Channel rack on the left"
+                        } else {
+                            "Channel rack on the right"
+                        }),
+                        None,
+                        DockRack,
+                    ),
+                    (
+                        t(if self.settings.dock.rack_hidden {
+                            "Show channel rack"
+                        } else {
+                            "Hide channel rack"
+                        }),
+                        None,
+                        ToggleRack,
+                    ),
+                    (SharedString::default(), None, Sep),
                     (t("Plugin library…"), None, Plugins),
                     (t("Master analyzer"), None, ToggleAnalyzer),
                     (t("Mixer in its own window"), None, Detach(Tab::Mixer)),
@@ -264,6 +292,18 @@ impl Studio {
             Relink => self.relink_media(cx),
             Detach(tab) => self.detach(tab, cx),
             ToggleBrowser => self.show_browser = !self.show_browser,
+            DockBrowser => {
+                self.settings.dock.browser_right = !self.settings.dock.browser_right;
+                let _ = self.settings.save();
+            }
+            DockRack => {
+                self.settings.dock.rack_right = !self.settings.dock.rack_right;
+                let _ = self.settings.save();
+            }
+            ToggleRack => {
+                self.settings.dock.rack_hidden = !self.settings.dock.rack_hidden;
+                let _ = self.settings.save();
+            }
             ToggleAnalyzer => self.show_analyzer = !self.show_analyzer,
             Settings => self.show_settings = true,
             Tutorial => self.start_tour(cx),
@@ -1104,6 +1144,46 @@ impl Studio {
 
     /// The whole window body below any banners.
     pub fn render_shell(&self, main: AnyElement, cx: &Context<Self>) -> impl IntoElement {
+        let dock = self.settings.dock;
+        let browser = self.show_browser.then(|| {
+            div()
+                .w(px(232.))
+                .flex_none()
+                .flex()
+                .flex_col()
+                .bg(rgb(tok::PANEL()))
+                .overflow_hidden()
+                .relative()
+                .children(self.tour_probe(Spot::Browser))
+                .child(self.render_browser(cx))
+                .into_any_element()
+        });
+        let rack = (!dock.rack_hidden).then(|| {
+            div()
+                .w(px(470.))
+                .flex_none()
+                .flex()
+                .flex_col()
+                .bg(rgb(tok::PANEL()))
+                .overflow_hidden()
+                .relative()
+                .children(self.tour_probe(Spot::Rack))
+                .child(self.render_rack(cx))
+                .into_any_element()
+        });
+        let (mut left_panels, mut right_panels): (Vec<AnyElement>, Vec<AnyElement>) =
+            (Vec::new(), Vec::new());
+        match browser {
+            Some(b) if dock.browser_right => right_panels.push(b),
+            Some(b) => left_panels.push(b),
+            None => {}
+        }
+        match rack {
+            // The rack sits next to the main view, inside the Browser.
+            Some(r) if dock.rack_right => right_panels.insert(0, r),
+            Some(r) => left_panels.push(r),
+            None => {}
+        }
         div()
             .flex()
             .flex_col()
@@ -1119,32 +1199,9 @@ impl Studio {
                     .min_h_0()
                     .gap(px(1.))
                     .bg(rgb(tok::BORDER()))
-                    .when(self.show_browser, |d| {
-                        d.child(
-                            div()
-                                .w(px(232.))
-                                .flex_none()
-                                .flex()
-                                .flex_col()
-                                .bg(rgb(tok::PANEL()))
-                                .overflow_hidden()
-                                .relative()
-                                .children(self.tour_probe(Spot::Browser))
-                                .child(self.render_browser(cx)),
-                        )
-                    })
-                    .child(
-                        div()
-                            .w(px(470.))
-                            .flex_none()
-                            .flex()
-                            .flex_col()
-                            .bg(rgb(tok::PANEL()))
-                            .overflow_hidden()
-                            .relative()
-                            .children(self.tour_probe(Spot::Rack))
-                            .child(self.render_rack(cx)),
-                    )
+                    // Docked panels (View menu): the Browser outermost, then the
+                    // Channel rack, on whichever side each is docked.
+                    .children(left_panels)
                     .child(
                         div()
                             .flex()
@@ -1164,7 +1221,8 @@ impl Studio {
                                     .children(self.tour_probe(Spot::Body))
                                     .child(main),
                             ),
-                    ),
+                    )
+                    .children(right_panels),
             )
             .child(self.render_hint_bar())
             .when(self.show_analyzer, |d| {
@@ -1269,6 +1327,9 @@ pub enum MenuAction {
     View(Tab),
     Detach(Tab),
     ToggleBrowser,
+    DockBrowser,
+    DockRack,
+    ToggleRack,
     ToggleAnalyzer,
     Settings,
     Palette,

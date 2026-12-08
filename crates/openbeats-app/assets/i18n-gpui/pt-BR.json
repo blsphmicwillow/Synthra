@@ -495,5 +495,11 @@
   "Built-in wavetable (now {name})": "Wavetable embutida (agora {name})",
   "Channel back to the built-in wavetable": "Canal de volta à wavetable embutida",
   "Channel plays the wavetable {name}": "O canal toca a wavetable {name}",
-  "Could not use that wavetable: {error}": "Não foi possível usar essa wavetable: {error}"
+  "Could not use that wavetable: {error}": "Não foi possível usar essa wavetable: {error}",
+  "Browser on the right": "Navegador à direita",
+  "Browser on the left": "Navegador à esquerda",
+  "Channel rack on the right": "Rack de canais à direita",
+  "Channel rack on the left": "Rack de canais à esquerda",
+  "Hide channel rack": "Ocultar o rack de canais",
+  "Show channel rack": "Mostrar o rack de canais"
 }

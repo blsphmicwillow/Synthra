@@ -495,5 +495,11 @@
   "Built-in wavetable (now {name})": "Yerleşik dalga tablosu (şu an {name})",
   "Channel back to the built-in wavetable": "Kanal yerleşik dalga tablosuna döndü",
   "Channel plays the wavetable {name}": "Kanal {name} dalga tablosunu çalıyor",
-  "Could not use that wavetable: {error}": "Bu dalga tablosu kullanılamadı: {error}"
+  "Could not use that wavetable: {error}": "Bu dalga tablosu kullanılamadı: {error}",
+  "Browser on the right": "Tarayıcı sağda",
+  "Browser on the left": "Tarayıcı solda",
+  "Channel rack on the right": "Kanal rafı sağda",
+  "Channel rack on the left": "Kanal rafı solda",
+  "Hide channel rack": "Kanal rafını gizle",
+  "Show channel rack": "Kanal rafını göster"
 }
