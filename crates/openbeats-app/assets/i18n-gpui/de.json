@@ -489,5 +489,10 @@
   "Channel tuned to {name}": "Kanal auf {name} gestimmt",
   "Could not read that tuning: {error}": "Diese Stimmung ließ sich nicht lesen: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "{count} Songs aus der Projektliste des alten Synthra übernommen",
-  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} Songs aus dem alten Synthra übernommen; diese ließen sich nicht lesen: {names}"
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} Songs aus dem alten Synthra übernommen; diese ließen sich nicht lesen: {names}",
+  "Load wavetable (.wav)…": "Wavetable laden (.wav)…",
+  "Built-in wavetable (now {name})": "Eingebaute Wavetable (jetzt {name})",
+  "Channel back to the built-in wavetable": "Kanal spielt wieder die eingebaute Wavetable",
+  "Channel plays the wavetable {name}": "Kanal spielt die Wavetable {name}",
+  "Could not use that wavetable: {error}": "Diese Wavetable ist nicht verwendbar: {error}"
 }

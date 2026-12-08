@@ -52,6 +52,10 @@ pub struct PlaybackChannel {
     /// A microtonal tuning for this channel's keys; `None` is 12-TET.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tuning: Option<crate::tuning::Tuning>,
+    /// The table a `wavetable` channel plays; attached by the host, never
+    /// serialized. Without one the channel plays a sine.
+    #[serde(skip)]
+    pub wavetable: Option<std::sync::Arc<crate::wavetable::Wavetable>>,
 }
 
 fn unity() -> f32 {
@@ -430,6 +434,7 @@ mod tests {
                     inserts: Vec::new(),
                     automation: Vec::new(),
                     tuning: None,
+                    wavetable: None,
                 },
                 PlaybackChannel {
                     sample: None,
@@ -448,6 +453,7 @@ mod tests {
                     inserts: Vec::new(),
                     automation: Vec::new(),
                     tuning: None,
+                    wavetable: None,
                 },
             ],
             notes: vec![

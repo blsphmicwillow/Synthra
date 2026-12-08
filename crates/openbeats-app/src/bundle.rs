@@ -15,8 +15,8 @@ use std::path::Path;
 
 pub const EXTENSION: &str = crate::files::BUNDLE;
 
-/// Every media reference the project uses: audio clips and frozen strips,
-/// once per hash.
+/// Every media reference the project uses: audio clips, frozen strips and
+/// wavetables, once per hash.
 pub fn media_refs(project: &Project) -> Vec<Value> {
     let mut out: Vec<Value> = Vec::new();
     let strips = project
@@ -29,6 +29,7 @@ pub fn media_refs(project: &Project) -> Vec<Value> {
         .map(|c| Some(&c["media_ref"]))
         .chain(strips)
         .flatten()
+        .chain(crate::wavetables::media_refs(project))
     {
         if let Some(hash) = r["hash"].as_str().filter(|h| !h.is_empty()) {
             if !out.iter().any(|o| o["hash"] == hash) {
@@ -252,6 +253,15 @@ pub fn relink(project: &mut Project, files: &[std::path::PathBuf]) -> usize {
                 .filter(|f| f["media_ref"]["hash"] == hash.as_str())
             {
                 f["media_ref"] = new.clone();
+            }
+        }
+        for ch in &mut project.channels {
+            if let Some(w) = ch
+                .extra
+                .get_mut("wavetable")
+                .filter(|w| w["media_ref"]["hash"] == hash.as_str())
+            {
+                w["media_ref"] = new.clone();
             }
         }
     }

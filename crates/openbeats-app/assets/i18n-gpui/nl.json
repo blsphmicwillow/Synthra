@@ -489,5 +489,10 @@
   "Channel tuned to {name}": "Kanaal gestemd op {name}",
   "Could not read that tuning: {error}": "Die stemming kon niet worden gelezen: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "{count} nummers overgenomen uit de projectlijst van de oude Synthra",
-  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} nummers overgenomen uit de oude Synthra; deze konden niet worden gelezen: {names}"
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} nummers overgenomen uit de oude Synthra; deze konden niet worden gelezen: {names}",
+  "Load wavetable (.wav)…": "Wavetable laden (.wav)…",
+  "Built-in wavetable (now {name})": "Ingebouwde wavetable (nu {name})",
+  "Channel back to the built-in wavetable": "Kanaal terug op de ingebouwde wavetable",
+  "Channel plays the wavetable {name}": "Kanaal speelt de wavetable {name}",
+  "Could not use that wavetable: {error}": "Die wavetable kan niet worden gebruikt: {error}"
 }

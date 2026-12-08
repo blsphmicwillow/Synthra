@@ -42,6 +42,7 @@ pub enum Preset {
     DustDevil,
     Chatter,
     HammerFelt,
+    Wavetable,
 }
 
 impl Preset {
@@ -75,6 +76,7 @@ impl Preset {
             "dustdevil" => Preset::DustDevil,
             "chatter" => Preset::Chatter,
             "hammerfelt" => Preset::HammerFelt,
+            "wavetable" => Preset::Wavetable,
             _ => Preset::Sample,
         }
     }
@@ -105,6 +107,7 @@ impl Preset {
                 | Preset::DustDevil
                 | Preset::Chatter
                 | Preset::HammerFelt
+                | Preset::Wavetable
         )
     }
 }
@@ -230,6 +233,9 @@ pub struct Voice {
     sample: Option<std::sync::Arc<SampleData>>,
     sample_pos: f64,
     sample_step: f64,
+    /// The Wavetable instrument's table and the mip level for this note.
+    wavetable: Option<std::sync::Arc<crate::wavetable::Wavetable>>,
+    wavetable_level: usize,
 }
 
 impl Voice {
@@ -262,6 +268,8 @@ impl Voice {
             sample: None,
             sample_pos: 0.0,
             sample_step: 1.0,
+            wavetable: None,
+            wavetable_level: 0,
         }
     }
 
@@ -274,6 +282,11 @@ impl Voice {
         let p2 = self.phase2;
         match self.preset {
             Preset::Sub | Preset::Kick => (2.0 * PI * p).sin(),
+            // Tone picks the position along the table.
+            Preset::Wavetable => match &self.wavetable {
+                Some(table) => table.sample(self.tone, p, self.wavetable_level),
+                None => (2.0 * PI * p).sin(),
+            },
             Preset::Bass => (2.0 * p - 1.0) * 0.7 + (2.0 * PI * p).sin() * 0.3,
             Preset::FmBass => {
                 let index = 1.8 + self.tone * 3.2;
@@ -563,7 +576,18 @@ impl VoicePool {
         voice.pan_left = angle.cos();
         voice.pan_right = angle.sin();
         voice.tone = channel.tone;
-        voice.filter_coef = tone_coef(channel.tone, self.sample_rate);
+        // A wavetable's Tone knob moves through the table instead of
+        // closing a filter, and its table is already band-limited.
+        voice.filter_coef = if preset == Preset::Wavetable {
+            0.0
+        } else {
+            tone_coef(channel.tone, self.sample_rate)
+        };
+        if preset == Preset::Wavetable {
+            voice.wavetable = channel.wavetable.clone();
+            voice.wavetable_level =
+                crate::wavetable::Wavetable::level_for(frequency, self.sample_rate);
+        }
         voice.phase = 0.0;
         voice.phase2 = 0.25;
         voice.filter = 0.0;
@@ -693,6 +717,7 @@ mod tests {
             inserts: Vec::new(),
             automation: Vec::new(),
             tuning: None,
+            wavetable: None,
         }
     }
 
@@ -766,6 +791,45 @@ mod tests {
             "{}",
             voice.sample_step
         );
+    }
+
+    #[test]
+    fn a_wavetable_channel_plays_its_table_and_moves_with_tone() {
+        let mut ch = channel("wavetable");
+        ch.tuning = None;
+        // Without a table the channel still plays (a sine).
+        let mut pool = VoicePool::new(48_000.0, 2);
+        pool.trigger(&ch, 60, 1.0, 1.0, 1.0);
+        assert!(
+            (0..4_800)
+                .map(|_| pool.next_frame().0.abs())
+                .fold(0f32, f32::max)
+                > 0.05
+        );
+
+        ch.wavetable = Some(crate::wavetable::Wavetable::builtin());
+        let render = |tone: f32| {
+            let mut c = ch.clone();
+            c.tone = tone;
+            c.attack = 0.0;
+            let mut pool = VoicePool::new(48_000.0, 2);
+            pool.trigger(&c, 48, 1.0, 1.0, 1.0);
+            (0..4_800)
+                .map(|_| pool.next_frame().0)
+                .collect::<Vec<f32>>()
+        };
+        let sine = render(0.0);
+        let saw = render(2.0 / 7.0);
+        let zero_crossings = |x: &[f32]| x.windows(2).filter(|w| w[0] <= 0.0 && w[1] > 0.0).count();
+        // Both play C3 (~130.8 Hz): about 13 cycles in 0.1 s.
+        assert!(
+            (12..=14).contains(&zero_crossings(&sine)),
+            "{}",
+            zero_crossings(&sine)
+        );
+        // The saw's harmonics make it differ from the sine.
+        let diff: f32 = sine.iter().zip(&saw).map(|(a, b)| (a - b).abs()).sum();
+        assert!(diff > 10.0, "{diff}");
     }
 
     #[test]

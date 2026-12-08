@@ -27,6 +27,12 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - The program is about 2 MB (7.5%) smaller: the release build now links the whole program as one unit, which also makes the demo song render in about 7% less CPU time with byte-for-byte the same output, and code that runs only now and then (desktop portals and the keyring, shader translation at start-up, SVG icons, log filters, the FLAC encoder) is compiled for size. The audio engine and the interface keep full optimisation.
 - Translations load only for the language in use (none for English), and the interface no longer copies each translated label on every frame.
 
+### Wavetable synth
+
+- A new **Wavetable** instrument (Synth group). Its Tone knob moves through a table of eight shapes, from sine through triangle, saw, square and pulse to an organ, a hollow formant and a bright buzz, morphing smoothly between neighbours.
+- Right-click a channel → **Load wavetable (.wav)…** to play your own table: a file of 2048-sample frames (the common wavetable format, up to 64 frames) or any single cycle. The file travels with Collect & save and is found again by Relink. **Built-in wavetable** in the same menu goes back.
+- Every table is band-limited per octave, so high notes stay clean instead of aliasing. Tables are built only when a Wavetable channel plays: songs without one use no extra memory or CPU, and render exactly as before.
+
 ### Ideas from other open-source studios
 
 We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.

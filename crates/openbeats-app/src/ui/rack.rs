@@ -486,6 +486,32 @@ impl Studio {
                 )
             },
         ];
+        {
+            let id = id.clone();
+            items.push(Self::menu_row(
+                i("-wavetable"),
+                self.tr("Load wavetable (.wav)…"),
+                false,
+                cx,
+                move |this, cx| this.load_wavetable(id.clone(), cx),
+            ));
+        }
+        if let Some(name) = openbeats_app::wavetables::own_table_name(ch) {
+            let id = id.clone();
+            items.push(Self::menu_row(
+                i("-wt-builtin"),
+                self.trf("Built-in wavetable (now {name})", &[("name", name)]),
+                false,
+                cx,
+                move |this, cx| {
+                    let id = id.clone();
+                    this.edit(None, cx, move |p| {
+                        openbeats_app::wavetables::use_builtin(p, &id)
+                    });
+                    this.status = this.tr("Channel back to the built-in wavetable");
+                },
+            ));
+        }
         if let Some(tuning) = openbeats_app::tuning::of(ch) {
             let id = id.clone();
             items.push(Self::menu_row(
@@ -517,6 +543,49 @@ impl Studio {
             )
         }]);
         self.popup("channel-menu", items, cx)
+    }
+
+    /// Asks for an audio file and makes the channel a Wavetable channel
+    /// playing it: 2048-sample frames, or the whole file as one cycle.
+    fn load_wavetable(&mut self, channel_id: String, cx: &mut Context<Self>) {
+        self.open_menu = None;
+        let picked = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: None,
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(paths))) = picked.await else {
+                return;
+            };
+            let Some(path) = paths.into_iter().next() else {
+                return;
+            };
+            let imported = cx
+                .background_executor()
+                .spawn(async move { openbeats_app::media::import(&path) })
+                .await;
+            this.update(cx, |s, cx| {
+                let result = imported.and_then(|m| {
+                    let mut project = s.project.clone();
+                    openbeats_app::wavetables::load(&mut project, &channel_id, &m)?;
+                    Ok((project, m.name))
+                });
+                match result {
+                    Ok((project, name)) => {
+                        s.edit(None, cx, move |p| *p = project);
+                        s.status = s.trf("Channel plays the wavetable {name}", &[("name", name)]);
+                    }
+                    Err(e) => {
+                        s.status = s.trf("Could not use that wavetable: {error}", &[("error", e)]);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
     }
 
     /// Asks for a Scala `.scl` file and tunes the channel to it.

@@ -338,6 +338,19 @@
     "poly": true
   },
   {
+    "id": "wavetable",
+    "name": "Wavetable",
+    "category": "Synth",
+    "blurb": "Morphing wavetable synth: Tone moves through the table. Load your own from the channel menu.",
+    "root": 60,
+    "tone": 0.0,
+    "decay": 0.5,
+    "attack": 0.02,
+    "release": 0.35,
+    "gain": 0.8,
+    "poly": true
+  },
+  {
     "id": "dustdevil",
     "name": "Dust Devil",
     "category": "Sampler",

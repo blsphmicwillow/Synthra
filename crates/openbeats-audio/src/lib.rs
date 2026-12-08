@@ -55,6 +55,7 @@ pub mod tuning;
 pub mod update;
 pub mod velocity;
 pub mod watchdog;
+pub mod wavetable;
 pub mod workflow;
 
 #[cfg(feature = "decode")]
