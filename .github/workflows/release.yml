@@ -620,6 +620,35 @@ jobs:
           path: gpui
           merge-multiple: true
 
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.publish == 'true'
+        with:
+          node-version: 20
+          cache: npm
+
+      # The Tauri updater (2.14+) rejects an update whose signature names a
+      # different version than the feed announces. `tauri build` signs for
+      # the bare version (1.1.4), but the feed announces 1.1.4+build.N so a
+      # rebuild without a version bump still counts as newer. Re-sign each
+      # package for exactly the announced version.
+      - name: Bind signatures to the announced version
+        if: steps.gate.outputs.publish == 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          version="$(node -p "require('./src-tauri/tauri.conf.json').version")+build.${{ github.run_number }}"
+          for sig in updater/*.sig; do
+            pkg="${sig%.sig}"
+            rm -f "$sig"
+            npx tauri signer sign --app-version "$version" "$pkg" >/dev/null
+            test -s "$sig"
+            base64 -d "$sig" | grep -q "version:$version" || { echo "::error::$pkg is not bound to $version"; exit 1; }
+          done
+          echo "Re-signed $(ls updater/*.sig | wc -l) packages for $version"
+
       # All four platforms or none, like latest.json; never blocks the Tauri feed.
       - name: Build latest-gpui.json
         id: gpuifeed
