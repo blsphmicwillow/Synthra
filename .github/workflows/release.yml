@@ -543,6 +543,25 @@ jobs:
           } > release-notes.md
           cat release-notes.md
 
+      # GitHub compares asset names without case, but the upload action does
+      # not: an earlier file named Synthra_1.1.4_amd64.deb blocks the new
+      # synthra_1.1.4_amd64.deb. On a refresh, remove those first.
+      - name: Remove earlier files that clash with new names (refresh only)
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          new="$(find release-files -maxdepth 1 -type f -printf '%f\n' | tr '[:upper:]' '[:lower:]')"
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | while read -r asset; do
+            lower="$(printf '%s' "$asset" | tr '[:upper:]' '[:lower:]')"
+            if printf '%s\n' "$new" | grep -qxF "$lower" && [ ! -e "release-files/$asset" ]; then
+              echo "Removing $asset (replaced by a file with the same name in another case)"
+              gh release delete-asset "$RELEASE_TAG" "$asset" --yes
+            fi
+          done
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
