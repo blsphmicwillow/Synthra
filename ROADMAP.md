@@ -4,7 +4,6 @@ Ordered by impact, not by promise. Nothing here has a date.
 
 ## Next
 - **Plugin windows on macOS** — CLAP inserts play on macOS, but their own windows need the helper to run AppKit on its main thread; until then their parameters are edited in Synthra's editor.
-- **Model-based stem separation** — 1.1.1 ships on-device DSP separation (drums/bass/vocals/other); a small bundled source-separation model would separate dense acoustic mixes more cleanly.
 ## Done
 - **Dockable panels and a second window for the mixer** — View docks the Browser and the Channel rack to either side of the main view or hides the rack, workspace layouts remember it, and the Mixer and Piano roll open in windows of their own.
 - **Plugin delay compensation and a latency readout** — plugin latency is compensated along every routing path (a plugin on a channel feeding a bus with its own plugin included), playlist audio clips are held back to match, and Audio settings shows output + plugin latency.
@@ -23,6 +22,7 @@ Ordered by impact, not by promise. Nothing here has a date.
 - Side-by-side project comparison (1.1.1 lists the changes between a snapshot and the current project).
 - MIDI 2.0 input and MPE.
 - ARA-style integration is **not** planned: it depends on closed host APIs.
+- Model-based stem separation is **not** planned: a separation model and its runtime would add tens of megabytes to a deliberately small app. The built-in on-device separation (drums, bass, vocals, other) stays.
 - Native-speaker review of the translations (Spanish, French, German, Italian, Brazilian Portuguese, Dutch, Polish, Japanese, Simplified Chinese).
 
 ## Known gaps
