@@ -1,5 +1,3 @@
-#![cfg(target_os = "linux")]
-
 use std::env;
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -211,6 +209,7 @@ impl Helper {
         }
     }
 
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     fn open_gui(&mut self) -> Result<(), String> {
         self.send("GUI_OPEN\n")?;
         let response = self.line()?;
@@ -223,6 +222,7 @@ impl Helper {
         }
     }
 
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     fn close_gui(&mut self) -> Result<(), String> {
         self.send("GUI_CLOSE\n")?;
         let response = self.line()?;
@@ -286,16 +286,38 @@ impl Drop for Helper {
     }
 }
 
+/// The Synthra Gain build (`plugins/openbeats-gain/build.sh`): a file on
+/// Linux and Windows, a bundle folder on macOS. CI sets
+/// `OPENBEATS_REQUIRE_CLAP_FIXTURE` so a missing build fails instead of
+/// skipping.
 fn proof_plugin() -> Option<PathBuf> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../plugins/openbeats-gain/dist/OpenBeatsGain.clap");
-    path.is_file().then_some(path)
+    if path.exists() {
+        return Some(path);
+    }
+    assert!(
+        env::var_os("OPENBEATS_REQUIRE_CLAP_FIXTURE").is_none(),
+        "plugins/openbeats-gain/dist/OpenBeatsGain.clap is required but not built"
+    );
+    None
+}
+
+fn copy_all(from: &Path, to: &Path) {
+    if from.is_dir() {
+        fs::create_dir_all(to).expect("create bundle folder");
+        for entry in fs::read_dir(from).expect("read bundle folder").flatten() {
+            copy_all(&entry.path(), &to.join(entry.file_name()));
+        }
+    } else {
+        fs::copy(from, to).expect("copy proof plugin");
+    }
 }
 
 fn plugin_dir(fixture: &Path) -> TempDir {
     let dir = TempDir::new("plugins");
     let filename = fixture.file_name().expect("fixture filename");
-    fs::copy(fixture, dir.path().join(filename)).expect("copy proof plugin");
+    copy_all(fixture, &dir.path().join(filename));
     dir
 }
 
@@ -444,6 +466,7 @@ fn plugin_without_gui_reports_native_editor_unavailable_without_stopping_process
     assert!((rms(&input) - rms(&output)).abs() < 1e-4);
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn x11_plugin_gui_can_be_opened_and_closed() {
     let Some(fixture) = env::var_os("OPENBEATS_GUI_CLAP_FIXTURE").map(PathBuf::from) else {
@@ -468,6 +491,7 @@ fn x11_plugin_gui_can_be_opened_and_closed() {
     helper.close_gui().expect("close reopened native X11 GUI");
 }
 
+#[cfg(target_os = "linux")]
 #[test]
 fn third_party_x11_plugin_gui_can_be_opened_and_closed() {
     let Some(fixture) = env::var_os("OPENBEATS_THIRD_PARTY_GUI_CLAP").map(PathBuf::from) else {

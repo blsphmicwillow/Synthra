@@ -134,15 +134,14 @@ jobs:
           target="${{ matrix.target }}"
           target_args=()
           if [ -n "$target" ]; then target_args=(--target "$target"); fi
-          packages=(-p openbeats-app)
-          if [ "${{ runner.os }}" = Linux ]; then packages+=(-p openbeats-clap-helper); fi
+          packages=(-p openbeats-app -p openbeats-clap-helper)
           cargo build --release --locked "${packages[@]}" ${target_args[@]+"${target_args[@]}"}
           out="target/${target:+$target/}release"
           exe=""
           if [ "${{ runner.os }}" = Windows ]; then exe=".exe"; fi
           mkdir -p target/stage
           cp "$out/synthra$exe" target/stage/
-          if [ "${{ runner.os }}" = Linux ]; then cp "$out/openbeats-clap-helper" target/stage/; fi
+          cp "$out/openbeats-clap-helper$exe" target/stage/
           ls -l target/stage
 
       - name: Install cargo-packager
@@ -228,7 +227,7 @@ jobs:
           # broken pipe it leaves dpkg-deb with fails the step.
           files="$(dpkg-deb -c "$deb")"
           grep -Eq ' (\./)?usr/bin/synthra$' <<<"$files"
-          grep -Eq ' (\./)?usr/lib/openbeats/openbeats-clap-helper$' <<<"$files"
+          grep -Eq ' (\./)?usr/bin/openbeats-clap-helper$' <<<"$files"
           grep -Eq ' (\./)?usr/share/mime/packages/synthra.xml$' <<<"$files"
           dpkg-deb -x "$deb" "$RUNNER_TEMP/debx" && grep -q '^MimeType=application/x-synthra-project' "$RUNNER_TEMP"/debx/usr/share/applications/*.desktop
           appimage="$(find dist -name '*.AppImage' -print -quit)"
@@ -236,7 +235,7 @@ jobs:
           work="$(mktemp -d)"
           (cd "$work" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract >/dev/null)
           test -x "$work/squashfs-root/usr/bin/synthra"
-          test -x "$work/squashfs-root/usr/lib/openbeats/openbeats-clap-helper"
+          test -x "$work/squashfs-root/usr/bin/openbeats-clap-helper"
           if [ -n "$(find "$work/squashfs-root" -iname 'libfuse*' -print -quit)" ]; then
             echo '::error::The AppImage must not bundle FUSE; it uses the host runtime'
             exit 1

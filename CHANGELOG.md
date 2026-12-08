@@ -27,6 +27,12 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - The program is about 2 MB (7.5%) smaller: the release build now links the whole program as one unit, which also makes the demo song render in about 7% less CPU time with byte-for-byte the same output, and code that runs only now and then (desktop portals and the keyring, shader translation at start-up, SVG icons, log filters, the FLAC encoder) is compiled for size. The audio engine and the interface keep full optimisation.
 - Translations load only for the language in use (none for English), and the interface no longer copies each translated label on every frame.
 
+### CLAP plugins on Windows and macOS
+
+- CLAP plugin inserts now work on Windows and macOS as well as Linux: the plugin helper ships in every installer, scans the standard CLAP folders for the system (and vendor sub-folders), and its inserts play in the mixer and render into exports, with the same crash protection as on Linux.
+- Plugin windows open on Windows. On macOS the plugin's parameters are edited in Synthra's editor for now; the plugin's own window comes later.
+- On Linux the helper moved from `/usr/lib/openbeats` to `/usr/bin`, beside `synthra`.
+
 ### Ideas from other open-source studios
 
 We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.

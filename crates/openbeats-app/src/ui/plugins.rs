@@ -380,6 +380,13 @@ impl Studio {
             .child(note(self.tr(
                 "Native editor is a floating window; playback must be running.",
             )));
+        let head = if clap::PLUGIN_WINDOWS {
+            head
+        } else {
+            div().mb(px(10.)).child(note(self.tr(
+                "Plugin windows are not available on macOS yet; the plugin's parameters are below.",
+            )))
+        };
         let mut body = div().p(px(14.)).child(head);
         if let Some(err) = &ed.gui_error {
             body = body.child(self.plugin_warning(self.tr_dyn(err)));

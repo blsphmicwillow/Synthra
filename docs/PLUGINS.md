@@ -115,18 +115,34 @@ bundle in `~/.vst3/`, then rescan in a native host.
 
 | Platform | VST3 | CLAP | Audio Units | State |
 | --- | --- | --- | --- | --- |
-| Windows 10/11 | — | planned | — | not hosted yet |
-| macOS | — | planned | — | not hosted yet |
-| Linux | — | live and offline effects (experimental) | — | state and parameter-value round-trip; generic and floating native editors available; automation incomplete |
+| Windows 10/11 | — | live and offline effects (experimental) | — | state and parameter-value round-trip; generic and floating native (Win32) editors |
+| macOS | — | live and offline effects (experimental) | — | state and parameter-value round-trip; generic editor only (no plugin windows yet) |
+| Linux | — | live and offline effects (experimental) | — | state and parameter-value round-trip; generic and floating native (X11/Wayland) editors; automation incomplete |
 
-Linux plugins load through `openbeats-clap-helper`, a Linux-only helper built on
-`clack-host 0.2`. It scans `~/.clap`, `/usr/lib/clap`, `/usr/local/lib/clap` and
-`$CLAP_PATH`, loads an entry, and processes stereo f32 blocks on a dedicated
-thread. Its inserts are routed through the CPAL mixer and the offline export.
-VST3 on Linux is out of scope for this helper.
+Plugins load through `openbeats-clap-helper`, built on `clack-host 0.2`. It
+scans the standard CLAP folders and `$CLAP_PATH`, including vendor
+sub-folders a few levels deep:
 
-The deb and AppImage install the helper in `/usr/lib/openbeats/`. In a
-development checkout, build it and the app finds it in `target/`:
+| Platform | Folders |
+| --- | --- |
+| Linux | `~/.clap`, `/usr/lib/clap`, `/usr/local/lib/clap` |
+| Windows | `%COMMONPROGRAMFILES%\CLAP`, `%LOCALAPPDATA%\Programs\Common\CLAP` |
+| macOS | `~/Library/Audio/Plug-Ins/CLAP`, `/Library/Audio/Plug-Ins/CLAP` (`.clap` bundles) |
+
+It loads an entry and processes stereo f32 blocks on a dedicated thread. Its
+inserts are routed through the CPAL mixer and the offline export. VST3 is out
+of scope for this helper.
+
+Plugin windows open as floating windows the plugin owns: X11 or Wayland on
+Linux, Win32 on Windows, where the helper pumps their window messages on the
+plugin's thread. On macOS an AppKit window would need the helper's main thread
+to run AppKit's event loop, which it does not yet, so there the plugin's
+parameters are edited in Synthra's own editor.
+
+Every installer puts the helper beside the `synthra` executable (`/usr/bin` in
+the deb and AppImage, the install folder on Windows, `Contents/MacOS` in the
+app bundle). In a development checkout, build it and the app finds it in
+`target/`:
 
 ```bash
 cargo build -p openbeats-clap-helper
@@ -141,7 +157,7 @@ waits on the helper.
 
 ### Crash handling
 
-Linux CLAP instances load in a helper process, never in the app process. If the
+CLAP instances load in a helper process, never in the app process. If the
 helper crashes or stops making progress, the watchdog terminates it, the strip
 reports “plugin stopped,” and playback continues through latency-matched dry
 audio. Starting playback again creates a fresh helper.

@@ -16,7 +16,12 @@ license-file = "../LICENSE"
 category = "Music"
 binaries-dir = "../target/stage"
 out-dir = "../target/packages"
-binaries = [{ path = "synthra", main = true }]
+# The CLAP helper hosts plugins out of process on every platform; the app
+# finds it beside its own executable.
+binaries = [
+  { path = "synthra", main = true },
+  { path = "openbeats-clap-helper", main = false },
+]
 icons = [
   "icons/32x32.png",
   "icons/128x128.png",
@@ -69,12 +74,7 @@ depends = [
   "libfreetype6",
   "pipewire-alsa | libasound2-plugins",
 ]
-# The Linux CLAP plugin host runs out of process; the app looks for it in
-# ../lib/openbeats beside its executable.
-files = { "../target/stage/openbeats-clap-helper" = "usr/lib/openbeats/openbeats-clap-helper", "linux/synthra-mime.xml" = "usr/share/mime/packages/synthra.xml" }
-
-[appimage]
-files = { "../target/stage/openbeats-clap-helper" = "usr/lib/openbeats/openbeats-clap-helper" }
+files = { "linux/synthra-mime.xml" = "usr/share/mime/packages/synthra.xml" }
 
 [nsis]
 # Per-user install: the in-app updater can replace the executable without

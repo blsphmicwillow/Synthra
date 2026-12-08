@@ -287,6 +287,7 @@ jobs:
       - name: CLAP helper protocol tests
         if: matrix.platform == 'ubuntu-22.04'
         env:
+          OPENBEATS_REQUIRE_CLAP_FIXTURE: "1"
           CLAP_PATH: ${{ github.workspace }}/plugins/openbeats-gain/dist
           OPENBEATS_GUI_CLAP_FIXTURE: ${{ github.workspace }}/plugins/openbeats-gui-fixture/target/release/OpenBeatsGuiFixture.clap
         run: xvfb-run -a cargo test --locked -p openbeats-clap-helper
@@ -296,14 +297,41 @@ jobs:
         env:
           CLAP_PATH: ${{ github.workspace }}/plugins/openbeats-gain/dist
           OPENBEATS_CLAP_HELPER: ${{ github.workspace }}/target/debug/openbeats-clap-helper
+          OPENBEATS_REQUIRE_CLAP_FIXTURE: "1"
         run: |
           cargo build --locked -p openbeats-clap-helper
           cargo test --locked -p openbeats-audio --lib
 
+      # CLAP hosting on Windows and macOS: the same protocol and engine tests
+      # as on Linux, against the Synthra Gain plugin built for this runner.
+      # The cross-compiled Intel Mac job runs under Rosetta and could not load
+      # a plugin built for the runner's own architecture, so it skips these.
+      - name: Build Synthra Gain CLAP fixture (Windows, macOS)
+        if: matrix.platform != 'ubuntu-22.04' && !matrix.target
+        shell: bash
+        working-directory: plugins/openbeats-gain
+        run: bash build.sh
+
+      - name: CLAP helper protocol tests (Windows, macOS)
+        if: matrix.platform != 'ubuntu-22.04' && !matrix.target
+        shell: bash
+        env:
+          OPENBEATS_REQUIRE_CLAP_FIXTURE: "1"
+        run: CLAP_PATH="$GITHUB_WORKSPACE/plugins/openbeats-gain/dist" cargo test --locked -p openbeats-clap-helper
+
       - name: Native engine tests
         if: matrix.platform != 'ubuntu-22.04'
         shell: bash
-        run: cargo test --locked -p openbeats-audio --lib ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${{ matrix.target }}" ]; then
+            cargo build --locked -p openbeats-clap-helper
+            exe=""; if [ "${{ runner.os }}" = Windows ]; then exe=".exe"; fi
+            export CLAP_PATH="$GITHUB_WORKSPACE/plugins/openbeats-gain/dist"
+            export OPENBEATS_CLAP_HELPER="$GITHUB_WORKSPACE/target/debug/openbeats-clap-helper$exe"
+            export OPENBEATS_REQUIRE_CLAP_FIXTURE=1
+          fi
+          cargo test --locked -p openbeats-audio --lib ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
 
       # The default feature set is pure DSP. This step is what actually compiles
       # the CPAL device layer, the Linux bridge probe and the stream watchdog.

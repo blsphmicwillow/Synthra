@@ -489,5 +489,6 @@
   "Channel tuned to {name}": "Kanal auf {name} gestimmt",
   "Could not read that tuning: {error}": "Diese Stimmung ließ sich nicht lesen: {error}",
   "Brought {count} songs over from the old Synthra's Projects list": "{count} Songs aus der Projektliste des alten Synthra übernommen",
-  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} Songs aus dem alten Synthra übernommen; diese ließen sich nicht lesen: {names}"
+  "Brought {count} songs over from the old Synthra; these could not be read: {names}": "{count} Songs aus dem alten Synthra übernommen; diese ließen sich nicht lesen: {names}",
+  "Plugin windows are not available on macOS yet; the plugin's parameters are below.": "Plugin-Fenster gibt es unter macOS noch nicht; die Parameter des Plugins stehen unten."
 }
