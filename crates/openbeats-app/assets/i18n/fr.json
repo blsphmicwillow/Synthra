@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — JSON lisible, avec versions",
+  ".synthra — readable JSON, versioned": ".synthra — JSON lisible, avec versions",
   "1/16 note": "Note 1/16",
   "1/32 note": "Note 1/32",
   "1/64 note": "Note 1/64",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "Chargez un morceau fini comme **Référence**, alignez sa loudness et basculez **A / B** pendant la lecture pour comparer honnêtement votre mix.",
   "Export, stems and interchange": "Export, stems et échange",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** rend du WAV et du FLAC dans l’app, ou du MP3, OGG et M4A avec mastering optionnel. **Exporter les stems** enregistre un WAV par tranche de console dans un `.zip`.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "Fichier ▸ Importer / exporter échange des morceaux en MIDI et importe des projets Ableton Live et REAPER. **Enregistrer** écrit un projet `.obeats` lisible.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "Fichier ▸ Importer / exporter échange des morceaux en MIDI et importe des projets Ableton Live et REAPER. **Enregistrer** écrit un projet `.synthra` lisible.",
   "Settings and updates": "Réglages et mises à jour",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "Les Réglages regroupent périphériques audio, entrée, MIDI, apparence, thèmes, langue, accessibilité et tous les raccourcis clavier.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "Les mises à jour s’installent seules et ne redémarrent jamais en pleine session. L’onglet **Changelog** liste ce qu’apporte cette version.",

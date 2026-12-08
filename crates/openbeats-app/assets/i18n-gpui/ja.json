@@ -481,5 +481,6 @@
   "Quick": "クイック",
   "Quick quantize": "クイッククオンタイズ",
   "Quick legato": "クイックレガート",
-  "Tool windows": "ツールウィンドウ"
+  "Tool windows": "ツールウィンドウ",
+  "Saved as {name}; the old file was left as it was": "{name} として保存しました。古いファイルはそのまま残っています"
 }

@@ -5,7 +5,7 @@ use openbeats_app::session::{
 };
 
 fn demo() -> Project {
-    ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project
 }

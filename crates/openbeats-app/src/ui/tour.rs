@@ -201,7 +201,7 @@ impl Studio {
                 self.tr("Export, stems and interchange"),
                 vec![
                     self.tr("**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`."),
-                    self.tr("File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project."),
+                    self.tr("File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project."),
                 ],
                 Some(Spot::Bounce),
             ),

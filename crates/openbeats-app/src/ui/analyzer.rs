@@ -52,9 +52,15 @@ impl AnalyzerState {
         };
     }
 
+    /// True when the next `tick` would take a block (every 100 ms), so the
+    /// caller only copies the master's recent audio when it is used.
+    pub fn due(&self) -> bool {
+        self.last.elapsed() >= Duration::from_millis(100)
+    }
+
     /// Takes one 400 ms block of the master, at most every 100 ms.
     pub fn tick(&mut self, block: Option<(f32, Vec<f32>)>) {
-        if self.last.elapsed() < Duration::from_millis(100) {
+        if !self.due() {
             return;
         }
         self.last = Instant::now();

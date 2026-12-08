@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- File types for Synthra projects. Installed to usr/share/mime/packages;
+     dpkg's shared-mime-info trigger updates the database. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-synthra-project">
+    <comment>Synthra project</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.synthra"/>
+  </mime-type>
+  <mime-type type="application/x-synthra-pack">
+    <comment>Synthra project with media</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.synthrapack"/>
+  </mime-type>
+  <mime-type type="application/x-openbeats-project">
+    <comment>Synthra project (older .obeats file)</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.obeats"/>
+  </mime-type>
+  <mime-type type="application/x-openbeats-pack">
+    <comment>Synthra project with media (older .obeatspack file)</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.obeatspack"/>
+  </mime-type>
+</mime-info>

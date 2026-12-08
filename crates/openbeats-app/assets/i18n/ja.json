@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — 読みやすい JSON、バージョン付き",
+  ".synthra — readable JSON, versioned": ".synthra — 読みやすい JSON、バージョン付き",
   "1/16 note": "16分音符",
   "1/32 note": "32分音符",
   "1/64 note": "64分音符",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "完成した曲を **リファレンス** として読み込み、ラウドネスを合わせて再生中に **A / B** を切り替えれば、ミックスを公平に比較できます。",
   "Export, stems and interchange": "書き出し、ステム、相互運用",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** はアプリ内で WAV と FLAC を、またはマスタリング付きで MP3・OGG・M4A を書き出します。**ステムを書き出す** はミキサーチャンネルごとの WAV を `.zip` にまとめます。",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "ファイル ▸ インポート / エクスポートで MIDI による曲のやり取りや、Ableton Live・REAPER プロジェクトの読み込みができます。**保存** は読みやすい `.obeats` プロジェクトを書き出します。",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "ファイル ▸ インポート / エクスポートで MIDI による曲のやり取りや、Ableton Live・REAPER プロジェクトの読み込みができます。**保存** は読みやすい `.synthra` プロジェクトを書き出します。",
   "Settings and updates": "設定とアップデート",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "設定にはオーディオデバイス、入力、MIDI、外観、テーマ、言語、アクセシビリティ、すべてのショートカットがあります。",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "アップデートは自動でインストールされ、作業中に再起動することはありません。**Changelog** タブでこのビルドの新機能を確認できます。",

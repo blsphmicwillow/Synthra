@@ -481,5 +481,6 @@
   "Quick": "Hızlı",
   "Quick quantize": "Hızlı kuantize",
   "Quick legato": "Hızlı legato",
-  "Tool windows": "Araç pencereleri"
+  "Tool windows": "Araç pencereleri",
+  "Saved as {name}; the old file was left as it was": "{name} olarak kaydedildi; eski dosyaya dokunulmadı"
 }

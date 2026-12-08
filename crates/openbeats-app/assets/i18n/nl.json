@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — leesbare JSON, met versie",
+  ".synthra — readable JSON, versioned": ".synthra — leesbare JSON, met versie",
   "1/16 note": "1/16 noot",
   "1/32 note": "1/32 noot",
   "1/64 note": "1/64 noot",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "Laad een af nummer als **Referentie**, stem de luidheid af en wissel **A / B** tijdens het afspelen om je mix eerlijk te vergelijken.",
   "Export, stems and interchange": "Exporteren, stems en uitwisseling",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** rendert WAV en FLAC in de app, of MP3, OGG en M4A met optionele mastering. **Stems exporteren** bewaart één WAV per mixerkanaal in een `.zip`.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "Bestand ▸ Importeren / exporteren brengt nummers via MIDI over en importeert Ableton Live- en REAPER-projecten. **Opslaan** schrijft een leesbaar `.obeats`-project.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "Bestand ▸ Importeren / exporteren brengt nummers via MIDI over en importeert Ableton Live- en REAPER-projecten. **Opslaan** schrijft een leesbaar `.synthra`-project.",
   "Settings and updates": "Instellingen en updates",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "Instellingen bevat audioapparaten, ingang, MIDI, weergave, thema’s, taal, toegankelijkheid en alle sneltoetsen.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "Updates installeren zichzelf en herstarten nooit midden in een sessie. Het tabblad **Changelog** toont wat er in deze build is binnengekomen.",

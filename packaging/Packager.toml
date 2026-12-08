@@ -26,6 +26,32 @@ icons = [
   "icons/icon.ico",
 ]
 
+# Double-clicking a project opens it in Synthra. The old .obeats names are
+# still claimed so existing projects keep opening after the move to .synthra.
+[[file-associations]]
+extensions = ["synthra"]
+mime-type = "application/x-synthra-project"
+description = "Synthra project"
+name = "Synthra project"
+
+[[file-associations]]
+extensions = ["synthrapack"]
+mime-type = "application/x-synthra-pack"
+description = "Synthra project with media"
+name = "Synthra project with media"
+
+[[file-associations]]
+extensions = ["obeats"]
+mime-type = "application/x-openbeats-project"
+description = "Synthra project (older format name)"
+name = "Synthra project (older)"
+
+[[file-associations]]
+extensions = ["obeatspack"]
+mime-type = "application/x-openbeats-pack"
+description = "Synthra project with media (older format name)"
+name = "Synthra project with media (older)"
+
 [deb]
 package-name = "synthra"
 section = "sound"
@@ -45,7 +71,7 @@ depends = [
 ]
 # The Linux CLAP plugin host runs out of process; the app looks for it in
 # ../lib/openbeats beside its executable.
-files = { "../target/stage/openbeats-clap-helper" = "usr/lib/openbeats/openbeats-clap-helper" }
+files = { "../target/stage/openbeats-clap-helper" = "usr/lib/openbeats/openbeats-clap-helper", "linux/synthra-mime.xml" = "usr/share/mime/packages/synthra.xml" }
 
 [appimage]
 files = { "../target/stage/openbeats-clap-helper" = "usr/lib/openbeats/openbeats-clap-helper" }

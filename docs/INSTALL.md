@@ -30,8 +30,9 @@ No account or internet connection is required.
 > GPUI app: `synthra_<version>_amd64.deb` (installs `/usr/bin/synthra`),
 > `synthra_<version>_x86_64.AppImage`, a per-user Windows setup `.exe` and an
 > `.msi`, and macOS DMGs. There is no RPM after 1.1.4. Coming from the Tauri
-> app: songs saved as `.obeats` files, crash-recovery snapshots and imported
-> media carry over; songs that lived only in the old Projects list need
+> app: songs saved as `.obeats` files (they open as they are; saving writes
+> the new `.synthra` format), crash-recovery snapshots and imported media
+> carry over; songs that lived only in the old Projects list need
 > **File → Save as** in the old app first.
 
 ## Verify downloads
@@ -261,7 +262,8 @@ settings in one folder for your user account:
 
 Use **File → Projects…** to open or delete songs. Exports go wherever you choose
 in the save dialog. The 1.1.4 Tauri app kept its Projects list in its WebKit data
-store instead; save those songs as `.obeats` files before switching.
+store instead; save those songs as `.obeats` files before switching. Synthra opens them and
+saves them as `.synthra` from then on.
 
 ## Uninstall
 

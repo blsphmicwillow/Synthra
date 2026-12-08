@@ -17,6 +17,13 @@ lto = "thin"
 opt-level = 3
 strip = true
 
+# `cargo build --profile profiling`: release code with symbols, for heap and
+# CPU profilers (valgrind massif, perf).
+[profile.profiling]
+inherits = "release"
+debug = "line-tables-only"
+strip = false
+
 # gpui 0.2 pulls xattr 0.2, which reads `libc::ENOATTR`; current libc only
 # defines ENODATA on Linux. The vendored copy maps one to the other.
 [patch.crates-io]

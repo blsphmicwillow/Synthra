@@ -21,7 +21,7 @@ required-features = ["ui"]
 # The window. Off for `cargo test` so the model and conversion tests build
 # without GPU or windowing libraries.
 default = ["ui"]
-ui = ["dep:gpui", "dep:env_logger", "dep:midir", "openbeats-audio/device"]
+ui = ["dep:gpui", "dep:env_logger", "dep:midir", "dep:futures", "openbeats-audio/device"]
 
 [dependencies]
 openbeats-audio = { path = "../openbeats-audio", features = ["decode", "mp3"] }
@@ -38,5 +38,7 @@ gpui = { version = "0.2.2", optional = true }
 env_logger = { version = "0.11", optional = true }
 # MIDI keyboard input.
 midir = { version = "0.10", optional = true }
+# Files the desktop asks the running app to open (macOS Finder).
+futures = { version = "0.3", optional = true, default-features = false, features = ["std"] }
 minisign-verify = "0.2"
 base64 = "0.22"

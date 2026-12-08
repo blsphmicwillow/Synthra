@@ -226,6 +226,8 @@ jobs:
           dpkg-deb -f "$deb" Depends | grep -Fq 'pipewire-alsa | libasound2-plugins'
           dpkg-deb -c "$deb" | grep -q './usr/bin/synthra$'
           dpkg-deb -c "$deb" | grep -q './usr/lib/openbeats/openbeats-clap-helper$'
+          dpkg-deb -c "$deb" | grep -q './usr/share/mime/packages/synthra.xml$'
+          dpkg-deb -x "$deb" "$RUNNER_TEMP/debx" && grep -q '^MimeType=application/x-synthra-project' "$RUNNER_TEMP"/debx/usr/share/applications/*.desktop
           appimage="$(find dist -name '*.AppImage' -print -quit)"
           test -n "$appimage" && chmod +x "$appimage"
           work="$(mktemp -d)"

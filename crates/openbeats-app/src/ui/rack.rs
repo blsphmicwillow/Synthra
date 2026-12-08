@@ -668,6 +668,211 @@ impl Studio {
             )
     }
 
+    /// One channel's steps (`.chan-steps`), painted in a single pass on the
+    /// GPU: one element and one mouse handler per row instead of one
+    /// interactive box per step. Looks and clicks exactly like the boxes did.
+    fn step_strip(
+        &self,
+        index: usize,
+        steps: u32,
+        play_step: Option<u32>,
+        cx: &Context<Self>,
+    ) -> gpui::AnyElement {
+        const CELL_W: f32 = 19.0;
+        const CELL_H: f32 = 21.0;
+        const PITCH: f32 = CELL_W + 2.0;
+        let ch = &self.project.channels[index];
+        let color = hex_color(&ch.color);
+        let hover = match self.rack_hover {
+            Some((row, step)) if row == index => Some(step),
+            _ => None,
+        };
+        struct Look {
+            bg: u32,
+            border: u32,
+            glow: bool,
+            chance: Option<f32>,
+            tag: Option<String>,
+        }
+        let looks: Vec<Look> = (0..steps)
+            .map(|step| {
+                let on = self.project.step_on(&ch.id, step);
+                let note = self.project.step_note(&ch.id, step);
+                let logic = note.map(step_logic::label).unwrap_or_default();
+                let here = play_step == Some(step);
+                let bg = if on && !logic.is_empty() {
+                    // The lit part shows the chance (`.step.on.has-logic`).
+                    style::mix(color, tok::BG(), 0.35)
+                } else if on {
+                    color
+                } else if here {
+                    style::mix(tok::PLAYHEAD(), tok::BG(), 0.16)
+                } else if step % 4 == 0 {
+                    style::mix(tok::PANEL3(), tok::BG(), 0.7)
+                } else {
+                    style::mix(tok::BG(), tok::PANEL2(), 0.66)
+                };
+                let border = if hover == Some(step) {
+                    style::mix(tok::ACCENT(), tok::BORDER(), 0.6)
+                } else if on {
+                    style::mix(color, tok::BLACK, 0.6)
+                } else if here {
+                    style::mix(tok::PLAYHEAD(), tok::BORDER(), 0.7)
+                } else {
+                    tok::BORDER()
+                };
+                let with_logic = note.filter(|_| on && !logic.is_empty());
+                Look {
+                    bg,
+                    border,
+                    glow: on,
+                    chance: with_logic.map(|n| step_logic::chance(n) as f32),
+                    tag: note.filter(|_| !logic.is_empty()).map(|n| {
+                        if step_logic::ratchet(n) > 1 {
+                            format!("×{}", step_logic::ratchet(n))
+                        } else if step_logic::condition(n).is_some() {
+                            "◐".to_string()
+                        } else {
+                            "%".to_string()
+                        }
+                    }),
+                }
+            })
+            .collect();
+        let text = tok::TEXT();
+        let place = std::rc::Rc::new(std::cell::Cell::new(gpui::Bounds::default()));
+        let step_at = {
+            let place = place.clone();
+            move |x: gpui::Pixels| -> Option<u32> {
+                let rel = f(x) - f(place.get().origin.x);
+                let step = (rel / PITCH).floor();
+                (rel >= 0.0 && rel - step * PITCH < CELL_W && step < steps as f32)
+                    .then_some(step as u32)
+            }
+        };
+        let (left_at, right_at, move_at) = (step_at.clone(), step_at.clone(), step_at);
+        let id = ch.id.clone();
+        let menu_step = match self.open_menu {
+            Some(Menu::Step(i, s)) | Some(Menu::StepSub(i, s, _)) if i == index => Some(s),
+            _ => None,
+        };
+        div()
+            .id(SharedString::from(format!("steps-{}", ch.id)))
+            .relative()
+            .flex_none()
+            .w(px(steps as f32 * PITCH - 2.0))
+            .h(px(CELL_H))
+            .cursor_pointer()
+            .child(
+                canvas(
+                    move |bounds, _, _| place.set(bounds),
+                    move |bounds, _, window, cx| {
+                        let (ox, oy) = (f(bounds.origin.x), f(bounds.origin.y));
+                        for (i, look) in looks.iter().enumerate() {
+                            let x = ox + i as f32 * PITCH;
+                            let cell = super::widgets::rect(x, oy, CELL_W, CELL_H);
+                            if look.glow {
+                                window.paint_shadows(
+                                    cell,
+                                    gpui::Corners::all(px(2.)),
+                                    &[gpui::BoxShadow {
+                                        color: style::alpha(color, 0.45),
+                                        offset: gpui::point(px(0.), px(0.)),
+                                        blur_radius: px(5.),
+                                        spread_radius: px(0.),
+                                    }],
+                                );
+                            }
+                            window.paint_quad(gpui::quad(
+                                cell,
+                                px(2.),
+                                rgb(look.bg),
+                                px(1.),
+                                rgb(look.border),
+                                gpui::BorderStyle::Solid,
+                            ));
+                            if let Some(chance) = look.chance {
+                                let h = (CELL_H - 2.0) * chance;
+                                window.paint_quad(gpui::fill(
+                                    super::widgets::rect(
+                                        x + 1.0,
+                                        oy + CELL_H - 1.0 - h,
+                                        CELL_W - 2.0,
+                                        h,
+                                    ),
+                                    rgb(color),
+                                ));
+                            }
+                            if let Some(tag) = &look.tag {
+                                window.with_text_style(
+                                    Some(gpui::TextStyleRefinement {
+                                        font_weight: Some(gpui::FontWeight::BOLD),
+                                        ..Default::default()
+                                    }),
+                                    |window| {
+                                        let w = tag.chars().count() as f32 * 4.5;
+                                        super::widgets::paint_label(
+                                            window,
+                                            cx,
+                                            tag,
+                                            gpui::point(px(x + CELL_W - 1.0 - w), px(oy)),
+                                            7.,
+                                            text,
+                                        );
+                                    },
+                                );
+                            }
+                        }
+                    },
+                )
+                .size_full(),
+            )
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
+                    if let Some(step) = left_at(ev.position.x) {
+                        let id = id.clone();
+                        this.edit(None, cx, move |p| p.toggle_step(&id, step))
+                    }
+                }),
+            )
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
+                    if let Some(step) = right_at(ev.position.x) {
+                        this.open_menu = Some(Menu::Step(index, step));
+                        cx.stop_propagation();
+                        cx.notify();
+                    }
+                }),
+            )
+            .on_mouse_move(cx.listener(move |this, ev: &gpui::MouseMoveEvent, _, cx| {
+                let now = move_at(ev.position.x).map(|s| (index, s));
+                if this.rack_hover != now {
+                    this.rack_hover = now;
+                    cx.notify();
+                }
+            }))
+            .on_hover(cx.listener(move |this, hovered: &bool, _, cx| {
+                if !hovered && matches!(this.rack_hover, Some((row, _)) if row == index) {
+                    this.rack_hover = None;
+                    cx.notify();
+                }
+            }))
+            .when_some(menu_step, |d, step| {
+                d.child(
+                    div()
+                        .absolute()
+                        .left(px(step as f32 * PITCH))
+                        .top_0()
+                        .w(px(CELL_W))
+                        .h(px(CELL_H))
+                        .child(self.step_menu(index, step, cx)),
+                )
+            })
+            .into_any_element()
+    }
+
     pub fn render_rack(&self, cx: &Context<Self>) -> impl IntoElement {
         let steps = self
             .project
@@ -684,105 +889,7 @@ impl Studio {
             } else {
                 tok::PANEL()
             };
-            let open = self.open_menu;
-            let cells = (0..steps).map(|step| {
-                let on = self.project.step_on(&ch.id, step);
-                let note = self.project.step_note(&ch.id, step);
-                let logic = note.map(step_logic::label).unwrap_or_default();
-                let chance = note.map_or(1.0, step_logic::chance);
-                let tag = note.filter(|_| !logic.is_empty()).map(|n| {
-                    if step_logic::ratchet(n) > 1 {
-                        format!("×{}", step_logic::ratchet(n))
-                    } else if step_logic::condition(n).is_some() {
-                        "◐".to_string()
-                    } else {
-                        "%".to_string()
-                    }
-                });
-                let here = play_step == Some(step);
-                let bg = if on && !logic.is_empty() {
-                    // The lit part shows the chance (`.step.on.has-logic`).
-                    style::mix(color, tok::BG(), 0.35)
-                } else if on {
-                    color
-                } else if here {
-                    style::mix(tok::PLAYHEAD(), tok::BG(), 0.16)
-                } else if step % 4 == 0 {
-                    style::mix(tok::PANEL3(), tok::BG(), 0.7)
-                } else {
-                    style::mix(tok::BG(), tok::PANEL2(), 0.66)
-                };
-                let id = ch.id.clone();
-                div()
-                    .id(SharedString::from(format!("step-{}-{step}", ch.id)))
-                    .w(px(19.))
-                    .h(px(21.))
-                    .flex_none()
-                    .rounded(px(2.))
-                    .border_1()
-                    .border_color(rgb(if on {
-                        style::mix(color, tok::BLACK, 0.6)
-                    } else if here {
-                        style::mix(tok::PLAYHEAD(), tok::BORDER(), 0.7)
-                    } else {
-                        tok::BORDER()
-                    }))
-                    .bg(rgb(bg))
-                    .when(on, |d| {
-                        d.shadow(vec![gpui::BoxShadow {
-                            color: style::alpha(color, 0.45),
-                            offset: gpui::point(px(0.), px(0.)),
-                            blur_radius: px(5.),
-                            spread_radius: px(0.),
-                        }])
-                    })
-                    .cursor_pointer()
-                    .relative()
-                    .hover(|s| s.border_color(rgb(style::mix(tok::ACCENT(), tok::BORDER(), 0.6))))
-                    .when(on && !logic.is_empty(), |d| {
-                        d.child(
-                            div()
-                                .absolute()
-                                .left_0()
-                                .right_0()
-                                .bottom_0()
-                                .h(gpui::relative(chance as f32))
-                                .bg(rgb(color)),
-                        )
-                    })
-                    .when_some(tag, |d, tag| {
-                        d.child(
-                            div()
-                                .absolute()
-                                .top(px(-1.))
-                                .right(px(0.))
-                                .text_size(px(7.))
-                                .line_height(px(8.))
-                                .font_weight(gpui::FontWeight::BOLD)
-                                .text_color(rgb(tok::TEXT()))
-                                .child(tag),
-                        )
-                    })
-                    .on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(move |this, _, _, cx| {
-                            let id = id.clone();
-                            this.edit(None, cx, move |p| p.toggle_step(&id, step))
-                        }),
-                    )
-                    .on_mouse_down(
-                        MouseButton::Right,
-                        cx.listener(move |this, _, _, cx| {
-                            this.open_menu = Some(Menu::Step(index, step));
-                            cx.stop_propagation();
-                            cx.notify();
-                        }),
-                    )
-                    .when(
-                        matches!(open, Some(Menu::Step(i, s)) | Some(Menu::StepSub(i, s, _)) if i == index && s == step),
-                        |d| d.child(self.step_menu(index, step, cx)),
-                    )
-            });
+            let cells = self.step_strip(index, steps, play_step, cx);
             let flag = |solo: bool| {
                 let id = ch.id.clone();
                 cx.listener(
@@ -954,7 +1061,7 @@ impl Studio {
                             .when(index == 0, |d| {
                                 d.children(self.tour_probe(super::tour::Spot::Steps))
                             })
-                            .children(cells),
+                            .child(cells),
                     )
                     .when(self.open_menu == Some(Menu::Channel(index)), |d| {
                         d.child(self.channel_menu(index, cx))

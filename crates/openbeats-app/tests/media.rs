@@ -4,7 +4,7 @@ use openbeats_app::playback::{song_playback, song_snapshot_json};
 use openbeats_app::render::{encode_for_path, peak, render, Range, SAMPLE_RATE};
 use std::path::Path;
 
-const DEMO: &str = include_str!("fixtures/demo.obeats");
+const DEMO: &str = include_str!("fixtures/demo.synthra");
 
 /// One test so the media folder override is set once for the process.
 #[test]

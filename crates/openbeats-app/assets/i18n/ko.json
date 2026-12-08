@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — 읽기 쉬운 JSON, 버전 관리",
+  ".synthra — readable JSON, versioned": ".synthra — 읽기 쉬운 JSON, 버전 관리",
   "1/16 note": "1/16 음표",
   "1/32 note": "1/32 음표",
   "1/64 note": "1/64 음표",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "완성된 곡을 **레퍼런스**로 불러와 라우드니스를 맞추고, 곡이 재생되는 동안 **A / B**를 전환해 믹스를 공정하게 비교하세요.",
   "Export, stems and interchange": "내보내기, 스템, 호환",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce**는 앱 안에서 WAV와 FLAC을, 또는 선택적 마스터링과 함께 MP3, OGG, M4A를 렌더링합니다. **스템 내보내기**는 믹서 스트립마다 WAV 하나씩을 `.zip`으로 저장합니다.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "파일 ▸ 가져오기 / 내보내기로 MIDI를 통해 곡을 주고받고, Ableton Live와 REAPER 프로젝트를 가져올 수 있습니다. **저장**은 읽기 쉬운 `.obeats` 프로젝트를 씁니다.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "파일 ▸ 가져오기 / 내보내기로 MIDI를 통해 곡을 주고받고, Ableton Live와 REAPER 프로젝트를 가져올 수 있습니다. **저장**은 읽기 쉬운 `.synthra` 프로젝트를 씁니다.",
   "Settings and updates": "설정과 업데이트",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "설정에는 오디오 장치, 입력, MIDI, 모양, 테마, 언어, 접근성, 모든 단축키가 있습니다.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "업데이트는 스스로 설치되며 작업 도중에는 절대 다시 시작하지 않습니다. **Changelog** 탭에서 이 빌드에 들어온 내용을 볼 수 있습니다.",

@@ -37,7 +37,7 @@ preallocated bounded queues; a stopped helper falls back to delayed dry audio.
 Other strips are delayed to match the hosted path. This is an experimental first
 milestone, not full plugin support.
 
-CLAP state blobs and host-visible parameter values are captured into `.obeats`
+CLAP state blobs and host-visible parameter values are captured into `.synthra`
 project files and restored before playback. The Mixer provides a generic
 parameter editor, and parameter changes are sent to the helper through a
 bounded lock-free queue rather than a callback control path. Linux exports also

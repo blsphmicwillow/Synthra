@@ -57,6 +57,20 @@ On Linux, CLAP plugins load through a helper process:
 it in `target/debug` or `target/release`; set `OPENBEATS_CLAP_HELPER` to use
 another copy.
 
+## Performance checks
+
+```bash
+cargo run --release -p openbeats-app --no-default-features --example render_speed
+```
+
+renders the demo song offline and prints how fast the engine runs, as a share
+of one CPU core, plus a fingerprint of every output sample. An engine change
+that should not alter the sound must leave the fingerprint unchanged.
+
+For profilers, `cargo build --profile profiling` builds release code with
+symbols kept (`target/profiling/synthra`), which `perf record` and
+`valgrind --tool=massif` can read.
+
 ## Repository tooling (`cargo xtask`)
 
 The tools that used to be Node scripts are a Rust crate (`crates/xtask`), run

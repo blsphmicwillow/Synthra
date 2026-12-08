@@ -404,7 +404,7 @@ impl Studio {
                     Self::browser_item("act-save")
                         .child(style::icon("download", 12., tok::TEXT()))
                         .child(self.tr("Save this project"))
-                        .child(Self::meta(".obeats"))
+                        .child(Self::meta(".synthra"))
                         .on_click(cx.listener(|s, _, w, cx| {
                             s.save_project_as(&super::app::SaveProjectAs, w, cx)
                         }))

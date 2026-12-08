@@ -2,7 +2,7 @@ use openbeats_app::mixer_folders::{group, mixer_rows, MixerRow};
 use openbeats_app::model::{Project, ProjectFile};
 
 fn demo() -> Project {
-    ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project
 }

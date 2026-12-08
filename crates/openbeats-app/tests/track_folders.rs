@@ -4,7 +4,7 @@ use openbeats_app::track_folders::{
 };
 
 fn demo() -> Project {
-    ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project
 }

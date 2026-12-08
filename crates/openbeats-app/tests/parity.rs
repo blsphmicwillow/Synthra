@@ -8,7 +8,7 @@ use openbeats_app::playback::{
 };
 use serde_json::Value;
 
-const DEMO: &str = include_str!("fixtures/demo.obeats");
+const DEMO: &str = include_str!("fixtures/demo.synthra");
 const DEMO_PLAYBACK: &str = include_str!("fixtures/demo.playback.json");
 const DEMO_SONG: &str = include_str!("fixtures/demo.song.playback.json");
 

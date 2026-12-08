@@ -481,5 +481,6 @@
   "Quick": "Szybkie",
   "Quick quantize": "Szybka kwantyzacja",
   "Quick legato": "Szybkie legato",
-  "Tool windows": "Okna narzędzi"
+  "Tool windows": "Okna narzędzi",
+  "Saved as {name}; the old file was left as it was": "Zapisano jako {name}; stary plik pozostał bez zmian"
 }

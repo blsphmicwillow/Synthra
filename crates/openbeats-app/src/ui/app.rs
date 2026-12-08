@@ -61,7 +61,7 @@ actions!(
     ]
 );
 
-pub const DEMO: &str = include_str!("../../tests/fixtures/demo.obeats");
+pub const DEMO: &str = include_str!("../../tests/fixtures/demo.synthra");
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum Tab {
@@ -275,6 +275,8 @@ pub struct Studio {
     pub playing: bool,
     pub song_mode: bool,
     pub step: u32,
+    /// The rack step under the mouse (row, step), for its hover outline.
+    pub rack_hover: Option<(usize, u32)>,
     pub peak: f32,
     /// Audio engine load (average, worst block), 0..1; None before the
     /// engine has reported.
@@ -457,6 +459,7 @@ impl Studio {
             playing: false,
             song_mode: false,
             step: 0,
+            rack_hover: None,
             peak: 0.0,
             dsp_load: None,
             missing_media: 0,
@@ -571,15 +574,14 @@ impl Studio {
             selected_audio: None,
             processing: false,
             spectral: None,
-            recovery_offer: openbeats_app::recovery::default_path()
-                .and_then(|p| openbeats_app::recovery::read(&p)),
+            recovery_offer: openbeats_app::recovery::pending(),
             recovery_last: String::new(),
         }
     }
 
     /// Translated interface text.
     pub fn tr(&self, key: &'static str) -> SharedString {
-        SharedString::from(i18n::t(&self.settings.language, key).into_owned())
+        SharedString::from(i18n::t_static(&self.settings.language, key))
     }
 
     /// Translated text for a key known only at run time (effect names from data).
@@ -745,12 +747,19 @@ impl Studio {
                     if !studio.playing {
                         return false;
                     }
+                    // Redraw only when something on screen moved: the
+                    // playhead, a meter by a visible amount, the DSP readout
+                    // or the status line. A held chord or silence then costs
+                    // no frames at all.
+                    let before = studio.transport_look();
+                    let mut analyzed = false;
                     if let Some(engine) = &studio.engine {
                         let snap = engine.snapshot();
-                        let block = studio
-                            .show_analyzer
-                            .then(|| engine.recent_master(0.4))
-                            .flatten();
+                        // The analyzer redraws ten times a second; it only
+                        // needs the master's audio then.
+                        let analyze = studio.show_analyzer && studio.analyzer.due();
+                        let block = analyze.then(|| engine.recent_master(0.4)).flatten();
+                        analyzed = analyze;
                         if studio.session_on {
                             studio.session_tick(snap.step, cx);
                         }
@@ -786,7 +795,9 @@ impl Studio {
                             studio.status = snap.last_error.into();
                         }
                     }
-                    cx.notify();
+                    if analyzed || studio.transport_look() != before {
+                        cx.notify();
+                    }
                     true
                 })
                 .unwrap_or(false);
@@ -795,6 +806,26 @@ impl Studio {
             }
         })
         .detach();
+    }
+
+    /// What the transport tick can change on screen, coarsened to what a
+    /// pixel or a printed digit can show.
+    fn transport_look(&self) -> (u32, u64, SharedString) {
+        let level = |v: f32| (v.clamp(0.0, 1.0) * 128.0).round() as u64;
+        let mut meters = level(self.peak);
+        for (id, m) in &self.strip_peaks {
+            // Order-free mix, so the map's iteration order does not matter.
+            let h = (*id as u64 ^ (level(*m) << 32)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+            meters = meters.wrapping_add(h);
+        }
+        if let Some((avg, peak)) = self.dsp_load {
+            let worst = avg.max(peak);
+            let band = (worst >= 0.6) as u64 + (worst >= 0.9) as u64;
+            meters = meters
+                .wrapping_mul(31)
+                .wrapping_add(((avg * 100.0).round() as u64) << 2 | band);
+        }
+        (self.step, meters, self.status.clone())
     }
 
     pub fn tempo_up(&mut self, _: &TempoUp, _: &mut Window, cx: &mut Context<Self>) {
@@ -829,7 +860,7 @@ impl Studio {
     }
 
     pub fn open_path(&mut self, path: PathBuf, cx: &mut Context<Self>) {
-        // A .obeatspack bundle brings its media; it is not saved over.
+        // A bundle brings its media; it is not saved over.
         let loaded = std::fs::read(&path)
             .map_err(|e| e.to_string())
             .and_then(|bytes| {
@@ -870,7 +901,7 @@ impl Studio {
         }
     }
 
-    /// Collect & Save: one .obeatspack with the project and its media.
+    /// Collect & Save: one .synthrapack with the project and its media.
     pub fn collect_and_save(&mut self, cx: &mut Context<Self>) {
         let name = format!(
             "{}.{}",
@@ -979,7 +1010,21 @@ impl Studio {
     pub fn save_project(&mut self, _: &SaveProject, w: &mut Window, cx: &mut Context<Self>) {
         match self.path.clone() {
             Some(path) => {
-                self.write(&path);
+                // An old .obeats file is kept; the work goes to .synthra beside it.
+                let target = openbeats_app::files::save_path(&path);
+                self.write(&target);
+                if target != path && self.path.as_ref() == Some(&target) {
+                    self.status = self.trf(
+                        "Saved as {name}; the old file was left as it was",
+                        &[(
+                            "name",
+                            target
+                                .file_name()
+                                .map(|n| n.to_string_lossy().into_owned())
+                                .unwrap_or_default(),
+                        )],
+                    );
+                }
                 cx.notify();
             }
             None => self.save_project_as(&SaveProjectAs, w, cx),
@@ -987,7 +1032,7 @@ impl Studio {
     }
 
     pub fn save_project_as(&mut self, _: &SaveProjectAs, _: &mut Window, cx: &mut Context<Self>) {
-        let name = format!("{}.obeats", safe_name(&self.project.name));
+        let name = openbeats_app::files::project_name(&safe_name(&self.project.name));
         let dir = self
             .path
             .as_ref()
@@ -1989,6 +2034,8 @@ impl Studio {
                                     this.load(file.project, None);
                                     this.dirty = true;
                                 }
+                                // Autosave writes a fresh snapshot from here on.
+                                openbeats_app::recovery::clear_all();
                             }
                             cx.notify();
                         }),
@@ -1998,9 +2045,7 @@ impl Studio {
                     super::widgets::button("recover-no", self.tr("Discard"), false).on_click(
                         cx.listener(|this, _, _, cx| {
                             this.recovery_offer = None;
-                            if let Some(p) = openbeats_app::recovery::default_path() {
-                                openbeats_app::recovery::clear(&p);
-                            }
+                            openbeats_app::recovery::clear_all();
                             cx.notify();
                         }),
                     ),

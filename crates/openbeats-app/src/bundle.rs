@@ -1,9 +1,9 @@
-//! Portable projects ("Collect & Save", `src/lib/projectBundle.ts`): one
-//! `.obeatspack` ZIP holding the project and every piece of media it uses,
-//! in the web app's layout, so either app opens the other's bundles:
+//! Portable projects ("Collect & Save"): one `.synthrapack` ZIP (older
+//! builds wrote `.obeatspack`, which still opens) holding the project and
+//! every piece of media it uses:
 //!
 //!   manifest.json            what is inside
-//!   project.json             the same document a .obeats file holds
+//!   project.json             the same document a .synthra file holds
 //!   media/<hash>.<ext>       audio-clip and frozen-strip media, by SHA-256
 //!   samples/<id>.wav         one-shot samples loaded on channels
 
@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use std::io::{Cursor, Read, Write};
 use std::path::Path;
 
-pub const EXTENSION: &str = "obeatspack";
+pub const EXTENSION: &str = crate::files::BUNDLE;
 
 /// Every media reference the project uses: audio clips and frozen strips,
 /// once per hash.

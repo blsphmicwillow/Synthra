@@ -4,7 +4,7 @@ use std::path::Path;
 
 #[test]
 fn the_demo_pattern_renders_audio_of_the_right_length() {
-    let project = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let project = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let mut calls = 0;
@@ -27,7 +27,7 @@ fn the_demo_pattern_renders_audio_of_the_right_length() {
 
 #[test]
 fn rendering_can_be_cancelled() {
-    let project = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let project = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     assert!(render(&project, Range::Song, |p| p < 0.01).is_err());
@@ -36,7 +36,7 @@ fn rendering_can_be_cancelled() {
 #[test]
 fn mp3_export_and_stems() {
     use openbeats_app::render::{stem_file_name, stems};
-    let project = ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let project = ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let out = render(&project, Range::Pattern, |_| true).unwrap();

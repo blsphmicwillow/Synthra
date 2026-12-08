@@ -4327,6 +4327,7 @@ dependencies = [
  "chrono",
  "env_logger",
  "flate2",
+ "futures",
  "gpui",
  "midir",
  "minisign-verify",

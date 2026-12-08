@@ -1,5 +1,5 @@
 {
-  ".obeats — readable JSON, versioned": ".obeats — JSON legível, versionado",
+  ".synthra — readable JSON, versioned": ".synthra — JSON legível, versionado",
   "1/16 note": "nota de 1/16",
   "1/32 note": "nota de 1/32",
   "1/64 note": "nota de 1/64",
@@ -815,7 +815,7 @@
   "Load a finished song as a **Reference**, match its loudness and flip **A / B** while the song plays to compare your mix honestly.": "Carregue uma música pronta como **Referência**, iguale a loudness e alterne **A / B** enquanto toca para comparar sua mixagem com honestidade.",
   "Export, stems and interchange": "Exportação, stems e intercâmbio",
   "**Bounce** renders WAV and FLAC in the app, or MP3, OGG and M4A with optional mastering. **Export stems** saves one WAV per mixer strip in a `.zip`.": "**Bounce** renderiza WAV e FLAC no app, ou MP3, OGG e M4A com masterização opcional. **Exportar stems** salva um WAV por canal do mixer em um `.zip`.",
-  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.obeats` project.": "Arquivo ▸ Importar / exportar leva músicas via MIDI e importa projetos do Ableton Live e do REAPER. **Salvar** grava um projeto `.obeats` legível.",
+  "File ▸ Import / export moves songs through MIDI and imports Ableton Live and REAPER projects. **Save** writes a readable `.synthra` project.": "Arquivo ▸ Importar / exportar leva músicas via MIDI e importa projetos do Ableton Live e do REAPER. **Salvar** grava um projeto `.synthra` legível.",
   "Settings and updates": "Configurações e atualizações",
   "Settings holds audio devices, input, MIDI, appearance, themes, language, accessibility and every keyboard shortcut.": "As Configurações reúnem dispositivos de áudio, entrada, MIDI, aparência, temas, idioma, acessibilidade e todos os atalhos de teclado.",
   "Updates install themselves and never restart mid-session. The **Changelog** tab lists what arrived in this build.": "As atualizações se instalam sozinhas e nunca reiniciam no meio da sessão. A aba **Changelog** lista o que chegou nesta versão.",

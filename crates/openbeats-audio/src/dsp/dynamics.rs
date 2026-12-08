@@ -21,6 +21,11 @@ pub struct Compressor {
     make_up_db: f32,
     attack_coef: f32,
     release_coef: f32,
+    /// `make_up_db` as a gain, so the per-sample path does no `powf`.
+    make_up_gain: f32,
+    /// Detector levels safely below the knee, where the reduction is exactly
+    /// 0 dB and the `log10`/`powf` pair can be skipped.
+    quiet_below: f32,
     envelope: f32,
     gain: f32,
 }
@@ -37,6 +42,8 @@ impl Compressor {
             make_up_db: 0.0,
             attack_coef: 0.0,
             release_coef: 0.0,
+            make_up_gain: 1.0,
+            quiet_below: 0.0,
             envelope: 0.0,
             gain: 1.0,
         };
@@ -67,6 +74,10 @@ impl Compressor {
     fn recompute(&mut self) {
         self.attack_coef = one_pole(self.sample_rate, self.attack_sec);
         self.release_coef = one_pole(self.sample_rate, self.release_sec);
+        self.make_up_gain = db_to_gain(self.make_up_db);
+        // A margin of 0.1 % keeps the shortcut clear of the knee's edge.
+        let floor = db_to_gain(self.threshold_db - self.knee_db / 2.0) * 0.999;
+        self.quiet_below = if floor.is_finite() { floor } else { 0.0 };
     }
 
     /// Gain reduction in dB for a detector level in dB (negative or zero).
@@ -94,11 +105,15 @@ impl Compressor {
         };
         self.envelope = coef * self.envelope + (1.0 - coef) * rectified;
 
-        let target = db_to_gain(self.reduction_db(gain_to_db(self.envelope)));
+        let target = if self.envelope < self.quiet_below {
+            1.0
+        } else {
+            db_to_gain(self.reduction_db(gain_to_db(self.envelope)))
+        };
         // Smooth the gain itself so the knee does not chatter.
         self.gain = self.release_coef * self.gain + (1.0 - self.release_coef) * target;
 
-        let out = x * self.gain * db_to_gain(self.make_up_db);
+        let out = x * self.gain * self.make_up_gain;
         if out.is_finite() {
             clamp(out, -8.0, 8.0)
         } else {

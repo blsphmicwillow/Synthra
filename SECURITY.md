@@ -59,7 +59,7 @@ In scope:
   Rust desktop shell, the native audio engine and the plugin host.
 - The release installers and the update checker.
 - Import paths that parse untrusted files: `.zip` sample packs, `.als`, `.rpp`,
-  `.mid`, `.obeats`, plugin bundles and audio metadata.
+  `.mid`, `.synthra`/`.obeats`, plugin bundles and audio metadata.
 - Anything that could execute code, read files outside the chosen project or
   sample folders, escape the plugin helper process, or corrupt a project.
 

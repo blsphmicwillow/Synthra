@@ -6,7 +6,7 @@ fn snapshot_round_trip_and_rejects_garbage() {
     let dir = std::env::temp_dir().join(format!("ob-recovery-{}", std::process::id()));
     let path = dir.join(".recovery").join("session.obeats");
     assert!(read(&path).is_none());
-    let demo = include_str!("fixtures/demo.obeats");
+    let demo = include_str!("fixtures/demo.synthra");
     let text = ProjectFile::new(ProjectFile::parse(demo).unwrap().project).to_text();
     write(&path, &text).unwrap();
     assert_eq!(read(&path).as_deref(), Some(text.as_str()));

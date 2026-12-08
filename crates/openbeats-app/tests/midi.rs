@@ -58,7 +58,7 @@ fn takes_snap_and_respect_the_pedal() {
 
 #[test]
 fn takes_wrap_into_the_pattern() {
-    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let ch = p.channels[0].id.clone();
@@ -79,7 +79,7 @@ fn takes_wrap_into_the_pattern() {
 
 #[test]
 fn midi_learn_links_and_drives_knobs() {
-    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.obeats"))
+    let mut p = openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.synthra"))
         .unwrap()
         .project;
     let ch = p.channels[0].id.clone();

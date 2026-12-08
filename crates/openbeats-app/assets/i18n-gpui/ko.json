@@ -481,5 +481,6 @@
   "Quick": "빠른 작업",
   "Quick quantize": "빠른 퀀타이즈",
   "Quick legato": "빠른 레가토",
-  "Tool windows": "도구 창"
+  "Tool windows": "도구 창",
+  "Saved as {name}; the old file was left as it was": "{name}(으)로 저장했습니다. 이전 파일은 그대로 남아 있습니다"
 }

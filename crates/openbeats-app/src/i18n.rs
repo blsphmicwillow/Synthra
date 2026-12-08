@@ -46,27 +46,30 @@ const GPUI_SOURCES: &[(&str, &str)] = &[
     ("zh-CN", include_str!("../assets/i18n-gpui/zh-CN.json")),
 ];
 
-fn dictionaries() -> &'static HashMap<&'static str, HashMap<String, String>> {
-    static DICTS: OnceLock<HashMap<&'static str, HashMap<String, String>>> = OnceLock::new();
-    DICTS.get_or_init(|| {
-        let mut all: HashMap<&'static str, HashMap<String, String>> = SOURCES
-            .iter()
-            .map(|(code, json)| (*code, serde_json::from_str(json).expect("locale parses")))
-            .collect();
-        for (code, json) in GPUI_SOURCES {
+/// One language's strings, parsed the first time that language is used:
+/// English needs none, and a session in one language never parses the others.
+fn dictionary(language: &str) -> Option<&'static HashMap<String, String>> {
+    static DICTS: [OnceLock<HashMap<String, String>>; SOURCES.len()] =
+        [const { OnceLock::new() }; SOURCES.len()];
+    let index = SOURCES.iter().position(|(code, _)| *code == language)?;
+    Some(DICTS[index].get_or_init(|| {
+        let mut dict: HashMap<String, String> =
+            serde_json::from_str(SOURCES[index].1).expect("locale parses");
+        if let Some((_, json)) = GPUI_SOURCES.iter().find(|(code, _)| *code == language) {
             let extra: HashMap<String, String> =
                 serde_json::from_str(json).expect("gpui locale parses");
-            all.entry(code).or_default().extend(extra);
+            dict.extend(extra);
         }
-        all
-    })
+        dict.shrink_to_fit();
+        dict
+    }))
 }
 
 /// True when every language has a translation for `key`.
 pub fn translated_everywhere(key: &str) -> bool {
     SOURCES
         .iter()
-        .all(|(code, _)| dictionaries()[code].contains_key(key))
+        .all(|(code, _)| dictionary(code).is_some_and(|d| d.contains_key(key)))
 }
 
 pub fn languages() -> &'static [Language] {
@@ -79,10 +82,20 @@ pub fn languages() -> &'static [Language] {
 
 /// The text for `key` in `language`, or `key` itself.
 pub fn t<'a>(language: &str, key: &'a str) -> std::borrow::Cow<'a, str> {
-    match dictionaries().get(language).and_then(|d| d.get(key)) {
-        Some(text) => std::borrow::Cow::Owned(text.clone()),
+    // Dictionaries live for the whole run, so a translation is borrowed,
+    // not copied, on every lookup.
+    match dictionary(language).and_then(|d| d.get(key)) {
+        Some(text) => std::borrow::Cow::Borrowed(text.as_str()),
         None => std::borrow::Cow::Borrowed(key),
     }
+}
+
+/// `t` for a key that lives for the whole run: no copy at all, which is
+/// what the interface calls on every frame.
+pub fn t_static(language: &str, key: &'static str) -> &'static str {
+    dictionary(language)
+        .and_then(|d| d.get(key))
+        .map_or(key, String::as_str)
 }
 
 /// `t` with `{name}` placeholders filled from `vars`; unknown names stay.
@@ -138,7 +151,7 @@ mod tests {
             "1 and 2 {c}"
         );
         for (code, _) in SOURCES {
-            assert!(!dictionaries()[code].is_empty(), "{code} is empty");
+            assert!(!dictionary(code).unwrap().is_empty(), "{code} is empty");
         }
     }
 }

@@ -95,7 +95,7 @@ impl Studio {
             .and_then(|e| e.to_str())
             .unwrap_or("")
             .to_ascii_lowercase();
-        if ext == "obeats" || ext == "json" || ext == "obeatspack" {
+        if openbeats_app::files::is_project(&path) {
             self.exchange = None;
             self.open_path(path, cx);
             return;
@@ -374,7 +374,7 @@ impl Studio {
             let native = self.exchange_card(
                 "ex-obeats",
                 self.tr("Synthra project"),
-                ".obeats",
+                ".synthra",
                 self.tr("Reopen a native project with mixer, effects and theme settings intact."),
                 self.tr("Synthra"),
                 busy,
@@ -433,7 +433,7 @@ impl Studio {
                 self.exchange_card(
                     "ex-out-obeats",
                     self.tr("Synthra project"),
-                    ".obeats",
+                    ".synthra",
                     self.tr("The full session: channels, patterns, clips, mixer, effects, routing and settings."),
                     self.tr("Synthra"),
                     false,
