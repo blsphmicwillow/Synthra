@@ -275,6 +275,8 @@ pub struct Studio {
     pub playing: bool,
     pub song_mode: bool,
     pub step: u32,
+    /// The rack step under the mouse (row, step), for its hover outline.
+    pub rack_hover: Option<(usize, u32)>,
     pub peak: f32,
     /// Audio engine load (average, worst block), 0..1; None before the
     /// engine has reported.
@@ -457,6 +459,7 @@ impl Studio {
             playing: false,
             song_mode: false,
             step: 0,
+            rack_hover: None,
             peak: 0.0,
             dsp_load: None,
             missing_media: 0,
@@ -578,7 +581,7 @@ impl Studio {
 
     /// Translated interface text.
     pub fn tr(&self, key: &'static str) -> SharedString {
-        SharedString::from(i18n::t(&self.settings.language, key).into_owned())
+        SharedString::from(i18n::t_static(&self.settings.language, key))
     }
 
     /// Translated text for a key known only at run time (effect names from data).
@@ -744,12 +747,19 @@ impl Studio {
                     if !studio.playing {
                         return false;
                     }
+                    // Redraw only when something on screen moved: the
+                    // playhead, a meter by a visible amount, the DSP readout
+                    // or the status line. A held chord or silence then costs
+                    // no frames at all.
+                    let before = studio.transport_look();
+                    let mut analyzed = false;
                     if let Some(engine) = &studio.engine {
                         let snap = engine.snapshot();
-                        let block = studio
-                            .show_analyzer
-                            .then(|| engine.recent_master(0.4))
-                            .flatten();
+                        // The analyzer redraws ten times a second; it only
+                        // needs the master's audio then.
+                        let analyze = studio.show_analyzer && studio.analyzer.due();
+                        let block = analyze.then(|| engine.recent_master(0.4)).flatten();
+                        analyzed = analyze;
                         if studio.session_on {
                             studio.session_tick(snap.step, cx);
                         }
@@ -785,7 +795,9 @@ impl Studio {
                             studio.status = snap.last_error.into();
                         }
                     }
-                    cx.notify();
+                    if analyzed || studio.transport_look() != before {
+                        cx.notify();
+                    }
                     true
                 })
                 .unwrap_or(false);
@@ -794,6 +806,26 @@ impl Studio {
             }
         })
         .detach();
+    }
+
+    /// What the transport tick can change on screen, coarsened to what a
+    /// pixel or a printed digit can show.
+    fn transport_look(&self) -> (u32, u64, SharedString) {
+        let level = |v: f32| (v.clamp(0.0, 1.0) * 128.0).round() as u64;
+        let mut meters = level(self.peak);
+        for (id, m) in &self.strip_peaks {
+            // Order-free mix, so the map's iteration order does not matter.
+            let h = (*id as u64 ^ (level(*m) << 32)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+            meters = meters.wrapping_add(h);
+        }
+        if let Some((avg, peak)) = self.dsp_load {
+            let worst = avg.max(peak);
+            let band = (worst >= 0.6) as u64 + (worst >= 0.9) as u64;
+            meters = meters
+                .wrapping_mul(31)
+                .wrapping_add(((avg * 100.0).round() as u64) << 2 | band);
+        }
+        (self.step, meters, self.status.clone())
     }
 
     pub fn tempo_up(&mut self, _: &TempoUp, _: &mut Window, cx: &mut Context<Self>) {

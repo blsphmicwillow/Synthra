@@ -40,22 +40,61 @@ pub struct MixerRuntime {
     time: f32,
     /// Rendering faster than real time: plugins are waited for.
     offline: bool,
+    /// Per strip: the pan law for its last pan value.
+    pan_laws: Vec<PanLaw>,
 }
 
 /// A stereo panner on a stereo signal (the Web Audio `StereoPannerNode`
 /// law): the far side folds into the near one at equal power.
-pub fn pan_stereo((left, right): (f32, f32), pan: f32) -> (f32, f32) {
-    let pan = pan.clamp(-1.0, 1.0);
-    if pan == 0.0 {
-        return (left, right);
+pub fn pan_stereo(frame: (f32, f32), pan: f32) -> (f32, f32) {
+    PanLaw::new(pan).apply(frame)
+}
+
+/// `pan_stereo` with its `cos`/`sin` worked out once per pan value; the
+/// runtime keeps one per strip and only redoes it when the pan moves.
+#[derive(Clone, Copy, Debug)]
+struct PanLaw {
+    pan: f32,
+    gain_l: f32,
+    gain_r: f32,
+}
+
+impl PanLaw {
+    fn new(pan: f32) -> Self {
+        let clamped = pan.clamp(-1.0, 1.0);
+        let x = if clamped <= 0.0 {
+            clamped + 1.0
+        } else {
+            clamped
+        };
+        let angle = x * std::f32::consts::FRAC_PI_2;
+        Self {
+            pan,
+            gain_l: angle.cos(),
+            gain_r: angle.sin(),
+        }
     }
-    let x = if pan <= 0.0 { pan + 1.0 } else { pan };
-    let angle = x * std::f32::consts::FRAC_PI_2;
-    let (gain_l, gain_r) = (angle.cos(), angle.sin());
-    if pan <= 0.0 {
-        (left + right * gain_l, right * gain_r)
-    } else {
-        (left * gain_l, right + left * gain_r)
+
+    #[inline]
+    fn get(&mut self, pan: f32) -> Self {
+        if pan.to_bits() != self.pan.to_bits() {
+            *self = Self::new(pan);
+        }
+        *self
+    }
+
+    #[inline]
+    fn apply(&self, (left, right): (f32, f32)) -> (f32, f32) {
+        let pan = self.pan.clamp(-1.0, 1.0);
+        if pan == 0.0 {
+            return (left, right);
+        }
+        let (gain_l, gain_r) = (self.gain_l, self.gain_r);
+        if pan <= 0.0 {
+            (left + right * gain_l, right * gain_r)
+        } else {
+            (left * gain_l, right + left * gain_r)
+        }
     }
 }
 
@@ -172,6 +211,7 @@ impl MixerRuntime {
             ducks: build_ducks(&graph.strips, DEFAULT_RATE),
             time: 0.0,
             offline: false,
+            pan_laws: graph.strips.iter().map(|s| PanLaw::new(s.pan)).collect(),
         })
     }
 
@@ -256,7 +296,9 @@ impl MixerRuntime {
                 .pan_lane
                 .as_ref()
                 .map_or(strip.pan, |lane| lane.value_at(self.time));
-            let out = pan_stereo((dry.0 * gain, dry.1 * gain), pan);
+            let out = self.pan_laws[index]
+                .get(pan)
+                .apply((dry.0 * gain, dry.1 * gain));
             self.outputs[index] = out;
             self.peaks[index] = self.peaks[index].max(out.0.abs()).max(out.1.abs());
 

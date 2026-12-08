@@ -219,6 +219,8 @@ pub struct Voice {
     adsr: Adsr,
     noise: Noise,
     filter: f32,
+    /// The tone low-pass coefficient, fixed for the life of the note.
+    filter_coef: f32,
     /// Stable per-channel seed for the generative Dice voice.
     variant: u32,
     sample_rate: f32,
@@ -252,6 +254,7 @@ impl Voice {
             },
             noise: Noise::new(1),
             filter: 0.0,
+            filter_coef: 0.0,
             variant: 0,
             sample_rate: 48_000.0,
             active: false,
@@ -375,9 +378,10 @@ impl Voice {
             }
             Preset::HammerFelt => {
                 let ratios = [1.0, 2.0, 3.0, 4.02, 5.05, 6.08, 7.16];
+                let falloff = hammer_falloff();
                 let mut sum = 0.0;
                 for (i, ratio) in ratios.iter().enumerate() {
-                    sum += (2.0 * PI * p * ratio).sin() / (i as f32 + 1.0).powf(1.35);
+                    sum += (2.0 * PI * p * ratio).sin() / falloff[i];
                 }
                 sum * 0.75 + self.noise.next() * 0.03
             }
@@ -419,8 +423,7 @@ impl Voice {
         };
 
         // Tone is a one-pole low-pass in 200 Hz .. 12 kHz, like the channel knob.
-        let cutoff = 200.0 + self.tone.clamp(0.0, 1.0).powf(2.0) * 11_800.0;
-        let coef = (-2.0 * PI * cutoff / self.sample_rate).exp();
+        let coef = self.filter_coef;
         self.filter = sample * (1.0 - coef) + self.filter * coef;
         sample = self.filter;
 
@@ -434,11 +437,25 @@ impl Voice {
     }
 }
 
+/// `(i + 1)^1.35` for HammerFelt's seven partials, worked out once.
+fn hammer_falloff() -> &'static [f32; 7] {
+    static TABLE: std::sync::OnceLock<[f32; 7]> = std::sync::OnceLock::new();
+    TABLE.get_or_init(|| std::array::from_fn(|i| (i as f32 + 1.0).powf(1.35)))
+}
+
+/// The tone knob's one-pole low-pass coefficient (200 Hz .. 12 kHz).
+fn tone_coef(tone: f32, sample_rate: f32) -> f32 {
+    let cutoff = 200.0 + tone.clamp(0.0, 1.0).powf(2.0) * 11_800.0;
+    (-2.0 * PI * cutoff / sample_rate).exp()
+}
+
 /// A fixed-size pool: allocation-free in the callback, oldest voice stolen.
 pub struct VoicePool {
     voices: Vec<Voice>,
     sample_rate: f32,
     next_seed: u32,
+    /// How many voices are sounding, so silent pools cost almost nothing.
+    live: usize,
 }
 
 impl VoicePool {
@@ -447,6 +464,7 @@ impl VoicePool {
             voices: vec![Voice::silent(); max_voices.max(1)],
             sample_rate,
             next_seed: 0x9e37_79b9,
+            live: 0,
         }
     }
 
@@ -458,6 +476,7 @@ impl VoicePool {
         for voice in &mut self.voices {
             voice.active = false;
         }
+        self.live = 0;
     }
 
     /// Releases held voices of `pitch` (MIDI note-off). The attack and decay
@@ -541,6 +560,7 @@ impl VoicePool {
         voice.pan_left = angle.cos();
         voice.pan_right = angle.sin();
         voice.tone = channel.tone;
+        voice.filter_coef = tone_coef(channel.tone, self.sample_rate);
         voice.phase = 0.0;
         voice.phase2 = 0.25;
         voice.filter = 0.0;
@@ -587,6 +607,9 @@ impl VoicePool {
             voice.adsr.release_sec = release.max(0.02);
         }
         voice.active = true;
+        if !self.voices[slot].active {
+            self.live += 1;
+        }
         self.voices[slot] = voice;
     }
 
@@ -594,10 +617,23 @@ impl VoicePool {
     pub fn next_frame(&mut self) -> (f32, f32) {
         let mut left = 0.0;
         let mut right = 0.0;
+        // Visit only as many sounding voices as there are, in pool order so
+        // the sum (and so the output) is the same as visiting every slot.
+        let mut remaining = self.live;
         for voice in &mut self.voices {
-            if let Some((l, r)) = voice.next_frame() {
-                left += l;
-                right += r;
+            if remaining == 0 {
+                break;
+            }
+            if !voice.active {
+                continue;
+            }
+            remaining -= 1;
+            match voice.next_frame() {
+                Some((l, r)) => {
+                    left += l;
+                    right += r;
+                }
+                None => self.live -= 1,
             }
         }
         (left, right)

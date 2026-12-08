@@ -1,17 +1,18 @@
 //! MIDI keyboard input: plays the selected channel, records into the current
 //! pattern while Record is on and the transport rolls, and routes CC to MIDI
-//! learn links. Ports are read with `midir`; messages reach the UI through a
-//! channel drained every 10 ms.
+//! learn links. Ports are read with `midir`; each message wakes the UI through
+//! an async channel, so an idle keyboard costs nothing.
 
 use super::app::Studio;
+use futures::channel::mpsc::{unbounded, UnboundedReceiver};
+use futures::StreamExt;
 use gpui::Context;
 use openbeats_app::midi::{parse, MidiEvent, Take};
-use std::sync::mpsc::{channel, Receiver};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 pub struct MidiIn {
     _connections: Vec<midir::MidiInputConnection<()>>,
-    rx: Receiver<Vec<u8>>,
+    rx: Option<UnboundedReceiver<Vec<u8>>>,
     pub opened: Vec<String>,
 }
 
@@ -31,7 +32,7 @@ pub fn ports() -> Vec<String> {
 
 /// Opens one named port, or every port for an empty name.
 pub fn open(name: &str) -> Result<MidiIn, String> {
-    let (tx, rx) = channel();
+    let (tx, rx) = unbounded();
     let probe = midir::MidiInput::new(CLIENT).map_err(|e| format!("MIDI is unavailable: {e}"))?;
     let mut connections = Vec::new();
     let mut opened = Vec::new();
@@ -50,7 +51,7 @@ pub fn open(name: &str) -> Result<MidiIn, String> {
             &port,
             "openbeats-in",
             move |_, msg, _| {
-                let _ = tx.send(msg.to_vec());
+                let _ = tx.unbounded_send(msg.to_vec());
             },
             (),
         ) {
@@ -63,7 +64,7 @@ pub fn open(name: &str) -> Result<MidiIn, String> {
     }
     Ok(MidiIn {
         _connections: connections,
-        rx,
+        rx: Some(rx),
         opened,
     })
 }
@@ -71,31 +72,39 @@ pub fn open(name: &str) -> Result<MidiIn, String> {
 impl Studio {
     pub fn connect_midi(&mut self, name: &str, cx: &mut Context<Self>) {
         match open(name) {
-            Ok(m) => {
+            Ok(mut m) => {
                 self.status = if m.opened.is_empty() {
                     self.tr("No MIDI input found")
                 } else {
                     self.trf("MIDI input: {names}", &[("names", m.opened.join(", "))])
                 };
+                let mut rx = m.rx.take();
                 self.midi = Some(m);
-                cx.spawn(async move |this, cx| loop {
-                    cx.background_executor()
-                        .timer(Duration::from_millis(10))
-                        .await;
-                    let alive = this
-                        .update(cx, |s, cx| {
-                            let Some(m) = &s.midi else { return false };
-                            let msgs: Vec<Vec<u8>> = m.rx.try_iter().collect();
-                            for bytes in msgs {
-                                if let Some(ev) = parse(&bytes) {
-                                    s.handle_midi(ev, cx);
+                cx.spawn(async move |this, cx| {
+                    let Some(rx) = rx.as_mut() else { return };
+                    // Ends when the ports close (disconnect or reconnect).
+                    while let Some(first) = rx.next().await {
+                        // Whatever else arrived meanwhile goes in the same update.
+                        let mut batch = vec![first];
+                        while let Ok(more) = rx.try_recv() {
+                            batch.push(more);
+                        }
+                        let alive = this
+                            .update(cx, |s, cx| {
+                                if s.midi.is_none() {
+                                    return false;
                                 }
-                            }
-                            true
-                        })
-                        .unwrap_or(false);
-                    if !alive {
-                        break;
+                                for bytes in batch {
+                                    if let Some(ev) = parse(&bytes) {
+                                        s.handle_midi(ev, cx);
+                                    }
+                                }
+                                true
+                            })
+                            .unwrap_or(false);
+                        if !alive {
+                            break;
+                        }
                     }
                 })
                 .detach();

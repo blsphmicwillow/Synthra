@@ -18,6 +18,14 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Saving a song that was opened from an `.obeats` file writes a `.synthra` file next to it and leaves the old file as it was.
 - The installers register `.synthra`, `.synthrapack`, `.obeats` and `.obeatspack` with the system, so double-clicking a project opens it in Synthra.
 
+### Faster and lighter
+
+- The audio engine does about half the work for the same sound: each note's tone filter is worked out once when the note starts instead of on every sample, silent voices are skipped, the compressor skips its level maths while the signal is under the threshold, and mixer pan curves are only recalculated when a pan moves. The demo song now renders in about 2.5% of one CPU core, down from about 5%, and the output is bit-for-bit the same.
+- While a song plays, the window only redraws when something on screen changes: the playhead moves, a meter moves by a visible amount, or the DSP readout or status line changes. The analyzer copies the master's audio only when it updates (ten times a second), not on every tick.
+- The channel rack paints each channel's steps on the GPU in one pass, instead of building 32 separate interactive boxes per channel on every frame. Clicking, right-click menus and the hover outline work as before. In our measurements this took the interface thread from about 15.6% to about 11.2% of a core during playback.
+- MIDI keyboards wake the app only when they send something, instead of being checked 100 times a second.
+- Translations load only for the language in use (none for English), and the interface no longer copies each translated label on every frame.
+
 ### Piano roll tool windows
 
 - Every piano roll tool now opens its own small window, laid out like a hardware panel: knobs, switches and pickers in titled sections, presets in the title bar, and Reset and Accept at the bottom. The roll previews every turn of a knob; Accept keeps the result as one undo step and ✕ puts the notes back.
