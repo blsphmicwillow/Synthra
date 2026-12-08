@@ -526,5 +526,6 @@
   "On": "Attivo",
   "Update to build {build}": "Aggiorna alla build {build}",
   "▶ Preview": "▶ Anteprima",
-  "The clip's audio file is missing": "Il file audio della clip manca"
+  "The clip's audio file is missing": "Il file audio della clip manca",
+  "Show {count} older releases": "Mostra {count} versioni precedenti"
 }

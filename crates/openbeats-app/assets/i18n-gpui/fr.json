@@ -526,5 +526,6 @@
   "On": "Activé",
   "Update to build {build}": "Mettre à jour vers le build {build}",
   "▶ Preview": "▶ Pré-écoute",
-  "The clip's audio file is missing": "Le fichier audio du clip est introuvable"
+  "The clip's audio file is missing": "Le fichier audio du clip est introuvable",
+  "Show {count} older releases": "Afficher {count} versions plus anciennes"
 }

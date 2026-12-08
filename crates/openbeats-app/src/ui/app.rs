@@ -335,6 +335,8 @@ pub struct Studio {
     pub settings_section: usize,
     pub palette_sel: usize,
     pub changelog_all: bool,
+    /// The Changelog page, so scrolling near its end can load older releases.
+    pub changelog_scroll: gpui::ScrollHandle,
     pub shift_held: bool,
     last_autosave: Instant,
     pub open_menu: Option<super::shell::Menu>,
@@ -510,6 +512,7 @@ impl Studio {
             settings_section: 0,
             palette_sel: 0,
             changelog_all: false,
+            changelog_scroll: gpui::ScrollHandle::new(),
             shift_held: false,
             last_autosave: Instant::now(),
             open_menu: None,

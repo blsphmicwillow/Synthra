@@ -526,5 +526,6 @@
   "On": "开",
   "Update to build {build}": "更新到构建 {build}",
   "▶ Preview": "▶ 试听",
-  "The clip's audio file is missing": "片段的音频文件丢失"
+  "The clip's audio file is missing": "片段的音频文件丢失",
+  "Show {count} older releases": "显示 {count} 个更早的版本"
 }

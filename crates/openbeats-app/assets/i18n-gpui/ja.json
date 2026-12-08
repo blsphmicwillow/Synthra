@@ -526,5 +526,6 @@
   "On": "オン",
   "Update to build {build}": "ビルド {build} に更新",
   "▶ Preview": "▶ 試聴",
-  "The clip's audio file is missing": "クリップのオーディオファイルが見つかりません"
+  "The clip's audio file is missing": "クリップのオーディオファイルが見つかりません",
+  "Show {count} older releases": "以前のリリースを {count} 件表示"
 }

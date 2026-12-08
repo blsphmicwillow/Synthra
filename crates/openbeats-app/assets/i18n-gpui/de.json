@@ -526,5 +526,6 @@
   "On": "An",
   "Update to build {build}": "Auf Build {build} aktualisieren",
   "▶ Preview": "▶ Vorhören",
-  "The clip's audio file is missing": "Die Audiodatei des Clips fehlt"
+  "The clip's audio file is missing": "Die Audiodatei des Clips fehlt",
+  "Show {count} older releases": "{count} ältere Versionen anzeigen"
 }
