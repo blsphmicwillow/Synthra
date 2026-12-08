@@ -57,6 +57,10 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Playlist audio clips are held back by the same amount, live and in exports, so they stay on the beat with plugin-processed strips.
 - Audio settings shows the latency budget: output latency plus the plugins' delay, and the total. Without plugins that report latency nothing is delayed and nothing extra is allocated.
 
+### Side-by-side comparison
+
+- History → Compare → **Side by side** puts a snapshot and the current song in two columns: tempo, swing, time signature and master level, then every channel (instrument, level, pan, notes), pattern, the arrangement and every mixer strip (level, pan, effects). Rows that differ are highlighted; **Show everything** lists the unchanged ones too, and things that exist on one side only say so.
+
 ### Ideas from other open-source studios
 
 We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.

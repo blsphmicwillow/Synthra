@@ -502,5 +502,16 @@
   "Channel rack on the right": "Rack de canaux à droite",
   "Channel rack on the left": "Rack de canaux à gauche",
   "Hide channel rack": "Masquer le rack de canaux",
-  "Show channel rack": "Afficher le rack de canaux"
+  "Show channel rack": "Afficher le rack de canaux",
+  "List of changes": "Liste des changements",
+  "Side by side": "Côte à côte",
+  "Only differences": "Seulement les différences",
+  "Show everything": "Tout afficher",
+  "(not there)": "(absent)",
+  "Item": "Élément",
+  "Snapshot ({time})": "Instantané ({time})",
+  "Now": "Maintenant",
+  "Patterns": "Motifs",
+  "Tempo": "Tempo",
+  "Arrangement": "Arrangement"
 }

@@ -6,6 +6,7 @@ Ordered by impact, not by promise. Nothing here has a date.
 - **Plugin windows on macOS** — CLAP inserts play on macOS, but their own windows need the helper to run AppKit on its main thread; until then their parameters are edited in Synthra's editor.
 - **Model-based stem separation** — 1.1.1 ships on-device DSP separation (drums/bass/vocals/other); a small bundled source-separation model would separate dense acoustic mixes more cleanly.
 ## Done
+- **Side-by-side project comparison** — History's Compare shows a snapshot and the current song in two columns (song settings, channels, patterns, playlist, mixer), with changes highlighted.
 - **MPE input** — per-note pitch bend and pressure from MPE controllers (member channels, ±48 semitones, master-channel bend on top), and the ordinary pitch wheel, channel and polyphonic aftertouch on any keyboard.
 - **Dockable panels and a second window for the mixer** — View docks the Browser and the Channel rack to either side of the main view or hides the rack, workspace layouts remember it, and the Mixer and Piano roll open in windows of their own.
 - **Plugin delay compensation and a latency readout** — plugin latency is compensated along every routing path (a plugin on a channel feeding a bus with its own plugin included), playlist audio clips are held back to match, and Audio settings shows output + plugin latency.
@@ -21,6 +22,7 @@ Ordered by impact, not by promise. Nothing here has a date.
 
 ## Later
 - Non-destructive per-clip effects and clip automation (1.1.1 has destructive clip processing with undo: stretch, pitch, noise reduction, spectral edits).
+- Dockable panels and a second window for the mixer.
 - Side-by-side project comparison (1.1.1 lists the changes between a snapshot and the current project).
 - Dockable panels and a second window for the mixer.
 - Native MIDI 2.0 (UMP) input, for high-resolution velocity and controllers. MIDI 2.0 devices already work through their MIDI 1.0 fallback; reading UMP needs the operating systems' newer MIDI APIs, which the MIDI library Synthra uses does not offer yet.

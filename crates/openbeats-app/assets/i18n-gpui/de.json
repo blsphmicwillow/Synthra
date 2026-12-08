@@ -502,5 +502,16 @@
   "Channel rack on the right": "Channel-Rack rechts",
   "Channel rack on the left": "Channel-Rack links",
   "Hide channel rack": "Channel-Rack ausblenden",
-  "Show channel rack": "Channel-Rack einblenden"
+  "Show channel rack": "Channel-Rack einblenden",
+  "List of changes": "Liste der Änderungen",
+  "Side by side": "Nebeneinander",
+  "Only differences": "Nur Unterschiede",
+  "Show everything": "Alles zeigen",
+  "(not there)": "(nicht vorhanden)",
+  "Item": "Element",
+  "Snapshot ({time})": "Schnappschuss ({time})",
+  "Now": "Jetzt",
+  "Patterns": "Patterns",
+  "Tempo": "Tempo",
+  "Arrangement": "Arrangement"
 }

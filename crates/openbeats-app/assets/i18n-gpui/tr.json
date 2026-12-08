@@ -502,5 +502,16 @@
   "Channel rack on the right": "Kanal rafı sağda",
   "Channel rack on the left": "Kanal rafı solda",
   "Hide channel rack": "Kanal rafını gizle",
-  "Show channel rack": "Kanal rafını göster"
+  "Show channel rack": "Kanal rafını göster",
+  "List of changes": "Değişiklik listesi",
+  "Side by side": "Yan yana",
+  "Only differences": "Yalnızca farklar",
+  "Show everything": "Tümünü göster",
+  "(not there)": "(yok)",
+  "Item": "Öğe",
+  "Snapshot ({time})": "Anlık görüntü ({time})",
+  "Now": "Şimdi",
+  "Patterns": "Kalıplar",
+  "Tempo": "Tempo",
+  "Arrangement": "Düzenleme"
 }

@@ -502,5 +502,16 @@
   "Channel rack on the right": "チャンネルラックを右に",
   "Channel rack on the left": "チャンネルラックを左に",
   "Hide channel rack": "チャンネルラックを隠す",
-  "Show channel rack": "チャンネルラックを表示"
+  "Show channel rack": "チャンネルラックを表示",
+  "List of changes": "変更の一覧",
+  "Side by side": "並べて表示",
+  "Only differences": "違いだけ",
+  "Show everything": "すべて表示",
+  "(not there)": "（なし）",
+  "Item": "項目",
+  "Snapshot ({time})": "スナップショット ({time})",
+  "Now": "現在",
+  "Patterns": "パターン",
+  "Tempo": "テンポ",
+  "Arrangement": "アレンジ"
 }

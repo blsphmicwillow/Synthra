@@ -502,5 +502,16 @@
   "Channel rack on the right": "Стойка каналов справа",
   "Channel rack on the left": "Стойка каналов слева",
   "Hide channel rack": "Скрыть стойку каналов",
-  "Show channel rack": "Показать стойку каналов"
+  "Show channel rack": "Показать стойку каналов",
+  "List of changes": "Список изменений",
+  "Side by side": "Рядом",
+  "Only differences": "Только отличия",
+  "Show everything": "Показать всё",
+  "(not there)": "(нет)",
+  "Item": "Элемент",
+  "Snapshot ({time})": "Снимок ({time})",
+  "Now": "Сейчас",
+  "Patterns": "Паттерны",
+  "Tempo": "Темп",
+  "Arrangement": "Аранжировка"
 }

@@ -5,7 +5,7 @@
 use super::app::Studio;
 use super::style::{self, tok};
 use gpui::{div, prelude::*, px, rgb, Context, SharedString};
-use openbeats_app::snapshots::{clock, diff, now_ms};
+use openbeats_app::snapshots::{clock, diff, now_ms, side_by_side};
 
 impl Studio {
     pub fn render_history(&self, cx: &Context<Self>) -> impl IntoElement {
@@ -28,7 +28,9 @@ impl Studio {
                 "Manual" => self.tr("Manual"),
                 other => other.to_string().into(),
             };
-            let changes = open.then(|| {
+            let side = (open && self.compare_side)
+                .then(|| self.render_side_by_side(&snap.project, clock(snap.at), cx));
+            let changes = (open && !self.compare_side).then(|| {
                 let list = diff(&snap.project, &self.project);
                 let body: Vec<SharedString> = list
                     .iter()
@@ -137,7 +139,50 @@ impl Studio {
                             )),
                         ),
                 )
+                .when(open, |d| {
+                    d.child(
+                        div()
+                            .mt(px(6.))
+                            .flex()
+                            .gap(px(6.))
+                            .child(
+                                style::btn_ghost_small(
+                                    "cmp-view",
+                                    self.tr(if self.compare_side {
+                                        "List of changes"
+                                    } else {
+                                        "Side by side"
+                                    }),
+                                )
+                                .on_click(cx.listener(
+                                    |this, _, _, cx| {
+                                        this.compare_side = !this.compare_side;
+                                        cx.notify();
+                                    },
+                                )),
+                            )
+                            .when(self.compare_side, |d| {
+                                d.child(
+                                    style::btn_ghost_small(
+                                        "cmp-all",
+                                        self.tr(if self.compare_all {
+                                            "Only differences"
+                                        } else {
+                                            "Show everything"
+                                        }),
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _, _, cx| {
+                                            this.compare_all = !this.compare_all;
+                                            cx.notify();
+                                        },
+                                    )),
+                                )
+                            }),
+                    )
+                })
                 .children(changes)
+                .children(side)
         });
         let sub = |t: SharedString| {
             div()
@@ -232,5 +277,91 @@ impl Studio {
                             .children(rows),
                     ),
             )
+    }
+
+    /// Snapshot and current project in two columns, row by row.
+    fn render_side_by_side(
+        &self,
+        snapshot: &openbeats_app::model::Project,
+        when: String,
+        _cx: &Context<Self>,
+    ) -> gpui::AnyElement {
+        let rows = side_by_side(snapshot, &self.project);
+        let shown: Vec<_> = rows
+            .iter()
+            .filter(|r| self.compare_all || r.changed())
+            .collect();
+        let missing = || self.tr("(not there)");
+        let cell = |text: SharedString, changed: bool, dim: bool| {
+            div()
+                .flex_1()
+                .min_w(px(0.))
+                .px(px(8.))
+                .py(px(3.))
+                .text_size(px(11.5))
+                .when(changed, |d| d.bg(style::alpha(tok::ACCENT(), 0.10)))
+                .when(dim, |d| d.text_color(rgb(tok::DIM())))
+                .child(text)
+        };
+        let mut table = div()
+            .mt(px(8.))
+            .flex()
+            .flex_col()
+            .border_1()
+            .border_color(rgb(tok::BORDER()))
+            .rounded(px(4.))
+            .child(
+                div()
+                    .flex()
+                    .bg(style::alpha(tok::WHITE, 0.04))
+                    .child(cell(self.tr("Item"), false, true).max_w(px(170.)))
+                    .child(cell(
+                        self.trf("Snapshot ({time})", &[("time", when)]),
+                        false,
+                        true,
+                    ))
+                    .child(cell(self.tr("Now"), false, true)),
+            );
+        if shown.is_empty() {
+            return table
+                .child(cell(
+                    self.tr("No differences: the project is the same as this snapshot."),
+                    false,
+                    true,
+                ))
+                .into_any_element();
+        }
+        let mut section = "";
+        for row in shown {
+            if row.section != section {
+                section = row.section;
+                table = table.child(
+                    div()
+                        .px(px(8.))
+                        .pt(px(6.))
+                        .pb(px(2.))
+                        .text_size(px(9.5))
+                        .text_color(rgb(tok::DIM()))
+                        .child(self.tr_dyn(section).to_uppercase()),
+                );
+            }
+            let changed = row.changed();
+            table = table.child(
+                div()
+                    .flex()
+                    .child(cell(self.tr_dyn(&row.label), false, false).max_w(px(170.)))
+                    .child(cell(
+                        row.before.clone().map(Into::into).unwrap_or_else(missing),
+                        changed,
+                        row.before.is_none(),
+                    ))
+                    .child(cell(
+                        row.after.clone().map(Into::into).unwrap_or_else(missing),
+                        changed,
+                        row.after.is_none(),
+                    )),
+            );
+        }
+        table.into_any_element()
     }
 }

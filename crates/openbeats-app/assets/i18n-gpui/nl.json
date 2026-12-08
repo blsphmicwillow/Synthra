@@ -502,5 +502,16 @@
   "Channel rack on the right": "Kanaalrack rechts",
   "Channel rack on the left": "Kanaalrack links",
   "Hide channel rack": "Kanaalrack verbergen",
-  "Show channel rack": "Kanaalrack tonen"
+  "Show channel rack": "Kanaalrack tonen",
+  "List of changes": "Lijst met wijzigingen",
+  "Side by side": "Naast elkaar",
+  "Only differences": "Alleen verschillen",
+  "Show everything": "Alles tonen",
+  "(not there)": "(niet aanwezig)",
+  "Item": "Onderdeel",
+  "Snapshot ({time})": "Momentopname ({time})",
+  "Now": "Nu",
+  "Patterns": "Patronen",
+  "Tempo": "Tempo",
+  "Arrangement": "Arrangement"
 }
