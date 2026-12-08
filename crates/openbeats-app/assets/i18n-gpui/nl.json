@@ -496,5 +496,14 @@
   "Channel back to the built-in wavetable": "Kanaal terug op de ingebouwde wavetable",
   "Channel plays the wavetable {name}": "Kanaal speelt de wavetable {name}",
   "Could not use that wavetable: {error}": "Die wavetable kan niet worden gebruikt: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms uitvoer + {plugins} ms plugins = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms uitvoer + {plugins} ms plugins = {total} ms",
+  "Live": "Live",
+  "Mono": "Mono",
+  "Wide": "Breed",
+  "Invert": "Omkeren",
+  "Volume": "Volume",
+  "Flat": "Vlak",
+  "Fade away": "Wegsterven",
+  "Dip": "Dip",
+  "Pump": "Pompen"
 }

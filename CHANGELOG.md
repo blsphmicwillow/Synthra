@@ -45,6 +45,11 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - Playlist audio clips are held back by the same amount, live and in exports, so they stay on the beat with plugin-processed strips.
 - Audio settings shows the latency budget: output latency plus the plugins' delay, and the total. Without plugins that report latency nothing is delayed and nothing extra is allocated.
 
+### Live clip effects and clip volume automation
+
+- Select an audio clip and the clip tools under the Playlist gain a **Live** group that changes how the clip plays without touching its audio: transpose up or down in semitones (pitch and speed together, the clip keeps its length), **Mono / Stereo / Wide**, **Invert** polarity, and a **Volume** curve over the clip: Flat, Swell, Fade away, Dip or Pump.
+- Everything is one undo step, plays live and renders into exports, and is saved with the song. A clip without them plays exactly as before.
+
 ### Ideas from other open-source studios
 
 We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.

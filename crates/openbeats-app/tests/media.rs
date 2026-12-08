@@ -188,3 +188,52 @@ fn imported_audio_plays_in_song_mode_and_renders() {
     assert!(media::extension("x.txt", "text/plain").is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn clip_effects_reach_the_engine_snapshot_clamped() {
+    let mut project =
+        openbeats_app::model::ProjectFile::parse(include_str!("fixtures/demo.synthra"))
+            .unwrap()
+            .project;
+    project.audio_clips.push(serde_json::json!({
+        "id": "ac1", "name": "loop.wav", "track": 0,
+        "media_ref": {"hash": "a".repeat(64), "name": "loop.wav", "mime": "audio/wav"},
+        "start_tick": 0, "length_ticks": 960,
+    }));
+    project.set_audio_clip("ac1", "transpose", serde_json::json!(40.4));
+    project.set_audio_clip("ac1", "width", serde_json::json!(5.0));
+    project.set_audio_clip("ac1", "invert", serde_json::json!(true));
+    project.set_audio_clip(
+        "ac1",
+        "envelope",
+        serde_json::json!([[0.0, 0.0], [1.0, 9.0]]),
+    );
+    let snap = openbeats_app::playback::song_snapshot_json(&project, 0);
+    let clip = snap["audio_clips"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "ac1")
+        .unwrap();
+    assert_eq!(clip["transpose"], 24.0);
+    assert_eq!(clip["width"], 2.0);
+    assert_eq!(clip["invert"], true);
+    assert_eq!(
+        clip["envelope"],
+        serde_json::json!([[0.0, 0.0], [1.0, 2.0]])
+    );
+    // It deserializes as the engine's clip.
+    let parsed: openbeats_audio::audio_clips::PlaybackAudioClip =
+        serde_json::from_value(clip.clone()).unwrap();
+    assert_eq!(parsed.envelope, vec![(0.0, 0.0), (1.0, 2.0)]);
+    // A clip without them plays as before.
+    project.set_audio_clip("ac1", "envelope", serde_json::Value::Null);
+    let snap = openbeats_app::playback::song_snapshot_json(&project, 0);
+    let clip = &snap["audio_clips"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "ac1")
+        .unwrap();
+    assert_eq!(clip["envelope"], serde_json::json!([]));
+}

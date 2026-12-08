@@ -573,6 +573,8 @@ impl Project {
             ("length_ticks", Some(v)) => Value::from(v.round().max(1.0)),
             ("gain", Some(v)) => Value::from(v.clamp(0.0, 4.0)),
             ("pan", Some(v)) => Value::from(v.clamp(-1.0, 1.0)),
+            ("transpose", Some(v)) => Value::from(v.round().clamp(-24.0, 24.0)),
+            ("width", Some(v)) => Value::from(v.clamp(0.0, 2.0)),
             ("track", Some(v)) => Value::from(v.max(0.0).floor() as u64),
             _ => value,
         };

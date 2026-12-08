@@ -496,5 +496,14 @@
   "Channel back to the built-in wavetable": "Kanał wrócił do wbudowanej tablicy falowej",
   "Channel plays the wavetable {name}": "Kanał gra tablicę falową {name}",
   "Could not use that wavetable: {error}": "Nie można użyć tej tablicy falowej: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms wyjścia + {plugins} ms wtyczek = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms wyjścia + {plugins} ms wtyczek = {total} ms",
+  "Live": "Na żywo",
+  "Mono": "Mono",
+  "Wide": "Szeroko",
+  "Invert": "Odwróć",
+  "Volume": "Głośność",
+  "Flat": "Płasko",
+  "Fade away": "Wygaszenie",
+  "Dip": "Spadek",
+  "Pump": "Pompowanie"
 }

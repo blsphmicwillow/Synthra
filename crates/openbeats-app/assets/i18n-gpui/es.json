@@ -496,5 +496,14 @@
   "Channel back to the built-in wavetable": "El canal vuelve a la tabla de ondas integrada",
   "Channel plays the wavetable {name}": "El canal toca la tabla de ondas {name}",
   "Could not use that wavetable: {error}": "No se pudo usar esa tabla de ondas: {error}",
-  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms de salida + {plugins} ms de plugins = {total} ms"
+  "{output} ms output + {plugins} ms plugins = {total} ms": "{output} ms de salida + {plugins} ms de plugins = {total} ms",
+  "Live": "En vivo",
+  "Mono": "Mono",
+  "Wide": "Amplio",
+  "Invert": "Invertir",
+  "Volume": "Volumen",
+  "Flat": "Plano",
+  "Fade away": "Desvanecer",
+  "Dip": "Caída",
+  "Pump": "Bombeo"
 }
