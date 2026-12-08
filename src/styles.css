@@ -944,8 +944,8 @@ textarea {
 .toolbar .sep {
   width: 1px;
   height: 18px;
-  background: var(--border);
-  margin: 0 3px;
+  background: color-mix(in srgb, var(--text) 16%, var(--border));
+  margin: 0 4px;
 }
 
 /* -------------------------------------------------------------- playlist */
@@ -1503,6 +1503,19 @@ textarea {
 .pr-row.in-scale {
   background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
+.pr-beyond {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--bg) 70%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+  border-left: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  z-index: 1;
+}
+
 .pr-vline {
   position: absolute;
   top: 0;
@@ -2607,8 +2620,15 @@ input[type='color'] {
   color: var(--accent-text);
   opacity: 0.7;
 }
+/* The row whose flyout is open stays clearly highlighted (not greyed) while
+   the pointer is inside the flyout. */
 .ctx-item.has-sub.open {
-  background: var(--panel3);
+  background: color-mix(in srgb, var(--accent) 28%, var(--panel2));
+  color: var(--text);
+}
+.ctx-item.has-sub.open .ctx-arrow {
+  color: var(--accent);
+  opacity: 1;
 }
 .ctx-item .ctx-arrow {
   font-size: 10px;
@@ -4288,3 +4308,168 @@ html, body { overflow: auto; }
 .cpu-hot .cpu-meter-bar > span { background: #e05252; }
 .cpu-hot .cpu-meter-value { color: #e05252; }
 .cpu-meter-value { min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   Desktop controls
+   --------------------------------------------------------------------------
+   Buttons, tabs and menus drawn the way KDE Breeze and Xfce's Greybird draw
+   them: flat faces with a 1px frame, small radii, no glows and no coloured
+   edge bars. Hover tints the frame, pressing darkens the face, and the
+   selection colour is a soft tint with a frame rather than a solid block.
+   It sits last so it wins over every theme and interface mode; High contrast
+   keeps its own, stronger styling.
+   ========================================================================== */
+/* Toolbar buttons (every .tbtn, and .btn inside a toolbar) are flat, as in
+   KDE toolbars: plain text at rest, a soft frame on hover, a tinted frame
+   when toggled on. Groups are split by the toolbar's thin .sep lines. */
+.app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn) {
+  height: 24px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+  font-weight: 400;
+  color: var(--text);
+  transition: background-color 60ms linear, border-color 60ms linear;
+}
+.app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-color: color-mix(in srgb, var(--text) 18%, transparent);
+}
+.app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn):active:not(:disabled) {
+  transform: none;
+  background: color-mix(in srgb, var(--text) 4%, color-mix(in srgb, black 18%, transparent));
+}
+.app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn).active:not(.rec, .play, .rec-audio) {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--text);
+  font-weight: 400;
+}
+
+/* Dialog buttons keep a frame, as push buttons in KDE dialogs do. */
+.app:not(.high-contrast) .btn {
+  height: 26px;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, var(--panel3));
+  background: var(--panel3);
+  box-shadow: none;
+  filter: none;
+  font-weight: 400;
+}
+.app:not(.high-contrast) .btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+}
+.app:not(.high-contrast) .btn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--panel3) 82%, black);
+}
+.app:not(.high-contrast) :is(.btn, .tbtn):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+.app:not(.high-contrast) .btn.primary {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 70%, black);
+  color: var(--accent-text);
+}
+.app:not(.high-contrast) .btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 90%, white);
+}
+.app:not(.high-contrast) .btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.app:not(.high-contrast) .btn.ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-color: color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+/* Read-only labels such as the detected key: a plain framed tag. */
+.app:not(.high-contrast) .chip {
+  border-radius: 3px;
+  padding: 2px 6px;
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, var(--panel2));
+}
+
+/* Tabs: the open tab is cut from the same sheet as the page under it. */
+.app:not(.high-contrast) .tabs {
+  gap: 0;
+  padding: 4px 6px 0;
+  background: color-mix(in srgb, var(--panel2) 80%, var(--bg));
+  box-shadow: none;
+}
+.app:not(.high-contrast) .tab {
+  top: 1px;
+  margin-right: -1px;
+  padding: 4px 14px 5px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, var(--border));
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--panel2) 70%, var(--bg));
+  box-shadow: none;
+  color: var(--dim);
+  font-weight: 400;
+}
+.app:not(.high-contrast) .tab:hover {
+  background: color-mix(in srgb, var(--panel2) 85%, white 4%);
+  color: var(--text);
+}
+.app:not(.high-contrast) .tab.active {
+  z-index: 1;
+  padding-bottom: 6px;
+  margin-top: -2px;
+  background: var(--panel);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 16%, var(--border));
+  box-shadow: none;
+  font-weight: 400;
+}
+
+/* Menus */
+.ctxmenu {
+  border-radius: 4px;
+  padding: 4px;
+  background: var(--panel2);
+  border: 1px solid color-mix(in srgb, var(--text) 16%, var(--border));
+  box-shadow: 0 6px 18px #0009;
+}
+.ctx-item {
+  min-height: 24px;
+  padding: 3px 10px 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.ctx-item:hover:not(:disabled),
+.ctx-item:focus-visible,
+.ctx-item.has-sub.open {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  color: var(--text);
+  box-shadow: none;
+  outline: none;
+}
+.ctx-item:hover:not(:disabled) .ctx-key,
+.ctx-item.has-sub.open .ctx-arrow {
+  color: var(--dim);
+  opacity: 1;
+}
+.ctx-item.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, #ef4444 22%, transparent);
+  border-color: color-mix(in srgb, #ef4444 60%, transparent);
+  color: #ffb3b3;
+}
+.ctx-item:disabled:hover {
+  background: transparent;
+}
+.ctx-sep {
+  margin: 4px 6px;
+  background: color-mix(in srgb, var(--text) 12%, var(--border));
+}
+
+/* No coloured edge bar on the selected channel row either. */
+.chan-row.selected {
+  box-shadow: none;
+}

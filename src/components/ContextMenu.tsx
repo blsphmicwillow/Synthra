@@ -48,9 +48,17 @@ function MenuPanel({ items, x, y, flipX, close, back, autoFocus, preferLeft }: P
 
   const openSub = (index: number, focus: boolean) => {
     const row = rows.current[index];
-    if (!row) return;
+    // Some webviews still deliver hover events to disabled buttons; a
+    // greyed-out row must never open its flyout.
+    if (!row || row.disabled) {
+      setOpen(null);
+      return;
+    }
     const r = row.getBoundingClientRect();
-    setOpen({ index, x: r.right - 2, y: r.top - 4, flipX: r.left + 2, focus });
+    const panel = ref.current?.getBoundingClientRect() ?? r;
+    // Sit beside the menu with a small gap, never over it, with the flyout's
+    // first row level with this one (menu padding 4px + 1px frame).
+    setOpen({ index, x: panel.right + 2, y: r.top - 5, flipX: panel.left - 2, focus });
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
