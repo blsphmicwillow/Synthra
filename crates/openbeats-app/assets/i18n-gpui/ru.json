@@ -482,5 +482,10 @@
   "Quick quantize": "Быстрая квантизация",
   "Quick legato": "Быстрое легато",
   "Tool windows": "Окна инструментов",
-  "Saved as {name}; the old file was left as it was": "Сохранено как {name}; старый файл остался без изменений"
+  "Saved as {name}; the old file was left as it was": "Сохранено как {name}; старый файл остался без изменений",
+  "Load tuning (.scl)…": "Загрузить строй (.scl)…",
+  "Standard tuning (now {name})": "Стандартный строй (сейчас {name})",
+  "Channel back to standard tuning": "Канал возвращён к стандартному строю",
+  "Channel tuned to {name}": "Канал настроен на {name}",
+  "Could not read that tuning: {error}": "Не удалось прочитать этот строй: {error}"
 }

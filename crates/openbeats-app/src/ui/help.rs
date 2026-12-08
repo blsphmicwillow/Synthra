@@ -224,7 +224,7 @@ impl Studio {
             ]))
             .child(h4(self.tr("Mixer, buses and effects")))
             .child(p(format!("Every strip has a fader, pan, mute/solo, an insert chain and a route. Route strips into buses and buses into the master — Synthra blocks routes that would loop back on themselves. Sends are post-fader: add a reverb strip at 100% wet and send several channels to it. On the demo, drums go to **{}**, music to **{}**, and selected channels send to a shared **{}**.", tr("Drums Bus"), tr("Music Bus"), tr("Reverb FX"))))
-            .child(p("Built-in effects: 3-band parametric EQ, 10-band graphic EQ with a draggable curve, compressor, limiter, reverb, ping-pong delay, overdrive, resonant filter, chorus, phaser, bitcrusher, tremolo, auto pan and ring mod. They follow the theme and render into the bounce.".into()))
+            .child(p("Built-in effects: 3-band parametric EQ, 10-band graphic EQ with a draggable curve, compressor, de-esser, limiter, reverb, ping-pong delay, overdrive, resonant filter, chorus, phaser, bitcrusher, tremolo, auto pan and ring mod. They follow the theme and render into the bounce.".into()))
             .child(h4(self.tr("Browser, packs and preview")))
             .child(ul(vec![
                 format!("**{}** lists imported sample folders. Single-click auditions a sample on the preview stream without stopping playback; double-click loads it as a channel.", tr("Packs")),

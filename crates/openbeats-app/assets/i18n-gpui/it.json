@@ -482,5 +482,10 @@
   "Quick quantize": "Quantizzazione rapida",
   "Quick legato": "Legato rapido",
   "Tool windows": "Finestre strumenti",
-  "Saved as {name}; the old file was left as it was": "Salvato come {name}; il vecchio file non è stato modificato"
+  "Saved as {name}; the old file was left as it was": "Salvato come {name}; il vecchio file non è stato modificato",
+  "Load tuning (.scl)…": "Carica accordatura (.scl)…",
+  "Standard tuning (now {name})": "Accordatura standard (ora {name})",
+  "Channel back to standard tuning": "Il canale torna all'accordatura standard",
+  "Channel tuned to {name}": "Canale accordato su {name}",
+  "Could not read that tuning: {error}": "Impossibile leggere questa accordatura: {error}"
 }

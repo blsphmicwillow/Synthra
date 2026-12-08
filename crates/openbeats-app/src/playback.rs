@@ -78,6 +78,8 @@ pub fn inserts(project: &Project, mixer: u32) -> Vec<Value> {
                 json!({"kind": "bitcrush", "bits": param(p, "bits", 8.0), "tone": param(p, "tone", 0.55),
                 "mix": param(p, "mix", 0.8)})
             }
+            "deesser" => json!({"kind": "de_esser", "freq": param(p, "freq", 6500.0),
+                "threshold_db": param(p, "threshold", -30.0), "range_db": param(p, "range", 10.0)}),
             _ => continue,
         };
         out.push(v);
@@ -251,10 +253,14 @@ pub fn pattern_snapshot_json(project: &Project, start_step: u32) -> Value {
         .channels
         .iter()
         .map(|c| {
-            json!({"id": c.id, "preset": c.preset, "mixer": c.mixer,
+            let mut v = json!({"id": c.id, "preset": c.preset, "mixer": c.mixer,
                 "inserts": inserts(project, c.mixer), "automation": automation(project, c.mixer),
                 "gain": c.gain, "pan": c.pan, "mute": c.mute, "solo": c.solo, "root": midi(c.root),
-                "attack": c.attack, "decay": c.decay, "release": c.release, "tone": c.tone})
+                "attack": c.attack, "decay": c.decay, "release": c.release, "tone": c.tone});
+            if let Some(t) = crate::tuning::of(c) {
+                v["tuning"] = serde_json::to_value(t).expect("tuning serializes");
+            }
+            v
         })
         .collect();
     json!({

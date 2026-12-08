@@ -7,7 +7,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::automation::AutomationLane;
 use crate::dsp::{Compressor, Eq3, TruePeakLimiter};
-use crate::insert_fx::{AutoPan, Bitcrush, Chorus, Delay, Eq10, Phaser, Reverb, RingMod, Tremolo};
+use crate::insert_fx::{
+    AutoPan, Bitcrush, Chorus, DeEsser, Delay, Eq10, Phaser, Reverb, RingMod, Tremolo,
+};
 
 /// One insert on a channel strip.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -89,6 +91,11 @@ pub enum Insert {
         tone: f32,
         mix: f32,
     },
+    DeEsser {
+        freq: f32,
+        threshold_db: f32,
+        range_db: f32,
+    },
 }
 
 impl Insert {
@@ -114,6 +121,7 @@ enum Stage {
     AutoPan(AutoPan),
     RingMod(RingMod),
     Bitcrush(Bitcrush),
+    DeEsser(Box<DeEsser>),
 }
 
 /// A channel strip's insert chain. Empty chains pass audio through.
@@ -204,6 +212,16 @@ impl StripProcessor {
                 Insert::Bitcrush { bits, tone, mix } => {
                     Stage::Bitcrush(Bitcrush::new(bits, tone, mix))
                 }
+                Insert::DeEsser {
+                    freq,
+                    threshold_db,
+                    range_db,
+                } => Stage::DeEsser(Box::new(DeEsser::new(
+                    sample_rate,
+                    freq,
+                    threshold_db,
+                    range_db,
+                ))),
             })
             .collect();
         Self {
@@ -276,6 +294,9 @@ impl StripProcessor {
                     (left, right) = fx.process((left, right), self.sample_rate);
                 }
                 Stage::Bitcrush(fx) => {
+                    (left, right) = fx.process((left, right));
+                }
+                Stage::DeEsser(fx) => {
                     (left, right) = fx.process((left, right));
                 }
             }

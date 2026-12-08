@@ -51,6 +51,7 @@ pub mod strip;
 pub mod suggestion;
 pub mod synth;
 pub mod theme;
+pub mod tuning;
 pub mod update;
 pub mod velocity;
 pub mod watchdog;

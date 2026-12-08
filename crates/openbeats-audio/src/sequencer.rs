@@ -49,6 +49,9 @@ pub struct PlaybackChannel {
     /// Decoded audio for `sample` channels; attached by the host, never serialized.
     #[serde(skip)]
     pub sample: Option<std::sync::Arc<crate::synth::SampleData>>,
+    /// A microtonal tuning for this channel's keys; `None` is 12-TET.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tuning: Option<crate::tuning::Tuning>,
 }
 
 fn unity() -> f32 {
@@ -426,6 +429,7 @@ mod tests {
                     tone: 0.6,
                     inserts: Vec::new(),
                     automation: Vec::new(),
+                    tuning: None,
                 },
                 PlaybackChannel {
                     sample: None,
@@ -443,6 +447,7 @@ mod tests {
                     tone: 0.6,
                     inserts: Vec::new(),
                     automation: Vec::new(),
+                    tuning: None,
                 },
             ],
             notes: vec![

@@ -38,6 +38,35 @@ impl Biquad {
         }
     }
 
+    fn lowpass(sample_rate: f32, freq: f32, q: f32) -> Self {
+        let w = 2.0 * PI * freq / sample_rate;
+        let alpha = w.sin() / (2.0 * q.max(0.1));
+        let a0 = 1.0 + alpha;
+        let cos = w.cos();
+        Self {
+            b0: (1.0 - cos) / 2.0 / a0,
+            b1: (1.0 - cos) / a0,
+            b2: (1.0 - cos) / 2.0 / a0,
+            a1: -2.0 * cos / a0,
+            a2: (1.0 - alpha) / a0,
+            ..Self::default()
+        }
+    }
+
+    fn bandpass(sample_rate: f32, freq: f32, q: f32) -> Self {
+        let w = 2.0 * PI * clamp(freq, 20.0, sample_rate * 0.45) / sample_rate;
+        let alpha = w.sin() / (2.0 * q.max(0.1));
+        let a0 = 1.0 + alpha;
+        Self {
+            b0: alpha / a0,
+            b1: 0.0,
+            b2: -alpha / a0,
+            a1: -2.0 * w.cos() / a0,
+            a2: (1.0 - alpha) / a0,
+            ..Self::default()
+        }
+    }
+
     fn process(&mut self, x: f32) -> f32 {
         let y = self.b0 * x + self.b1 * self.x1 + self.b2 * self.x2
             - self.a1 * self.y1
@@ -446,6 +475,63 @@ impl Bitcrush {
     }
 }
 
+/// A split-band de-esser: the band above `freq` is turned down while it is
+/// louder than the threshold, and the rest of the signal passes untouched.
+/// The two bands are complementary (high = input - low), so with no gain
+/// reduction the output is the input, and well above the split the high band
+/// is the input itself, so turning it down does not smear its phase.
+pub struct DeEsser {
+    split: [Biquad; 2],
+    detect: Biquad,
+    envelope: f32,
+    attack: f32,
+    release: f32,
+    threshold: f32,
+    floor: f32,
+    /// Gain applied to the high band on the last sample, for meters and tests.
+    pub reduction: f32,
+}
+
+impl DeEsser {
+    pub fn new(sample_rate: f32, freq: f32, threshold_db: f32, range_db: f32) -> Self {
+        let freq = clamp(freq, 1_000.0, sample_rate * 0.45);
+        let split = Biquad::lowpass(sample_rate, freq, std::f32::consts::FRAC_1_SQRT_2);
+        // The detector listens to a narrower band around the split, where
+        // sibilance lives, so bright cymbals above it trigger it less.
+        let detect = Biquad::bandpass(sample_rate, freq * 1.25, 1.4);
+        let time = |ms: f32| (-1.0 / (ms * 0.001 * sample_rate.max(1.0))).exp();
+        Self {
+            split: [split; 2],
+            detect,
+            envelope: 0.0,
+            attack: time(1.0),
+            release: time(60.0),
+            threshold: 10f32.powf(clamp(threshold_db, -60.0, 0.0) / 20.0),
+            floor: 10f32.powf(-clamp(range_db, 0.0, 30.0) / 20.0),
+            reduction: 1.0,
+        }
+    }
+
+    pub fn process(&mut self, input: (f32, f32)) -> (f32, f32) {
+        let level = self.detect.process((input.0 + input.1) * 0.5).abs();
+        let coef = if level > self.envelope {
+            self.attack
+        } else {
+            self.release
+        };
+        self.envelope = level + (self.envelope - level) * coef;
+        self.reduction = if self.envelope > self.threshold {
+            (self.threshold / self.envelope).max(self.floor)
+        } else {
+            1.0
+        };
+        let high_l = input.0 - self.split[0].process(input.0);
+        let high_r = input.1 - self.split[1].process(input.1);
+        let cut = 1.0 - self.reduction;
+        (input.0 - high_l * cut, input.1 - high_r * cut)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -504,5 +590,45 @@ mod tests {
             }
             assert!(changed);
         }
+    }
+
+    fn tone(freq: f32, n: usize) -> Vec<f32> {
+        (0..n)
+            .map(|i| 0.5 * (2.0 * PI * freq * i as f32 / 48_000.0).sin())
+            .collect()
+    }
+
+    fn rms(x: &[f32]) -> f32 {
+        (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt()
+    }
+
+    #[test]
+    fn de_esser_turns_down_sibilance_and_leaves_the_voice() {
+        let run = |freq: f32| {
+            let mut fx = DeEsser::new(48_000.0, 6_000.0, -30.0, 12.0);
+            let out: Vec<f32> = tone(freq, 48_000)
+                .iter()
+                .map(|&x| fx.process((x, x)).0)
+                .collect();
+            rms(&out[24_000..]) / rms(&tone(freq, 48_000)[24_000..])
+        };
+        let ess = run(7_500.0);
+        let voice = run(250.0);
+        assert!(ess < 0.45, "sibilance should drop by ~12 dB, kept {ess}");
+        assert!(
+            (voice - 1.0).abs() < 0.02,
+            "the voice should pass, got {voice}"
+        );
+    }
+
+    #[test]
+    fn de_esser_is_transparent_below_the_threshold() {
+        let mut fx = DeEsser::new(48_000.0, 6_000.0, 0.0, 12.0);
+        let input = tone(7_500.0, 4_800);
+        for &x in &input {
+            let (l, _) = fx.process((x * 0.1, x * 0.1));
+            assert!((l - x * 0.1).abs() < 1e-5);
+        }
+        assert_eq!(fx.reduction, 1.0);
     }
 }

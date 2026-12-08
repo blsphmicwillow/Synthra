@@ -313,6 +313,8 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 - **Chord stamps** , click once in the piano roll to place a whole chord, including diatonic triads and sevenths that follow the key and scale.
 - **Sidechain ducking** , any mixer insert can duck from another (kick → bass), with a depth knob in the engine and in exports.
 - **Reference track A/B** , flip between your mix and a finished song in sync with the transport, with loudness matching so you compare the balance and not the volume.
+- **Microtonal tunings** , right-click a channel → Load tuning (.scl)… to tune it to any Scala scale (just intonation, meantone, 19- or 31-tone equal, gamelan and more); synths and samples follow it and it is saved with the song.
+- **Command line** , `synthra info`, `notes`, `add-note`, `set` and `render` read, edit and bounce a project without opening the window and print JSON for scripts and agents ([docs/CLI.md](docs/CLI.md)).
 - **Step graph** , draw per-step velocities under the channel rack's step buttons, with one undo per stroke.
 - **Groove extraction** , take the timing and accents of a played part or an audio loop and apply that feel to any pattern.
 - **MIDI capture** , played a good idea without recording? The ⟲ button writes your last phrase from a MIDI or computer keyboard into the current pattern.
@@ -326,7 +328,7 @@ list is in [CHANGELOG.md](CHANGELOG.md).
   - **Playlist audio clips:** drag WAV/MP3 files into the Playlist, trim and move clips, and play them through the Rust/CPAL engine.
   - **Process audio** (right-click a clip): pitch-preserving time stretch, length-preserving pitch shift, noise reduction learned from the clip's quiet parts, amplify, polarity invert and DC-offset removal. Each edit renders new media, so browser and desktop play the same result, and one Undo restores the original. [Details](docs/AUDIO_CLIPS.md#process-audio-destructive-edits).
   - Media files are stored in the app-data folder under their SHA-256 hash, so a project never points at a file that changed underneath it.
-- **Mixer** with inserts, sends, buses and a master strip; 14 built-in effect types (3-band and 10-band EQ, compressor, limiter, reverb, delay, drive, filter, chorus, phaser, bitcrusher, tremolo, auto pan, ring modulator). The insert rack has **Chain** and **Effects** tabs: browse every effect by category and add it to the selected strip, or edit the loaded chain. All fourteen have native DSP in the CPAL callback. **Web Audio volume/pan automation lanes** have linear, hold and smooth segments and tempo-synced fade-in, tremolo and ducking presets that render into offline bounces. Save a strip's insert chain from the **Chains** menu and recall it on any other strip.
+- **Mixer** with inserts, sends, buses and a master strip; 15 built-in effect types (3-band and 10-band EQ, compressor, de-esser, limiter, reverb, delay, drive, filter, chorus, phaser, bitcrusher, tremolo, auto pan, ring modulator). The insert rack has **Chain** and **Effects** tabs: browse every effect by category and add it to the selected strip, or edit the loaded chain. All fourteen have native DSP in the CPAL callback. **Web Audio volume/pan automation lanes** have linear, hold and smooth segments and tempo-synced fade-in, tremolo and ducking presets that render into offline bounces. Save a strip's insert chain from the **Chains** menu and recall it on any other strip.
 - **Mixer folders and strip freeze:** group strips under collapsible headers, then rename, recolour, mute, solo or freeze the whole folder. Collapsed folders are restored with layouts. In Song mode, freeze a channel-fed strip to render its channels through its insert chain once and play that audio while the fader, pan, mute, solo, sends, routing and automation stay live. A freeze goes out of date when its notes, clips, instruments or inserts change; the old audio keeps playing with a badge until you refreeze. Frozen audio can be converted to a Playlist clip.
 - **Song / Pattern mode**, metronome, a one- or two-bar recording count-in, tempo and swing.
 - **Bounce** to 16/24-bit WAV at 44.1 or 48 kHz, with optional mastering targets.
@@ -448,6 +450,8 @@ Plugin support status and roadmap: [docs/PLUGINS.md](docs/PLUGINS.md).
 Native Rust/CPAL audio engine: [docs/RUST_AUDIO.md](docs/RUST_AUDIO.md).
 Studio architecture and remaining gaps: [docs/STUDIO_ARCHITECTURE.md](docs/STUDIO_ARCHITECTURE.md).
 Release/signing process: [docs/RELEASING.md](docs/RELEASING.md).
+Command line (`synthra info`, `render` and friends): [docs/CLI.md](docs/CLI.md).
+Ideas taken from other open-source studios: [docs/OPEN_SOURCE_IDEAS.md](docs/OPEN_SOURCE_IDEAS.md).
 
 ### Project layout
 

@@ -482,5 +482,10 @@
   "Quick quantize": "快速量化",
   "Quick legato": "快速连奏",
   "Tool windows": "工具窗口",
-  "Saved as {name}; the old file was left as it was": "已另存为 {name}；旧文件保持不变"
+  "Saved as {name}; the old file was left as it was": "已另存为 {name}；旧文件保持不变",
+  "Load tuning (.scl)…": "载入调律 (.scl)…",
+  "Standard tuning (now {name})": "标准调律（当前：{name}）",
+  "Channel back to standard tuning": "通道已恢复标准调律",
+  "Channel tuned to {name}": "通道已调律为 {name}",
+  "Could not read that tuning: {error}": "无法读取该调律：{error}"
 }
