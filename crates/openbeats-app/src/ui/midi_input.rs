@@ -95,6 +95,11 @@ impl Studio {
                                     return false;
                                 }
                                 for bytes in batch {
+                                    for expr in s.midi_expression.feed(&bytes) {
+                                        if let Some(e) = &s.engine {
+                                            e.note_expression(expr.pitch, expr.bend, expr.pressure);
+                                        }
+                                    }
                                     if let Some(ev) = parse(&bytes) {
                                         s.handle_midi(ev, cx);
                                     }
