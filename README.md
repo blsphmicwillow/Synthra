@@ -1,6 +1,6 @@
 # Synthra
 
-**An open-source beatmaking studio for the desktop.** Channel Rack, step sequencer, piano roll, playlist and mixer, with a native Rust/CPAL audio engine. Two desktop apps ship side by side: the new **GPUI app**, drawn natively on the GPU, and the established Tauri + React app. Linux, Windows and macOS.
+**An open-source beatmaking studio for the desktop.** Channel Rack, step sequencer, piano roll, playlist and mixer, Written in Rust from top to bottom: a native Rust/CPAL audio engine and an interface drawn on the GPU with [GPUI](https://www.gpui.rs/). No web view, no Node. Linux, Windows and macOS.
 
 [![Latest release](https://img.shields.io/github/v/release/blsphmicwillow/Synthra?label=release&color=ffa31a)](https://github.com/blsphmicwillow/Synthra/releases/latest)
 [![Release build](https://github.com/blsphmicwillow/Synthra/actions/workflows/release.yml/badge.svg?branch=v1.1.4)](https://github.com/blsphmicwillow/Synthra/actions/workflows/release.yml)
@@ -52,19 +52,23 @@ Eleven built-in themes, Classic and Modern chrome, and an editable **My theme** 
 
 ---
 
-## The new desktop app (GPUI)
+## Fully abandoning Tauri for GPUI
 
-Synthra 1.1.3 added a second desktop app, written in Rust on
+Synthra 1.1.3 added a second desktop app written in Rust on
 [GPUI](https://www.gpui.rs/). It is the same studio, view for view and dialog for
-dialog, with no web view in between: channel rack, piano roll, playlist, mixer with
-effects, routing and automation, Session view, history, analyzer, exports, CLAP
-plugins (Linux), the Projects hub and the assistants. It updates itself from a
-signed feed. It ships next to the Tauri app while it gets real-world use; the plan
-is for it to replace the Tauri app in a later release
-([docs/GPUI_PORT.md](docs/GPUI_PORT.md)).
+dialog, with no web view in between: channel rack, piano roll with tool windows,
+playlist, mixer with effects, routing and automation, Session view, history,
+analyzer, exports, CLAP plugins (Linux), the Projects hub and the assistants.
 
-To try it, download `synthra-gpui-<platform>.gz` from the release, unpack it and
-run the program inside (on Linux and macOS, `chmod +x` it first).
+That app is now the only Synthra. The Tauri shell, the React interface, the
+browser build and the npm toolchain are gone from `main`; the repository is a
+single Cargo workspace, and its release tooling is Rust too (`cargo xtask`).
+**1.1.4 is the last release with Tauri installers.** From the next release on,
+every installer (deb, AppImage, Windows setup and MSI, macOS DMG) is the GPUI app.
+
+Moving from the Tauri app: songs saved as `.obeats` files, crash-recovery
+snapshots and imported media carry over. Songs that lived only in the old app's
+Projects list need **File → Save as** in the old app first.
 
 ---
 
@@ -83,7 +87,7 @@ No account is required.
 | Windows 10/11 | `Synthra_1.1.4_x64-setup.exe` | Run the installer (or use the `.msi`) |
 | macOS (Apple silicon) | `Synthra_1.1.4_aarch64.dmg` | Open the DMG and drag Synthra to Applications |
 | macOS (Intel) | `Synthra_1.1.4_x64.dmg` | Open the DMG and drag Synthra to Applications |
-| GPUI app (any of the above) | `synthra-gpui-<platform>.gz` | Unpack, `chmod +x` on Linux/macOS, run |
+| GPUI app (any platform) | `synthra-gpui-<platform>.gz` | Unpack, `chmod +x` on Linux/macOS, run; the next release's installers are this app |
 | Source | `git clone` | [docs/BUILDING.md](docs/BUILDING.md) |
 
 1.1.1 is the first release with an Intel-Mac DMG.
@@ -301,12 +305,12 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 ### Studio
 - **Channel Rack** with step sequencer, per-channel instrument, mixer routing, mute/solo and 29 built-in instrument voices, including ten original engines added in 1.0.6 (Anvil, Prism, Sundial, Cordwood, Vector Nine, Acid Well, Dice, Dust Devil, Chatter, Hammer Felt) available in both the Rust/CPAL and Web Audio engines. **Add ▸ Linked** creates a channel together with its own playlist track and mixer strip, sharing one name and colour and routed automatically; **Relink** moves an existing channel to a fresh track and strip while carrying its inserts, sends, gain, pan and group.
 - **Piano roll** with draw, resize and velocity editing, scale highlighting and ghost notes from other channels. Box and Shift+click multi-select, copy/cut/paste/duplicate, arrow-key nudge and transpose, and a **Tools** menu: quantize (100%/50%), humanize, legato, chop, glue, strum, arpeggiate, flip, velocity ramps and snap to scale.
-- **MIDI keyboard input** , play the selected channel with velocity and sustain, and record takes straight into the pattern while Record is armed. Native MIDI on the desktop, Web MIDI in the browser.
+- **MIDI keyboard input** , play the selected channel with velocity and sustain, and record takes straight into the pattern while Record is armed. Native MIDI through midir.
 - **Audio recording into the Playlist** , arm Record and the 🎙 input arm, roll, and each take lands as an audio clip where you started, on the first free track.
 - **Master analyzer** , spectrum with peak hold, goniometer, EBU R128 momentary / short-term / integrated LUFS against your mastering target, sample peaks and phase correlation, on both engines.
 - **Slicer** , cut an audio clip at its transients or on a grid, and optionally snap each slice to the beat to tighten a loose loop.
 - **Chord stamps** , click once in the piano roll to place a whole chord, including diatonic triads and sevenths that follow the key and scale.
-- **Sidechain ducking** , any mixer insert can duck from another (kick → bass), with a depth knob, in the desktop engine and in Web Audio.
+- **Sidechain ducking** , any mixer insert can duck from another (kick → bass), with a depth knob in the engine and in exports.
 - **Reference track A/B** , flip between your mix and a finished song in sync with the transport, with loudness matching so you compare the balance and not the volume.
 - **Step graph** , draw per-step velocities under the channel rack's step buttons, with one undo per stroke.
 - **Groove extraction** , take the timing and accents of a played part or an audio loop and apply that feel to any pattern.
@@ -318,16 +322,16 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 - **Stem export** , one 32-bit WAV per mixer insert (and one for audio clips), pre-master and the same length, in a single `.zip`.
 - **Session view (clip launcher)**, a scenes × tracks grid of pattern slots with bar-, beat- or 1/16-quantized launching, scene launch and per-track stop, per-slot **follow actions** (next, previous, first, random, other, again or stop after N bars), and **Capture to Playlist** to record a performance as clips.
 - **Playlist** with pattern clips, **audio clips** and **named markers**. Drop a WAV/MP3/OGG/FLAC on a lane for an LOD waveform, gain/pan/fades and loop-aware playback. Add markers with F6, drag or rename them, jump with Alt+Left/Alt+Right, and loop from a marker to the next one. Selected clips expose gain, pan and fade controls, with visible fade handles and a one-click crossfade to the next overlapping clip. Copy, cut and paste clips at the playhead with Ctrl/Cmd+C/X/V, and nudge them with Shift+Arrow keys. Shift/Cmd-click selects several clips; the batch inspector then edits gain and fades and quantises every selected start to the snap grid in one undo step. Track mute/solo, the loop region and the snap grid are unchanged.
-  - **Playlist audio clips:** drag WAV/MP3 files into the Playlist, trim and move clips, and play them through Web Audio in the browser or Rust/CPAL on desktop.
+  - **Playlist audio clips:** drag WAV/MP3 files into the Playlist, trim and move clips, and play them through the Rust/CPAL engine.
   - **Process audio** (right-click a clip): pitch-preserving time stretch, length-preserving pitch shift, noise reduction learned from the clip's quiet parts, amplify, polarity invert and DC-offset removal. Each edit renders new media, so browser and desktop play the same result, and one Undo restores the original. [Details](docs/AUDIO_CLIPS.md#process-audio-destructive-edits).
-  - Media bytes are stored in WebView IndexedDB with a SHA-256 integrity hash; desktop playback verifies and mirrors each source into the local app-data cache.
+  - Media files are stored in the app-data folder under their SHA-256 hash, so a project never points at a file that changed underneath it.
 - **Mixer** with inserts, sends, buses and a master strip; 14 built-in effect types (3-band and 10-band EQ, compressor, limiter, reverb, delay, drive, filter, chorus, phaser, bitcrusher, tremolo, auto pan, ring modulator). The insert rack has **Chain** and **Effects** tabs: browse every effect by category and add it to the selected strip, or edit the loaded chain. All fourteen have native DSP in the CPAL callback. **Web Audio volume/pan automation lanes** have linear, hold and smooth segments and tempo-synced fade-in, tremolo and ducking presets that render into offline bounces. Save a strip's insert chain from the **Chains** menu and recall it on any other strip.
 - **Mixer folders and strip freeze:** group strips under collapsible headers, then rename, recolour, mute, solo or freeze the whole folder. Collapsed folders are restored with layouts. In Song mode, freeze a channel-fed strip to render its channels through its insert chain once and play that audio while the fader, pan, mute, solo, sends, routing and automation stay live. A freeze goes out of date when its notes, clips, instruments or inserts change; the old audio keeps playing with a badge until you refreeze. Frozen audio can be converted to a Playlist clip.
 - **Song / Pattern mode**, metronome, a one- or two-bar recording count-in, tempo and swing.
 - **Bounce** to 16/24-bit WAV at 44.1 or 48 kHz, with optional mastering targets.
 
 ### Native audio engine (Rust)
-- **CPAL output** on the desktop: a sample-accurate sequencer, all 29 procedural synth voices, and a master chain of 3-band EQ, compressor and limiter run in Rust instead of the WebView. The browser build keeps the Web Audio fallback.
+- **CPAL output** on the desktop: a sample-accurate sequencer, all 29 procedural synth voices, and a master chain of 3-band EQ, compressor and limiter run in Rust.
 - **Transmitter** transient/sustain split with hold and release detection.
 - **Audio Logger** keeps the last 60 seconds of master output and writes it to WAV on demand.
 - **Chord detection**, in-key chord suggestions, **Chord Stamp**, and user key labels.
@@ -336,12 +340,9 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 - **Editing tools** in Rust: strum, arpeggiate, flam, twelve scales, clip slice/chop/quantize/trim/duplicate, and a modular effect graph.
 - **VST3/CLAP hosting** on Windows and macOS through an out-of-process host with crash recovery. On Linux a separate CLAP-only sidecar scans and loads plugins, and Linux CLAP inserts are routed into the native mixer (experimental); Windows/macOS inserts are not routed into the audio callback yet.
 
-### Engine split (which engine executes what)
-- **Rust native (CPAL):** the transport and sequencer, all 29 procedural voices (including Anvil, Prism, Sundial, Cordwood, Vector Nine, Acid Well, Dice, Dust Devil, Chatter and Hammer Felt), and the master chain **EQ → compressor → limiter**. The transmitter meter and audio logger also run natively.
-- **Web Audio only:** per-clip audio effects (not yet modeled) and pan automation. All fourteen mixer-strip insert types are implemented in Rust: gain, 3-band and 10-band EQ, compressor, limiter, reverb, delay, drive, filter, chorus, phaser, bitcrusher, tremolo, auto pan and ring modulator. The React bridge sends every supported strip insert and volume lane. Offline bounce and Fix My Mix still render with Web Audio, so **desktop playback and a bounce can diverge** , they are not the same signal path yet.
-- **Native per-strip progress:** the CPAL callback renders one voice pool per channel, applies each channel's gain automation and native insert chain, executes the mixer graph's routes and sends, then runs the unchanged master EQ → compressor → limiter. All fourteen insert kinds process audio on a strip; every native effect is covered by a finite/changed-output test, and a -6 dB gain insert plus routing/send isolation are covered separately. The React snapshot sends every strip insert, volume lanes and the mixer graph. The modular effect graph, per-audio-clip effects and Windows/macOS plugin inserts are still offline-only.
-- **Strip freeze:** both engines render the strip's channels through its insert chain before the fader. In Song mode that render replaces the strip's live instruments and inserts; unfreezing or Pattern mode returns to the live path.
-- **Per-clip pan** is applied per note by the Rust engine; the Web Audio fallback keeps using channel pan. The two engines agree on clip gain, pitch, stretch and fades, but their instrument voices are close rather than sample-identical.
+### One engine
+- Playback, exports, freezes and the analyzer all run through the same Rust engine: the transport and sequencer, all 29 procedural voices, the fourteen mixer-strip insert types (gain, 3-band and 10-band EQ, compressor, limiter, reverb, delay, drive, filter, chorus, phaser, bitcrusher, tremolo, auto pan and ring modulator), routing, sends, sidechain ducking, automation and the master **EQ → compressor → limiter**. What you hear is what you bounce.
+- The old Web Audio engine went away with the React interface, so the "desktop playback and bounce can diverge" caveat of earlier releases no longer applies.
 
 ### Writing & mixing assistants (local DSP , no cloud, no accounts)
 - **Fix My Mix** , renders the master, measures peak / loudness / crest / stereo width and seven frequency bands, then explains what is fighting for space and applies corrective EQ, compression and a limiter as ordinary effects. A/B compares the corrected chain with the original.
@@ -373,9 +374,9 @@ list is in [CHANGELOG.md](CHANGELOG.md).
 
 ### Plugin library
 - **View → Plugin library…** (or the **Plugins** button) lists community VST3/CLAP releases from the GitHub-backed registry in [`plugins/registry.json`](plugins/registry.json), with vendor-style category filtering.
-- Original instruments and effects include **Glass Keys** (bright inharmonic bell), **Velvet Choir** (additive formant pad) and **FM Bass** (two-operator sine bass), all available in both engines, plus Web Audio **Chorus**, **Phaser**, **Bitcrusher**, **Tremolo**, **Auto Pan** and **Ring Mod** inserts. The first-party **Synthra Gain** proof plugin is built in [`plugins/openbeats-gain`](plugins/openbeats-gain); its release archive contains both `.clap` and `.vst3` bundles.
-- Download links open the publisher's GitHub Release. There is no silent install. On Linux, CLAP plugins load in a helper process and can be inserted on a mixer strip in the native engine; Windows/macOS keep the existing `plughost-helper` path. The source-verified investigation is in [the 1.0.7 report](docs/PLUGIN_HOST_REVERSE_ENGINEERING_1.0.7.md).
-- Community submissions go through [the plugin submission form](.github/ISSUE_TEMPLATE/plugin-submission.yml); `npm run plugins:check` validates the registry.
+- Original instruments and effects include **Glass Keys** (bright inharmonic bell), **Velvet Choir** (additive formant pad) and **FM Bass** (two-operator sine bass), plus **Chorus**, **Phaser**, **Bitcrusher**, **Tremolo**, **Auto Pan** and **Ring Mod** inserts. The first-party **Synthra Gain** proof plugin is built in [`plugins/openbeats-gain`](plugins/openbeats-gain); its release archive contains both `.clap` and `.vst3` bundles.
+- Download links open the publisher's GitHub Release. There is no silent install. On Linux, CLAP plugins load in a helper process and can be inserted on a mixer strip. Plugin hosting on Windows and macOS is not available in this app yet. The source-verified investigation is in [the 1.0.7 report](docs/PLUGIN_HOST_REVERSE_ENGINEERING_1.0.7.md).
+- Community submissions go through [the plugin submission form](.github/ISSUE_TEMPLATE/plugin-submission.yml); `cargo xtask plugins-check` validates the registry.
 
 ### Desktop integration
 - Native save/open dialogs and “reveal in folder”.
@@ -425,53 +426,42 @@ The full map is in **Help → Shortcuts**.
 
 ## Development
 
-Requirements: **Node 20.19+** (or 22.12+), **Rust 1.92+**, and on Linux the Tauri system packages. Full per-OS instructions: [docs/BUILDING.md](docs/BUILDING.md).
+Requirements: **Rust 1.92+**, and on Linux the window and ALSA headers. Nothing else: no Node, no npm. Full per-OS instructions: [docs/BUILDING.md](docs/BUILDING.md).
 
 ```bash
-npm install
-npm run dev          # browser build at http://localhost:3000
-npm run desktop      # Tauri window with hot reload
-npm run build        # type-check + production bundle
-npm run desktop:build # native binary + installers in target/release/bundle
-npm run icons        # regenerate app icons from scripts/make-icons.mjs
-npm run plugins:check # validate plugins/registry.json
-npm run plugins:fetch # resolve GitHub Releases into plugins/registry.lock.json
-npm run docs:check   # verify README/INSTALL versions and relative links
+cargo run --release                          # the desktop app
+cargo test -p openbeats-app --no-default-features   # model, playback and updater tests, no window
+cargo test -p openbeats-audio                # the audio engine
+cargo xtask docs-check                       # README/INSTALL versions and relative links
+cargo xtask plugins-check                    # validate plugins/registry.json
+cargo xtask plugins-fetch                    # resolve GitHub Releases into plugins/registry.lock.json
+cargo xtask help                             # signing, update feed and the other tools
 ```
 
-The GPUI app is its own Cargo workspace in `src-tauri/crates/openbeats-app`:
-
-```bash
-cd src-tauri/crates/openbeats-app
-cargo run --release                  # the GPUI desktop app
-cargo test --no-default-features     # model, playback and updater tests, no window
-```
+Installers are built with [cargo-packager](https://github.com/crabnebula-dev/cargo-packager) from [`packaging/Packager.toml`](packaging/Packager.toml); see [docs/RELEASING.md](docs/RELEASING.md).
 
 Repository layout and data flow: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Theming and the colour editor: [docs/THEMING.md](docs/THEMING.md).
-The glass design review (glassmorphism vs Liquid Glass): [docs/GLASS.md](docs/GLASS.md).
 DAW interchange matrix: [docs/EXCHANGE.md](docs/EXCHANGE.md).
 Plugin support status and roadmap: [docs/PLUGINS.md](docs/PLUGINS.md).
 Native Rust/CPAL audio engine: [docs/RUST_AUDIO.md](docs/RUST_AUDIO.md).
-Feature parity reference: [docs/FEATURE_PARITY.md](docs/FEATURE_PARITY.md).
 Studio architecture and remaining gaps: [docs/STUDIO_ARCHITECTURE.md](docs/STUDIO_ARCHITECTURE.md).
-Release/signing process: [docs/BUILDING.md](docs/BUILDING.md#releases).
+Release/signing process: [docs/RELEASING.md](docs/RELEASING.md).
 
 ### Project layout
 
 ```
-src/
-  audio/        Web Audio engine, scheduler, instruments, export, mastering
-  components/   Rack, piano roll, playlist, mixer, dialogs, palette, changelog
-  lib/          analysis, mastering, theory, tagging, updates, native bridge
-  model/        project types and demo song
-src-tauri/      Rust shell, capabilities, icons, bundler config
-  crates/openbeats-app/    the GPUI desktop app (own workspace)
-  crates/openbeats-audio/  native audio engine shared by both apps
+crates/
+  openbeats-app/          the Synthra desktop app (GPUI), binary `synthra`
+  openbeats-audio/        native audio engine: DSP, sequencer, voices, CPAL
+  openbeats-clap-helper/  Linux out-of-process CLAP host
+  xtask/                  `cargo xtask`: docs check, signing, update feed, registry
+packaging/      cargo-packager config, icons, updater public key, Arch PKGBUILD
 plugins/        registry, submission guide and Synthra Gain example
   openbeats-gain/  Rust VST3 + CLAP proof plugin
 docs/           build, architecture and theming guides
-scripts/        icon generation and plugin validation/fetching
+scripts/        Linux audio probe and GPUI screenshot helpers
+vendor/         patched xattr crate
 ```
 
 ---
@@ -480,9 +470,9 @@ scripts/        icon generation and plugin validation/fetching
 
 - Installers are produced by CI. Building them requires the platform SDKs (Xcode on macOS, MSVC on Windows); cross-building installers is not supported.
 - CI builds the Linux packages on Ubuntu 22.04 (glibc 2.35), so they run on 22.04 and newer. A local build follows the host's glibc and may not start on older distributions.
-- Automatic installs need the maintainers' updater signing key to be configured (`TAURI_SIGNING_PRIVATE_KEY`, `plugins.updater.pubkey`); until then the app notifies and links to the release. See [docs/RELEASING.md](docs/RELEASING.md).
-- The desktop build plays through the **native Rust engine**; the browser build uses Web Audio. The two are not sample-identical yet. Per-strip inserts, volume and pan automation, mixer routing and sends are wired into the native callback; the modular graph and Windows/macOS plugin inserts are still not (Linux CLAP inserts are, in playback and exports).
-- **VST3/CLAP hosting** runs out of process on Windows and macOS. Linux has a separate CLAP-only sidecar whose inserts are routed into the CPAL mixer and Linux exports (experimental). On Windows and macOS, **plugin inserts** are still not routed into the CPAL callback, so loading a plugin there does not yet change playback.
+- Automatic installs need the maintainers' updater signing key in CI (`TAURI_SIGNING_PRIVATE_KEY`; the public key is `packaging/updater.pub`); until then no update feed is published. See [docs/RELEASING.md](docs/RELEASING.md).
+- The modular effect graph and per-clip audio effects are not routed into the live engine yet.
+- **Plugin hosting** is Linux-only for now: a separate CLAP sidecar whose inserts are routed into the mixer and exports (experimental). Windows and macOS plugin hosting is planned.
 - The assistants are deterministic local DSP, not a hosted language model. Nothing is uploaded.
 - Not implemented yet: a WASM wavetable synth, PDC, non-destructive per-clip effects, dockable panels and a live-performance mode. Stem separation is DSP-based, not a trained model. See [ROADMAP.md](ROADMAP.md).
 
@@ -507,7 +497,7 @@ Thanks to everyone who has filed a bug, tested a release on hardware the maintai
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Every commit needs a Developer Certificate of Origin sign-off (`git commit -s`), and all participants follow the [Code of Conduct](CODE_OF_CONDUCT.md). `npm run build`, `npm test` and a manual smoke test are expected before a PR.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Every commit needs a Developer Certificate of Origin sign-off (`git commit -s`), and all participants follow the [Code of Conduct](CODE_OF_CONDUCT.md). `cargo fmt --all`, the tests above and a manual smoke test are expected before a PR.
 
 ## License
 

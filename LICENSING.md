@@ -8,12 +8,10 @@ have to guess.
 
 | Part | Licence |
 | --- | --- |
-| The application: `src/`, the `openbeats` crate in `src-tauri/`, packaging, scripts and documentation | GPL-3.0-or-later |
+| The application: `crates/openbeats-app`, `crates/openbeats-clap-helper`, `crates/xtask`, packaging, scripts and documentation | GPL-3.0-or-later |
 | `plugins/openbeats-gain` (the first-party CLAP/VST3 proof plugin) | GPL-3.0-or-later |
 | `plugins/openbeats-gui-fixture` (test fixture) | GPL-3.0-or-later |
-| `src-tauri/crates/openbeats-audio` (native audio engine) | MIT |
-| `src-tauri/crates/openbeats-plugins` (plugin hosting) | MIT |
-| `src-tauri/plughost-helper` (out-of-process plugin host) | MIT |
+| `crates/openbeats-audio` (native audio engine) | MIT |
 | Third-party dependencies | Their own licences |
 
 The full GPL text is in [LICENSE](LICENSE). The MIT licence text is reproduced
@@ -58,8 +56,7 @@ SOFTWARE.
 
 ## Third-party code and assets
 
-- Rust and npm dependencies keep their own licences. `cargo metadata` and
-  `npm ls` list them. The project only accepts dependencies whose licences are
+- Rust dependencies keep their own licences. `cargo metadata` lists them. The project only accepts dependencies whose licences are
   compatible with GPL-3.0-or-later.
 - The demo song, instrument presets, themes and icons are original and generated
   procedurally. No samples, presets, code or assets from a commercial DAW are

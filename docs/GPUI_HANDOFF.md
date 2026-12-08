@@ -1,5 +1,12 @@
 # GPUI port: handoff
 
+> **Status: done.** The port is complete and Tauri is gone: the GPUI app is the
+> only Synthra, in `crates/openbeats-app` of a single workspace. The parity
+> fixtures in `crates/openbeats-app/tests/fixtures` are now frozen golden files
+> (the vitest generator went with the web app). Paths below are as they were
+> during the port; `src-tauri/crates/*` is now `crates/*`.
+
+
 This is where the GPUI port stands and what to do next. It is written for
 whoever picks the work up next, person or agent. Read it together with
 `docs/GPUI_PORT.md`, which explains the plan and how to run the app. The

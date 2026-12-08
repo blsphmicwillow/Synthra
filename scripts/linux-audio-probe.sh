@@ -17,7 +17,7 @@ say() { printf '\n=== %s ===\n' "$1"; }
 
 say "generated"
 date -Is
-printf 'Synthra %s\n' "$(node -p "require('./package.json').version" 2>/dev/null || echo 'version unknown')"
+printf 'Synthra %s\n' "$(sed -n 's/^version = "\(.*\)"/\1/p' crates/openbeats-app/Cargo.toml 2>/dev/null | head -1 || echo 'version unknown')"
 
 say "/etc/os-release"
 cat /etc/os-release 2>/dev/null || echo 'missing'

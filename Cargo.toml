@@ -1,24 +1,23 @@
-# Root workspace: lets `cargo test -p openbeats` run from the repository root.
-# The Tauri app, the audio engine, the plugin host and the helper sidecar are
-# members; release profiles must live here because Cargo ignores them in
-# non-root members.
+# One workspace for the whole app: the GPUI desktop app, the audio engine, the
+# Linux CLAP helper and the `cargo xtask` release tooling. Release profiles live
+# here because Cargo ignores them in members.
 [workspace]
 members = [
-  "src-tauri",
-  "src-tauri/crates/openbeats-audio",
-  "src-tauri/crates/openbeats-plugins",
-  "src-tauri/crates/openbeats-clap-helper",
-  "src-tauri/plughost-helper",
+  "crates/openbeats-app",
+  "crates/openbeats-audio",
+  "crates/openbeats-clap-helper",
+  "crates/xtask",
 ]
-# The GPUI app has its own workspace and lockfile while both front ends ship,
-# so its dependencies (gpui pins core-foundation exactly) never move the
-# Tauri app's locked versions. See docs/GPUI_PORT.md.
-exclude = ["src-tauri/crates/openbeats-app"]
+default-members = ["crates/openbeats-app"]
 resolver = "2"
 
 [profile.release]
 codegen-units = 1
-lto = true
-opt-level = "s"
-panic = "unwind"
+lto = "thin"
+opt-level = 3
 strip = true
+
+# gpui 0.2 pulls xattr 0.2, which reads `libc::ENOATTR`; current libc only
+# defines ENODATA on Linux. The vendored copy maps one to the other.
+[patch.crates-io]
+xattr = { path = "vendor/xattr" }

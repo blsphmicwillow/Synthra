@@ -1,5 +1,11 @@
 # Synthra wiring audit — 1.0.7
 
+> **Historical.** This page describes the Tauri + React app (1.1.4 and
+> earlier), which was retired when Synthra fully moved to GPUI. The engine
+> crate now lives in `crates/openbeats-audio`; see
+> [ARCHITECTURE.md](ARCHITECTURE.md) for the current layout.
+
+
 Source audited: `release/1.0.6` at `855699d`, plus the local
 `release/1.0.7` planning branch. This is a **wiring audit and blocker report**,
 not a claim that the missing paths were implemented.

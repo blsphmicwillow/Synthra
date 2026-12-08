@@ -14,7 +14,7 @@ record, not a claim of sonic identity.
 
 The ten instruments marked **new** below are implemented in **both** engines in 1.0.6. The Rust/CPAL
 voice pool now recognises all ten preset ids and renders dedicated procedural voices
-(`src-tauri/crates/openbeats-audio/src/synth.rs`); the Web Audio voices live in
+(`crates/openbeats-audio/src/synth.rs`); the Web Audio voices live in
 `src/audio/instruments.ts`. The engines share the design and the Tone/Decay/Attack/Release controls
 but are not sample-identical. Offline bounces and the browser build use Web Audio.
 The 2026 originals that already existed (Glass Keys, Velvet Choir, FM Bass, chorus/phaser/bitcrusher,

@@ -1,0 +1,59 @@
+# Installers for the Synthra desktop app, built with cargo-packager
+# (`cargo packager -c packaging/Packager.toml --release`; see docs/RELEASING.md).
+# Paths are relative to this folder. CI first copies the release binaries into
+# target/stage, so the same file works for cross-compiled targets.
+
+name = "openbeats-app"
+product-name = "Synthra"
+identifier = "studio.openbeats.app"
+version = "1.1.4"
+description = "Open-source beatmaking studio"
+long-description = "Synthra is an original, open-source beatmaking studio: channel rack, playlist, piano roll and routing mixer with built-in instruments and effects."
+homepage = "https://github.com/blsphmicwillow/Synthra"
+authors = ["Synthra contributors"]
+publisher = "Synthra"
+license-file = "../LICENSE"
+category = "Music"
+binaries-dir = "../target/stage"
+out-dir = "../target/packages"
+binaries = [{ path = "synthra", main = true }]
+icons = [
+  "icons/32x32.png",
+  "icons/128x128.png",
+  "icons/256x256.png",
+  "icons/512x512.png",
+  "icons/icon.icns",
+  "icons/icon.ico",
+]
+
+[deb]
+package-name = "synthra"
+section = "sound"
+# The window loads Vulkan, Wayland and fontconfig at run time; the audio engine
+# talks to ALSA, which reaches PipeWire/PulseAudio only through these bridges.
+depends = [
+  "libasound2",
+  "libxcb1",
+  "libxkbcommon0",
+  "libxkbcommon-x11-0",
+  "libwayland-client0",
+  "libvulkan1",
+  "mesa-vulkan-drivers | vulkan-icd",
+  "libfontconfig1",
+  "libfreetype6",
+  "pipewire-alsa | libasound2-plugins",
+]
+# The Linux CLAP plugin host runs out of process; the app looks for it in
+# ../lib/openbeats beside its executable.
+files = { "../target/stage/openbeats-clap-helper" = "usr/lib/openbeats/openbeats-clap-helper" }
+
+[appimage]
+files = { "../target/stage/openbeats-clap-helper" = "usr/lib/openbeats/openbeats-clap-helper" }
+
+[nsis]
+# Per-user install: the in-app updater can replace the executable without
+# administrator rights.
+installer-mode = "currentUser"
+
+[macos]
+minimum-system-version = "11.0"

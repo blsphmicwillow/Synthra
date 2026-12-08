@@ -1,64 +1,84 @@
 # Architecture
 
+Synthra is one Cargo workspace. Everything the user sees and hears is Rust.
+
 ```
-┌──────────────────────────── Tauri host (Rust) ────────────────────────────┐
-│  src-tauri/src/lib.rs   window, dialog + fs commands, external links      │
-│  capabilities/default.json   the exact permissions the web view may use    │
-└───────────────▲───────────────────────────────────────────────────────────┘
-                │ invoke("save_text_file", …)
-┌───────────────┴──────────────── React front end ──────────────────────────┐
-│  store.ts        single Zustand store: project, transport, UI, settings    │
-│  audio/engine    AudioContext, instrument voices, effects, scheduler       │
-│  audio/export    offline render → WAV (optionally mastered)                │
-│  lib/*           analysis, mastering, theory, tagging, updates, native     │
-│  components/*    Rack, PianoRoll, Playlist, Mixer, dialogs                 │
-└───────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────── crates/openbeats-app (binary `synthra`) ─────────────────────────┐
+│  ui/*            GPUI views: shell, rack, piano roll + tool windows, playlist, mixer,     │
+│                  session, analyzer, dialogs, palette, tour                                │
+│  model, edit,    the .obeats project, editing operations, undo/redo, note tools,          │
+│  history, …      groove, session, folders, automation, presets, themes, i18n              │
+│  playback        project → engine snapshot                                                │
+│  render, stems,  offline export, stem export, freeze, analysis, assistants                │
+│  clap, updater   Linux CLAP hosting (through the helper), signed in-place updates         │
+└──────────────────────────────────────────┬───────────────────────────────────────────────┘
+                                           │ snapshots, transport commands, meters
+┌──────────────────────────── crates/openbeats-audio ──────────────────────────────────────┐
+│  sequencer, 29 procedural voices, mixer graph (inserts, routing, sends, sidechain),       │
+│  automation, master EQ → compressor → limiter, decoding, CPAL device layer                │
+└──────────────────────────────────────────┬───────────────────────────────────────────────┘
+                                           │ stdin/stdout protocol (Linux)
+┌──────────────────────── crates/openbeats-clap-helper ────────────────────────────────────┐
+│  out-of-process CLAP host: scans, loads and runs plugins away from the audio callback     │
+└───────────────────────────────────────────────────────────────────────────────────────────┘
+
+crates/xtask   `cargo xtask`: docs check, update signing and feed, plugin registry, WAV check
+packaging/     cargo-packager config, icons, the updater public key
 ```
 
 ## Data model
 
-`src/model/types.ts` mirrors the pattern-based workflow:
+`crates/openbeats-app/src/model.rs` holds the `.obeats` project:
 
-- **Channel** — one instrument (procedural preset or imported sample) with mixer routing, mute/solo and effect chain reference.
-- **Pattern** — `notes: Record<channelId, Note[]>`; the step grid and piano roll are two views of the same notes.
-- **Playlist** — tracks containing **clips**; a clip references a pattern or an audio file and carries start/length/offset.
-- **Strip** — a mixer channel with inserts, sends, volume, pan and routing to a bus or master.
-- **Project** — channels, patterns, playlist, strips, tempo, swing, settings snapshot and UI state.
+- **Channel**: one instrument (procedural preset or imported sample) with mixer routing, mute/solo and step logic.
+- **Pattern**: notes per channel; the step grid and piano roll are two views of the same notes.
+- **Playlist**: tracks containing **clips**; a clip references a pattern or an audio file and carries start/length/offset, gain, pan, pitch, stretch and fades.
+- **Strip**: a mixer channel with inserts, sends, volume, pan, automation and routing to a bus or master.
+- **Project**: channels, patterns, playlist, strips, tempo, swing, session grid and UI state.
 
-Ids are stable strings; undo/redo is implemented with whole-project snapshots (`past` / `future` stacks in the store), which keeps effect and automation edits simple and reliable at this project size.
+Ids are stable strings. Undo and redo (`history.rs`) keep whole-project
+snapshots, which keeps effect and automation edits simple and reliable at this
+project size. In the UI, `Studio::edit` makes one undo step per gesture.
 
 ## Audio
 
-`audio/engine.ts` owns one `AudioContext`.
+The engine (`crates/openbeats-audio`) runs in the CPAL callback. The app sends it
+a snapshot of the project (`playback.rs`) whenever the song changes; the
+callback never allocates or locks on the hot path. Offline export (`render.rs`),
+stems, freezes and the analyzer drive the same graph faster than real time, so a
+bounce sounds like playback.
 
-- **Instruments** are synthesised: oscillator/wavetable-style voices with per-preset envelopes, tuning and noise components. No sample library is bundled.
-- **Effects** are native nodes (biquads, `DynamicsCompressorNode`, convolver with generated impulse responses, delay lines, waveshaper).
-- **Scheduling** uses a look-ahead loop (25 ms tick, 100 ms horizon) reading the transport position, so playback stays sample-accurate under UI load.
-- **Step grid** notes are generated from per-channel steps on demand; the piano roll edits the underlying note arrays.
+On Linux, CLAP inserts run in `openbeats-clap-helper`, a separate process, so a
+crashing plugin cannot take the studio down. The helper is installed in
+`/usr/lib/openbeats/` by the deb and AppImage, or found in `target/` during
+development.
 
-### Export and mastering
+## Interface
 
-`renderSongToBuffer()` runs the song offline with `OfflineAudioContext`, then `renderSongToWav()` encodes PCM. If a mastering target is set, `lib/mastering.ts` applies shelf EQ, glue compression, a soft-knee limiter and loudness normalisation to the requested integrated target before encoding. The result is a standard 16/24-bit WAV.
-
-## Analysis
-
-`lib/analysis.ts` renders the master offline, then computes:
-
-- peak, RMS and an approximate integrated loudness (K-weighting-inspired),
-- crest factor and a stereo correlation estimate,
-- a radix-2 FFT over windowed frames, folded into seven bands (sub, bass, low-mid, mid, high-mid, high, air),
-- findings by comparing band balance, crest and width against calibrated targets with a ±2 dB deadband, so a healthy mix produces “nothing is fighting for space” rather than busywork EQ.
-
-Corrections are applied as real `eq10` / `comp` / `limiter` effects on the master strip, which means they are visible, editable and undoable like any manual mix decision.
-
-## Desktop bridge
-
-`lib/native.ts` detects `window.__TAURI_INTERNALS__` and invokes Rust commands, falling back to browser downloads/uploads and `window.open` in the web build. Nothing in the UI branches on platform beyond this module.
-
-## Updates
-
-`lib/updates.ts` calls `https://api.github.com/repos/<repo>/releases/latest`, compares semver against `APP_VERSION`, and stores the result in UI state. The repository is a setting, so forks can point at their own releases. The Changelog tab renders `lib/changelog.ts`; `CHANGELOG.md` is the human-facing mirror.
+GPUI draws the window on the GPU (Vulkan on Linux, Metal on macOS, DirectX on
+Windows). `ui/app.rs` holds the `Studio` view: project, transport, selection,
+dialogs and settings. Each area renders from that state; knobs and faders share
+one drag/wheel path (`ValueTarget`). Strings go through `tr("…")` and the JSON
+files in `assets/i18n-gpui/`; `tests/i18n_coverage.rs` fails when a key is
+missing from a language.
 
 ## Persistence
 
-The store autosaves to `localStorage` (debounced) and native builds also round-trip `.openbeats` JSON files through the Rust dialog commands. Settings carry the theme, interface mode, mastering target and update preferences.
+Projects, autosave and crash-recovery snapshots, media and settings live under
+the platform data folder in `studio.openbeats.app` (see
+[INSTALL.md](INSTALL.md#where-data-lives)). Media files are stored under their
+SHA-256 hash.
+
+## Updates
+
+`updater.rs` reads `latest-gpui.json` from the `updates` release, checks the
+package's minisign signature against the public key compiled into the app
+(`packaging/updater.pub`), swaps the executable and restarts. CI signs the
+packages with `cargo xtask sign`; see [RELEASING.md](RELEASING.md).
+
+## History
+
+Until 1.1.4 Synthra also shipped a Tauri + React app with a Web Audio engine.
+Many module comments still name the TypeScript file a module was ported from
+(`src/store.ts`, `Mixer.tsx`, …); those files are in the git history at the
+`v1.1.4` tag.

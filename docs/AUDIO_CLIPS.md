@@ -1,5 +1,11 @@
 # Playlist audio clips
 
+> **Historical.** This page describes the Tauri + React app (1.1.4 and
+> earlier), which was retired when Synthra fully moved to GPUI. The engine
+> crate now lives in `crates/openbeats-audio`; see
+> [ARCHITECTURE.md](ARCHITECTURE.md) for the current layout.
+
+
 Playlist audio clips can be dropped on a lane, moved, trimmed from the right
 edge, slipped within their source, looped, and displayed as LOD waveforms.
 Browser playback uses Web Audio; desktop playback decodes verified sources

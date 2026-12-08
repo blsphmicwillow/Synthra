@@ -1,5 +1,11 @@
 # Feature parity (2026 changelog)
 
+> **Historical.** This page describes the Tauri + React app (1.1.4 and
+> earlier), which was retired when Synthra fully moved to GPUI. The engine
+> crate now lives in `crates/openbeats-audio`; see
+> [ARCHITECTURE.md](ARCHITECTURE.md) for the current layout.
+
+
 Source: `https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/WhatsNew.htm`
 (and the 2026 release notes), read on 2026-11-10 and cross-referenced against
 `src-tauri/crates/openbeats-audio` and `src-tauri/crates/openbeats-plugins`.
