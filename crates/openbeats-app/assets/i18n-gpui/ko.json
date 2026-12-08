@@ -482,5 +482,10 @@
   "Quick quantize": "빠른 퀀타이즈",
   "Quick legato": "빠른 레가토",
   "Tool windows": "도구 창",
-  "Saved as {name}; the old file was left as it was": "{name}(으)로 저장했습니다. 이전 파일은 그대로 남아 있습니다"
+  "Saved as {name}; the old file was left as it was": "{name}(으)로 저장했습니다. 이전 파일은 그대로 남아 있습니다",
+  "Load tuning (.scl)…": "튜닝 불러오기 (.scl)…",
+  "Standard tuning (now {name})": "표준 튜닝으로 (현재 {name})",
+  "Channel back to standard tuning": "채널을 표준 튜닝으로 되돌렸습니다",
+  "Channel tuned to {name}": "채널을 {name}(으)로 튜닝했습니다",
+  "Could not read that tuning: {error}": "그 튜닝을 읽을 수 없습니다: {error}"
 }

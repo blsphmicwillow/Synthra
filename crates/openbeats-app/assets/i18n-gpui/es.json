@@ -482,5 +482,10 @@
   "Quick quantize": "Cuantizar rápido",
   "Quick legato": "Legato rápido",
   "Tool windows": "Ventanas de herramientas",
-  "Saved as {name}; the old file was left as it was": "Guardado como {name}; el archivo antiguo no se ha modificado"
+  "Saved as {name}; the old file was left as it was": "Guardado como {name}; el archivo antiguo no se ha modificado",
+  "Load tuning (.scl)…": "Cargar afinación (.scl)…",
+  "Standard tuning (now {name})": "Afinación estándar (ahora {name})",
+  "Channel back to standard tuning": "El canal vuelve a la afinación estándar",
+  "Channel tuned to {name}": "Canal afinado en {name}",
+  "Could not read that tuning: {error}": "No se pudo leer esa afinación: {error}"
 }

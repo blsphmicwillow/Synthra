@@ -528,7 +528,10 @@ impl VoicePool {
         };
 
         let preset = Preset::from_id(&channel.preset);
-        let frequency = midi_to_freq(pitch);
+        let frequency = match &channel.tuning {
+            Some(tuning) => tuning.frequency(pitch as i32) as f32,
+            None => midi_to_freq(pitch),
+        };
         let pan = pan.clamp(-1.0, 1.0);
         // Equal-power pan.
         let angle = (pan + 1.0) * 0.25 * PI;
@@ -597,7 +600,12 @@ impl VoicePool {
             held_for: duration.max(0.01),
         };
         if let Some(data) = &channel.sample {
-            let shift = (pitch as f64 - channel.root as f64) / 12.0;
+            let shift = match &channel.tuning {
+                Some(tuning) => {
+                    (tuning.cents_of(pitch as i32) - tuning.cents_of(channel.root as i32)) / 1_200.0
+                }
+                None => (pitch as f64 - channel.root as f64) / 12.0,
+            };
             voice.sample_step =
                 data.sample_rate as f64 / self.sample_rate as f64 * 2f64.powf(shift);
             voice.sample = Some(data.clone());
@@ -684,6 +692,7 @@ mod tests {
             tone: 0.8,
             inserts: Vec::new(),
             automation: Vec::new(),
+            tuning: None,
         }
     }
 
@@ -722,6 +731,41 @@ mod tests {
         // An octave up plays twice as fast: the same cycles in half the time.
         let (up, _, _) = count(72);
         assert!((195..=205).contains(&up), "{up}");
+    }
+
+    #[test]
+    fn a_channel_tuning_sets_the_pitch_of_voices_and_samples() {
+        let five = crate::tuning::Tuning::parse_scl("5-EDO\n5\n240.0\n480.0\n720.0\n960.0\n2/1\n")
+            .unwrap();
+        let mut ch = channel("pad");
+        ch.tuning = Some(five.clone());
+        let mut pool = VoicePool::new(48_000.0, 4);
+        pool.trigger(&ch, 61, 1.0, 1.0, 1.0);
+        let voice = pool.voices.iter().find(|v| v.active).unwrap();
+        let expected = crate::tuning::REFERENCE_HZ * 2f64.powf(0.2);
+        assert!(
+            (voice.frequency as f64 - expected).abs() < 0.01,
+            "{}",
+            voice.frequency
+        );
+
+        // A sample one degree above its root plays 240 cents up.
+        let mut ch = channel("sample");
+        ch.tuning = Some(five);
+        ch.root = 60;
+        ch.sample = Some(std::sync::Arc::new(SampleData {
+            samples: std::sync::Arc::new(vec![0.0; 1_000]),
+            channels: 1,
+            sample_rate: 48_000.0,
+        }));
+        let mut pool = VoicePool::new(48_000.0, 4);
+        pool.trigger(&ch, 61, 1.0, 1.0, 1.0);
+        let voice = pool.voices.iter().find(|v| v.active).unwrap();
+        assert!(
+            (voice.sample_step - 2f64.powf(0.2)).abs() < 1e-9,
+            "{}",
+            voice.sample_step
+        );
     }
 
     #[test]

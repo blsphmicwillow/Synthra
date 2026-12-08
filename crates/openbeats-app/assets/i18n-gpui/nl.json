@@ -482,5 +482,10 @@
   "Quick quantize": "Snel kwantiseren",
   "Quick legato": "Snel legato",
   "Tool windows": "Gereedschapsvensters",
-  "Saved as {name}; the old file was left as it was": "Opgeslagen als {name}; het oude bestand is ongewijzigd gebleven"
+  "Saved as {name}; the old file was left as it was": "Opgeslagen als {name}; het oude bestand is ongewijzigd gebleven",
+  "Load tuning (.scl)…": "Stemming laden (.scl)…",
+  "Standard tuning (now {name})": "Standaardstemming (nu {name})",
+  "Channel back to standard tuning": "Kanaal terug op standaardstemming",
+  "Channel tuned to {name}": "Kanaal gestemd op {name}",
+  "Could not read that tuning: {error}": "Die stemming kon niet worden gelezen: {error}"
 }

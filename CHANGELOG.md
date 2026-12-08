@@ -26,6 +26,14 @@ This file is bundled into the app and shown in the **Changelog** tab, so the not
 - MIDI keyboards wake the app only when they send something, instead of being checked 100 times a second.
 - Translations load only for the language in use (none for English), and the interface no longer copies each translated label on every frame.
 
+### Ideas from other open-source studios
+
+We read what 49 open-source audio projects set out to do (Ardour, LMMS, Zrythm, Hydrogen, Helio, Audacity, OpenMPT, VCV Rack, synkopa, Gridline, OpenDJ and more; the full list is in docs/OPEN_SOURCE_IDEAS.md) and wrote our own versions of three things Synthra was missing. No code was copied; most of those projects are GPL and so is Synthra, but these are new implementations.
+
+- **Command line.** `synthra info`, `notes`, `add-note`, `clear-notes`, `set` and `render` read, change and bounce a project from a terminal or a script without opening the window, and print JSON, so another program or an AI agent can work on a song. `synthra help` lists them; docs/CLI.md has examples.
+- **Microtonal tunings.** Right-click a channel → **Load tuning (.scl)…** tunes it to any scale in the Scala format: just intonation, meantone, 19- or 31-tone equal, gamelan scales and the thousands of others in the Scala archive. Each key plays the next degree of the scale, synths and samples alike, and the tuning is saved with the song. **Standard tuning** in the same menu puts it back.
+- **De-esser.** A new Dynamics insert that turns down harsh S and T sounds on vocals while they are louder than the threshold, and leaves the rest of the voice alone.
+
 ### Piano roll tool windows
 
 - Every piano roll tool now opens its own small window, laid out like a hardware panel: knobs, switches and pickers in titled sections, presets in the title bar, and Reset and Accept at the bottom. The roll previews every turn of a knob; Accept keeps the result as one undo step and ✕ puts the notes back.

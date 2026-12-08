@@ -8,6 +8,12 @@ use gpui::{
 use ui::app::*;
 
 fn main() {
+    // `synthra info song.synthra` and friends run without opening a window.
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if openbeats_app::cli::is_command(&args) {
+        let code = openbeats_app::cli::run(&args, &mut std::io::stdout(), &mut std::io::stderr());
+        std::process::exit(code);
+    }
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn")).init();
     openbeats_app::updater::clean_up();
     // A file double-clicked on Linux or Windows arrives as an argument;

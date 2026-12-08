@@ -376,7 +376,7 @@ impl Studio {
         let id = ch.id.clone();
         let name = ch.name.clone();
         let i = |s: &str| SharedString::from(id.clone() + s);
-        let items = vec![
+        let mut items = vec![
             {
                 let (id, name) = (id.clone(), name.clone());
                 Self::menu_row(
@@ -475,23 +475,85 @@ impl Studio {
                     },
                 )
             },
-            Self::menu_sep(),
             {
                 let id = id.clone();
                 Self::menu_row(
-                    i("-del"),
-                    self.tr("Delete channel"),
-                    true,
+                    i("-tuning"),
+                    self.tr("Load tuning (.scl)…"),
+                    false,
                     cx,
-                    move |this, cx| {
-                        let id = id.clone();
-                        this.edit(None, cx, move |p| p.remove_channel(&id));
-                        this.status = this.tr("Channel removed — undo with Ctrl+Z");
-                    },
+                    move |this, cx| this.load_tuning(id.clone(), cx),
                 )
             },
         ];
+        if let Some(tuning) = openbeats_app::tuning::of(ch) {
+            let id = id.clone();
+            items.push(Self::menu_row(
+                i("-untune"),
+                self.trf("Standard tuning (now {name})", &[("name", tuning.name)]),
+                false,
+                cx,
+                move |this, cx| {
+                    let id = id.clone();
+                    this.edit(None, cx, move |p| {
+                        openbeats_app::tuning::set(p, &id, None);
+                    });
+                    this.status = this.tr("Channel back to standard tuning");
+                },
+            ));
+        }
+        items.extend([Self::menu_sep(), {
+            let id = id.clone();
+            Self::menu_row(
+                i("-del"),
+                self.tr("Delete channel"),
+                true,
+                cx,
+                move |this, cx| {
+                    let id = id.clone();
+                    this.edit(None, cx, move |p| p.remove_channel(&id));
+                    this.status = this.tr("Channel removed — undo with Ctrl+Z");
+                },
+            )
+        }]);
         self.popup("channel-menu", items, cx)
+    }
+
+    /// Asks for a Scala `.scl` file and tunes the channel to it.
+    fn load_tuning(&mut self, channel_id: String, cx: &mut Context<Self>) {
+        self.open_menu = None;
+        let picked = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: None,
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(paths))) = picked.await else {
+                return;
+            };
+            let Some(path) = paths.into_iter().next() else {
+                return;
+            };
+            let loaded = openbeats_app::tuning::load(&path);
+            this.update(cx, |s, cx| {
+                match loaded {
+                    Ok(tuning) => {
+                        let name = tuning.name.clone();
+                        s.edit(None, cx, move |p| {
+                            openbeats_app::tuning::set(p, &channel_id, Some(tuning));
+                        });
+                        s.status = s.trf("Channel tuned to {name}", &[("name", name)]);
+                    }
+                    Err(e) => {
+                        s.status = s.trf("Could not read that tuning: {error}", &[("error", e)]);
+                    }
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
     }
 
     /// `.rack-head`

@@ -482,5 +482,10 @@
   "Quick quantize": "Hızlı kuantize",
   "Quick legato": "Hızlı legato",
   "Tool windows": "Araç pencereleri",
-  "Saved as {name}; the old file was left as it was": "{name} olarak kaydedildi; eski dosyaya dokunulmadı"
+  "Saved as {name}; the old file was left as it was": "{name} olarak kaydedildi; eski dosyaya dokunulmadı",
+  "Load tuning (.scl)…": "Akort yükle (.scl)…",
+  "Standard tuning (now {name})": "Standart akort (şu an {name})",
+  "Channel back to standard tuning": "Kanal standart akorda döndü",
+  "Channel tuned to {name}": "Kanal {name} akoruna ayarlandı",
+  "Could not read that tuning: {error}": "Bu akort okunamadı: {error}"
 }

@@ -113,6 +113,7 @@ impl Studio {
                         tone: 1.0,
                         inserts: Vec::new(),
                         automation: Vec::new(),
+                        tuning: None,
                         sample: None,
                     };
                     ch.sample = Some(Arc::new(openbeats_audio::synth::SampleData {
