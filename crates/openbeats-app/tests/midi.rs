@@ -106,3 +106,78 @@ fn midi_learn_links_and_drives_knobs() {
     unlink(&mut p, &gain);
     assert!(link_label(&p, &gain).is_none());
 }
+
+mod expression {
+    use openbeats_app::midi::{Expression, NoteExpression};
+
+    fn bend(raw: u16) -> [u8; 2] {
+        [(raw & 0x7f) as u8, (raw >> 7) as u8]
+    }
+
+    fn semis(e: &NoteExpression) -> f32 {
+        12.0 * e.bend.log2()
+    }
+
+    #[test]
+    fn mpe_member_channels_bend_only_their_own_note() {
+        let mut x = Expression::default();
+        // Two notes, each on its own member channel (2 and 3).
+        assert!(x.feed(&[0x91, 60, 100]).is_empty());
+        assert!(x.feed(&[0x92, 64, 100]).is_empty());
+        // Full bend up on channel 2: +48 semitones for note 60 only.
+        let [lsb, msb] = bend(16_383);
+        let out = x.feed(&[0xe1, lsb, msb]);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].pitch, 60);
+        assert!((semis(&out[0]) - 48.0).abs() < 0.01, "{}", semis(&out[0]));
+        // Pressure on channel 3 reaches note 64, keeping its (zero) bend.
+        let out = x.feed(&[0xd2, 127]);
+        assert_eq!(
+            out,
+            vec![NoteExpression {
+                pitch: 64,
+                bend: 1.0,
+                pressure: Some(1.0)
+            }]
+        );
+    }
+
+    #[test]
+    fn the_master_channel_moves_every_note_and_adds_to_member_bends() {
+        let mut x = Expression::default();
+        x.feed(&[0x91, 60, 100]);
+        x.feed(&[0x92, 64, 100]);
+        let [lsb, msb] = bend(8192 + 4096); // half up on channel 2: +24
+        x.feed(&[0xe1, lsb, msb]);
+        let [lsb, msb] = bend(16_383); // full up on channel 1 (master): +2
+        let mut out = x.feed(&[0xe0, lsb, msb]);
+        out.sort_by_key(|e| e.pitch);
+        assert_eq!(out.len(), 2);
+        assert!((semis(&out[0]) - 26.0).abs() < 0.01, "{}", semis(&out[0]));
+        assert!((semis(&out[1]) - 2.0).abs() < 0.01, "{}", semis(&out[1]));
+    }
+
+    #[test]
+    fn a_plain_keyboard_wheel_bends_by_two_semitones_and_centre_is_no_bend() {
+        let mut x = Expression::default();
+        x.feed(&[0x90, 60, 100]);
+        let [lsb, msb] = bend(0);
+        let out = x.feed(&[0xe0, lsb, msb]);
+        assert!((semis(&out[0]) + 2.0).abs() < 0.01);
+        let [lsb, msb] = bend(8192);
+        assert_eq!(x.feed(&[0xe0, lsb, msb])[0].bend, 1.0);
+        // Released notes are no longer bent; poly aftertouch names its note.
+        x.feed(&[0x80, 60, 0]);
+        assert!(x.feed(&[0xe0, lsb, msb]).is_empty());
+        assert_eq!(x.feed(&[0xa0, 67, 64])[0].pitch, 67);
+        // A member channel bent before its note starts bends it at once.
+        let [lsb, msb] = bend(16_383);
+        x.feed(&[0xe3, lsb, msb]);
+        let out = x.feed(&[0x93, 50, 90]);
+        assert_eq!(out.len(), 1);
+        assert!((semis(&out[0]) - 48.0).abs() < 0.01);
+        // Garbage is ignored.
+        assert!(x.feed(&[]).is_empty());
+        assert!(x.feed(&[0xe0, 1]).is_empty());
+    }
+}

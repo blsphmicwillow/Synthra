@@ -6,6 +6,7 @@ Ordered by impact, not by promise. Nothing here has a date.
 - **Plugin windows on macOS** — CLAP inserts play on macOS, but their own windows need the helper to run AppKit on its main thread; until then their parameters are edited in Synthra's editor.
 - **Model-based stem separation** — 1.1.1 ships on-device DSP separation (drums/bass/vocals/other); a small bundled source-separation model would separate dense acoustic mixes more cleanly.
 ## Done
+- **MPE input** — per-note pitch bend and pressure from MPE controllers (member channels, ±48 semitones, master-channel bend on top), and the ordinary pitch wheel, channel and polyphonic aftertouch on any keyboard.
 - **Wavetable synth** — a native, band-limited Wavetable instrument with a built-in morphing table and user wavetable import (2048-sample frames or any single cycle). It sits beside the other voices rather than replacing them, and costs nothing in songs that do not use it.
 - **Plugin hosting on Windows and macOS** — the CLAP helper, its scanning and its mixer and export routing run on all three systems, tested in CI against a real plugin on each; plugin windows open on Linux and Windows.
 - **Signed updates** — live: every push to `main` publishes a signed feed, and installs of the retired Tauri app move to this one through the same feed ([docs/RELEASING.md](docs/RELEASING.md#automatic-updates-signed-feed)).
@@ -21,7 +22,8 @@ Ordered by impact, not by promise. Nothing here has a date.
 - Plugin delay compensation and a latency budget readout.
 - Side-by-side project comparison (1.1.1 lists the changes between a snapshot and the current project).
 - Dockable panels and a second window for the mixer.
-- MIDI 2.0 input and MPE.
+- Native MIDI 2.0 (UMP) input, for high-resolution velocity and controllers. MIDI 2.0 devices already work through their MIDI 1.0 fallback; reading UMP needs the operating systems' newer MIDI APIs, which the MIDI library Synthra uses does not offer yet.
+- Recording MPE expression into notes (per-note bend and pressure curves); today it plays live.
 - ARA-style integration is **not** planned: it depends on closed host APIs.
 - Native-speaker review of the translations (Spanish, French, German, Italian, Brazilian Portuguese, Dutch, Polish, Japanese, Simplified Chinese).
 

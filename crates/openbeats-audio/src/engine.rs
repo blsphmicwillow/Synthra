@@ -55,6 +55,13 @@ pub enum EngineCommand {
     },
     /// Releases held preview voices of one pitch (MIDI note-off).
     PreviewNoteOff(u8),
+    /// Live expression on held preview voices of one pitch: a frequency
+    /// factor and, when given, pressure 0..1.
+    NoteExpression {
+        pitch: u8,
+        bend: f32,
+        pressure: Option<f32>,
+    },
     /// A metronome click right now; `true` accents the first beat of the bar.
     Click(bool),
     /// Move the native transport without stopping the stream.
@@ -694,6 +701,16 @@ impl NativeEngine {
         });
     }
 
+    /// Bends (a frequency factor) and presses (0..1) held audition notes of
+    /// `pitch`: MPE and pitch-wheel expression while playing live.
+    pub fn note_expression(&self, pitch: u8, bend: f32, pressure: Option<f32>) {
+        let _ = self.commands.send(EngineCommand::NoteExpression {
+            pitch,
+            bend,
+            pressure,
+        });
+    }
+
     /// Releases held audition notes of `pitch`.
     pub fn release_preview(&self, pitch: u8) {
         let _ = self.commands.send(EngineCommand::PreviewNoteOff(pitch));
@@ -1308,6 +1325,11 @@ fn apply_command(state: &mut CallbackState, shared: &Arc<Shared>, command: Engin
             );
         }
         EngineCommand::PreviewNoteOff(pitch) => state.voice_pool.release_pitch(pitch),
+        EngineCommand::NoteExpression {
+            pitch,
+            bend,
+            pressure,
+        } => state.voice_pool.express(pitch, bend, pressure),
         EngineCommand::Click(accent) => state.trigger_click(accent),
         EngineCommand::Seek(step) => {
             state.voice_pool.all_notes_off();
