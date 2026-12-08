@@ -4334,7 +4334,7 @@ html, body { overflow: auto; }
   transition: background-color 60ms linear, border-color 60ms linear;
 }
 .app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn):hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 10%, transparent);
+  background: var(--hover-bar);
   border-color: transparent;
 }
 .app:not(.high-contrast) :is(.tbtn, :is(.toolbar, .topbar, .rack-head, .browser-head, .fx-rack-head, .automation-head, .cl-head) .btn):active:not(:disabled) {
@@ -4383,7 +4383,7 @@ html, body { overflow: auto; }
   border-color: transparent;
 }
 .app:not(.high-contrast) .btn.ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 10%, transparent);
+  background: var(--hover-bar);
   border-color: transparent;
 }
 
@@ -4430,7 +4430,13 @@ html, body { overflow: auto; }
   font-weight: 400;
 }
 
-/* Menus: a solid, square selection bar across the full width, as in Xfce. */
+/* The hover colour for menu rows and toolbar buttons: a dark, muted take on
+   the accent (deep plum in Vapor, dark amber in Charcoal), with normal text. */
+.app {
+  --hover-bar: color-mix(in srgb, color-mix(in srgb, var(--accent) 55%, #808080) 32%, var(--bg));
+}
+
+/* Menus: a square selection bar across the full width, as in Xfce. */
 .ctxmenu {
   border-radius: 0;
   padding: 3px 0;
@@ -4447,20 +4453,20 @@ html, body { overflow: auto; }
 .ctx-item:hover:not(:disabled),
 .ctx-item:focus-visible,
 .ctx-item.has-sub.open {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--hover-bar);
+  color: var(--text);
   box-shadow: none;
   outline: none;
 }
 .ctx-item:hover:not(:disabled) .ctx-key,
 .ctx-item:hover:not(:disabled) .ctx-arrow,
 .ctx-item.has-sub.open .ctx-arrow {
-  color: var(--accent-text);
-  opacity: 0.8;
+  color: var(--dim);
+  opacity: 1;
 }
 .ctx-item.danger:hover:not(:disabled) {
-  background: #c62828;
-  color: #fff;
+  background: color-mix(in srgb, #ef4444 26%, var(--bg));
+  color: #ffb3b3;
 }
 .ctx-item:disabled:hover {
   background: transparent;
